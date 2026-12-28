@@ -23,7 +23,7 @@ function gate(info,confirm,fn,changing=false){
    if(!modal.open||!form.isConnected||version!==gateToken||refreshDay())return;
    if(!start&&!sameCheck(check,data.pin.check)){
     save((p,o)=>{if(++o.attempts>=5){o.wait=Date.now()+30000;o.attempts=0}});
-    error.textContent='A kód nem egyezik.';a.value='';a.focus();return
+    error.textContent='A kód nem egyezik.';a.value='';a.focus();requestAnimationFrame(syncPinViewport);return
    }
    if((start||data.attempts||data.wait)&&!save((p,o)=>{if(start)o.pin={salt,check};o.attempts=0;o.wait=0}))return;
    closePop();fn()
@@ -36,10 +36,10 @@ function adultHome(){
  pop(heading('Szülői sarok')+sub('A lakat két perc tétlenség vagy alkalmazásváltás után visszazár.')+
  (me()?`<div class="stack">${btn('refs',icon('book',26)+'Egészségügyi útmutató','action lav')}${state().pending.length?btn('todo','Várakozó tételek · '+state().pending.length,'action gold'):''}</div>`:'')+
  btn('guide','Hogyan működik?','action gold')+
- '<h3>Profilok</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
- btn('addProfile','Új profil','action green')+
- btn('pantry',icon('basket',28)+'Ételtár kezelése','action green')+
- btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action '+(data.requireApproval===false?'lav':'green'),'aria-pressed="'+(data.requireApproval!==false)+'"')+
+ '<h3>Beállítások</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
+ btn('addProfile','Új profil','action lav')+
+ btn('pantry',icon('basket',28)+'Ételtár kezelése','action lav')+
+ btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action lav','aria-pressed="'+(data.requireApproval!==false)+'"')+
  btn('schedule',icon('clock',24)+'Napirend','action lav')+
  '<h3>Mentés és védelem</h3>'+btn('backup','Biztonsági mentés')+btn('restore','Visszaállítás fájlból')+
  btn('changePin',icon('lock',22)+'PIN módosítása')+

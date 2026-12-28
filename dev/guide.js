@@ -26,7 +26,7 @@ function howItWorks(){
   ['star','Csillagok','Ételenként 1, étkezésenként legfeljebb 3 csillag jár. Napi maximum 9. Az adag mérete nem számít.'],
   ['learn','Tanulás','Válassz egy mozdulatot: a tanulás nulláról indul. A mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha a tanulás elkezdése előtt került a naplóba. A már megtanult mozdulatot bármikor bekapcsolhatod; legfeljebb 5 percig tart, utána Kapi visszatér az éhes vagy boldog állapotába. Alváskor sötét témára váltok, és csak alszom; a szülő a napirendben kikapcsolhatja az alvást.'],
   ['chest','Kincsek','Próbáld fel a ruhákat, és válassz kincset mind a hat kategóriából. A felszerelés a tanult mozdulatok közben is látszik.'],
-  ['sound','Felolvasás','A hangszóró felolvassa az aktuális segítséget. Tartsd nyomva a gombot vagy képet a felirat felolvasásához. Magyar beszédhang szükséges.'],
+  ['sound','Felolvasás','A főoldali kép bal alsó sarkában lévő hangszóró Kapi állapotát és aktuális tanulását olvassa fel. Tartsd nyomva a gombot vagy képet a felirat felolvasásához. Magyar beszédhang szükséges.'],
   ['book','Szülőknek','Az Ételtárban állítható az ételek jutalmazhatósága. A biztonsági mentés egy nem titkosított fájl; a PIN-beállítást is tartalmazza, ezért őrizd bizalmasan.']
  ];
  pop(heading('Hogyan működik?')+(me()?btn('tour','Képes bemutató','action gold'):'')+sections.map(([key,title,copy])=>
@@ -43,8 +43,8 @@ function beginTour(first=false){
  const p=me(),course=p.course&&hobbies[p.course.id],backfill=meal===2?'Vacsora idején a reggelihez vagy ebédhez is felvihetsz mai ételt.':meal===1?'Ebédidőben a reggelihez is felvihetsz mai ételt.':'Még aznap a korábbi étkezési sávra koppintva oda is felvihetsz ételt.';
  tourSteps=[
   ['.scene','heart','Szia, '+p.pet+' vagyok!','Koppints a kiemelt képre, és simogasd meg Kapit!'],
-  ['header .name',p.icon,'Ki játszik?','Most '+p.name+' játszik. A jeledre bökve válthatsz profilt.'],
-  ['.home .row','palette','Válassz bundát!','A palettával bundaszínt választhatsz, a ceruzával a nevemet és a bundámat szerkesztheted. A hangszóró felolvas. Tarts nyomva egy gombot vagy képet a feliratáért; ehhez magyar beszédhang kell.'],
+  ['header .name',p.icon,'Ki játszik?','Itt látszik a profilom, de ne aggódj, mindent meg tudtok változtatni.'],
+  ['.home .row','pencil','Válassz bundát!','A ceruzával a nevemet és a bundámat szerkesztheted.'],
   ['.feed',meal<0?'moon':'basket',meal<0?'Most szundítok':'Mit ettél?',meal<0?'Reggel hétkor felkelek. Napközben itt tudsz ételt rögzíteni.':'Bökj a gombra! Válaszd ki az étel képét, és mutasd meg, mennyit ettél. '+backfill],
   ['header .pin','lock','Szülői sarok','A szülő itt állíthat be PIN-t, napirendet és ételjóváhagyást.'],
   ['.meals','smile','Napszakok','A napkelte, a déli nap és a napnyugta jelzi az étkezéseket. A zöld mosoly rögzített ételt mutat.'],

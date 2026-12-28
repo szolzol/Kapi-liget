@@ -34,10 +34,30 @@ function speak(str,quiet=false){
 }
 function pop(content){
  dismissNotice();
+ const pinGate=content.includes('<form id="gate">');
+ modal.classList.toggle('pinGate',pinGate);
  inside.innerHTML=content+'<span role="status" id="speechNote"></span>';if(!modal.open)modal.showModal();modal.scrollTop=0;
- ($('#inside input[type=password]')||$('#close')).focus({preventScroll:true});
+ if(pinGate)syncPinViewport();
+ const focus=$('#inside input[type=password]')||$('#close');
+ focus.focus({preventScroll:true});
+ if(pinGate)requestAnimationFrame(syncPinViewport)
 }
-function closePop(){gateToken++;modal.close();inside.replaceChildren();if(tab==='home'&&me())animate();else if(tab==='hobbies'&&me())resumeStudy()}
+function syncPinViewport(){
+ if(!modal.classList.contains('pinGate'))return;
+ const viewport=window.visualViewport,height=viewport?.height??window.innerHeight,top=viewport?.offsetTop??0;
+ modal.style.setProperty('--pin-dialog-top',Math.max(0,top)+'px');
+ modal.style.setProperty('--pin-dialog-height',Math.max(0,height)+'px');
+ const input=inside.querySelector('#gate input:focus');
+ if(input){
+  const rect=input.getBoundingClientRect(),visibleTop=top+8,visibleBottom=top+height-80;
+  if(rect.bottom>visibleBottom)modal.scrollTop+=rect.bottom-visibleBottom;
+  else if(rect.top<visibleTop)modal.scrollTop-=visibleTop-rect.top
+ }
+}
+window.visualViewport?.addEventListener('resize',syncPinViewport);
+window.visualViewport?.addEventListener('scroll',syncPinViewport);
+window.addEventListener('resize',syncPinViewport);
+function closePop(){gateToken++;modal.classList.remove('pinGate');modal.close();inside.replaceChildren();if(tab==='home'&&me())animate();else if(tab==='hobbies'&&me())resumeStudy()}
 function exitModal(){adultUntil=0;closePop()}
 modal.addEventListener('cancel',e=>{e.preventDefault();exitModal()});
 function read(){
@@ -84,8 +104,8 @@ function draw(){
   screenEl.innerHTML='<div class="pad center"><h1>Új lakó a ligetben</h1><p>A kezdéshez egy felnőtt vehet fel új profilt.</p>'+btn('adult',icon('lock')+'Szülői sarok','big')+'</div>';return
  }
  const s=state();
- $('header').innerHTML='<div class="profileHead">'+btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+(tab==='home'?sayBtn(narration(m,s,progress(m,day))):'')+'</div>'+
- '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame'+(s.night?' sleepLocked':''),aria(s.stars+' csillag, kincsek')+(s.night?' disabled aria-disabled="true"':''))+
+ $('header').innerHTML='<div class="profileHead">'+btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+'</div>'+
+ '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame',aria(s.stars+' csillag, kincsek')+(s.night?' aria-disabled="true"':''))+
  btn('streak',icon('sun',28)+s.streak,'power frame',aria(s.streak+' egymást követő egészséges nap'))+
  btn('adult',icon('lock',26)+(s.pending.length?`<span class="badge">${s.pending.length}</span>`:''),'pin frame',aria('Szülői sarok'));
  $('nav').innerHTML=[['home','home',m.pet],['book','book','Napló'],['chest','chest','Kincsek'],['hobbies','learn','Tanulás']].map(([key,ico,title])=>{

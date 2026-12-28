@@ -13,21 +13,8 @@ function rewardInfo(p,d,i){
 }
 function narration(p,s,c){
  const lines=[p.name+' kapibaráját úgy hívják, hogy '+p.pet+'.',p.pet+(s.night?' most alszik.':s.awake?' most boldog.':' most éhes.')];
- if(c){
-  lines.push('Most ezt tanulja: '+c.h.name+'.');
-  if(c.broken)lines.push('Kimaradt egy nap. Újrakezdheted, vagy másikat választhatsz.');
-  else{
-   lines.push('A szükséges '+c.h.need/3+' egészséges napból '+c.points/3+' már megvan.');
-   const left=(c.h.need-c.points)/3;
-   if(left>0)lines.push('Még '+left+' egymást követő egészséges nap kell hozzá.')
-  }
- }else{
-  const active=activeActivity(p,s.day,s.meal),learned=Object.keys(p.learned).filter(id=>id!=='rest').length;
-  if(active==='rest')lines.push('Most lustálkodik.');
-  else if(active)lines.push('Ezt már tudja: '+hobbies[active].name+'.');
-  lines.push(learned===hobbyRows.length?'Mindent megtanult!':'A Tanulás fülön választhatsz újat.')
- }
- lines.push('Egyél valami egészségeset ma is!');
+ if(c)lines.push('Most ezt tanulja: '+c.h.name+'.');
+ else lines.push('Most nem tanul új tevékenységet.');
  return lines.join(' ')
 }
 function previewState(isNight,home,awake,activity,demo){

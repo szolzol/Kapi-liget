@@ -1,9 +1,13 @@
 /* A szereplő, az étkezések és a tanulás */
-.profileHead{display:flex;align-items:center;gap:4px;min-width:0}
-.profileHead .name{min-width:0;padding-inline:6px;gap:5px}
+.profileHead{display:flex;align-items:center;gap:4px;min-width:0;flex:0 0 auto}
+.profileHead .name{min-width:0;max-width:160px;flex:0 1 auto;padding-inline:6px;gap:5px}
 .home .row{gap:5px;min-width:0}.home .petname{flex:0 1 auto;max-width:35%;min-width:0;justify-content:flex-start}
 .scene.homeScene{height:min(33dvh,250px);max-height:none;min-height:0;aspect-ratio:auto;flex:none}
 .scene.homeScene canvas{width:auto;height:100%;aspect-ratio:4/3;left:50%;right:auto;transform:translateX(-50%)}
+.sceneTouch{position:absolute;inset:0;z-index:1;width:100%;height:100%;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.sceneTouch:active{transform:none}
+.homeScene .float{z-index:2;pointer-events:none}
+.homeScene>.speak{position:absolute;left:8px;bottom:8px;z-index:3;width:48px;height:48px;min-width:48px;min-height:48px}
 .lockedActivityPreview{filter:grayscale(1)}
 .studying .stage{filter:grayscale(1)}
 .home .statusline{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:1;min-width:0}
@@ -94,8 +98,9 @@
 @media(max-width:430px){
  header{padding-left:8px;padding-right:8px;gap:3px}
  .profileHead{gap:2px}
- .profileHead .name{width:104px;max-width:104px;flex:0 0 104px;font-size:.94rem;padding-inline:4px;gap:2px}
+ .profileHead .name{width:auto;max-width:132px;flex:0 1 auto;min-width:0;font-size:.94rem;padding-inline:4px;gap:2px}
  .profileHead .name>.pix{display:none}
+ .profileHead .name .trunc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .money,.power{gap:2px;padding-inline:4px;font-size:.9rem}
  .money>.pix,.power>.pix{width:22px;height:22px}
 }
@@ -105,6 +110,14 @@
 @media(min-height:581px) and (max-height:640px) and (max-width:499px){.home{gap:4px;padding-block:4px 6px}.scene.homeScene{height:min(22dvh,132px)}.home .big{min-height:48px}.home .adventure{min-height:58px}}
 @media(min-height:641px) and (max-height:680px) and (max-width:499px){.home{gap:5px;padding-block:6px 8px}.scene.homeScene{height:min(28dvh,190px)}.home .big{min-height:50px;padding-block:4px}.home .adventure{min-height:60px;padding-block:4px}}
 @media(prefers-reduced-motion:reduce){.beam,.beam:after,.coach>div,#toast{animation:none!important;transition:none!important}}
+dialog.pinGate{position:fixed;inset-inline:0;top:calc(var(--pin-dialog-top,0px) + 8px);bottom:auto;margin:0 auto;max-height:calc(var(--pin-dialog-height,92dvh) - 16px);overflow-y:auto;overscroll-behavior:contain}
+.pinGate #inside{gap:8px}
+.pinGate #inside h2{padding-inline:28px;font-size:1.25rem;line-height:1.15}
+.pinGate #inside>p,.pinGate #inside>.note{font-size:.9rem;line-height:1.25}
+.pinGate #gate{gap:7px}
+.pinGate #gate label{gap:3px}
+.pinGate #gate input{min-height:44px;padding:4px 8px;font-size:1.2rem}
+.pinGate #gate>[type=submit]{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 10px var(--paper),0 2px var(--ink)}
 .night-mode{--ink:#eee9ff;--paper:#20213b;--yellow:#74642f;--shade:#bd9277;--pink:#664655;--leaf:#365b46;--lav:#494363;--edge:3px solid var(--ink);color-scheme:dark}
 .night-mode body{background-color:#111326;background-image:linear-gradient(90deg,#20213b66 50%,transparent 50%),linear-gradient(0deg,#20213b66 50%,transparent 50%);color:var(--ink)}
 .night-mode main,.night-mode dialog{background:var(--paper);color:var(--ink)}

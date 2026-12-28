@@ -335,14 +335,15 @@ test('Ételrendezés a saját jóváhagyott napló szerint, a későbbi étkezé
  assert.deepEqual(names,[...names].sort((a,b)=>a.localeCompare(b,'hu')));
  d.hidden.push('c440');assert.equal(ids('recent')[0],'c471')
 });
-test('Felolvasás névvel, hangulattal, aktuális tanulással és hátralévő napokkal',()=>{
+test('Felolvasás névvel, hangulattal és tanulással, haladási számok nélkül',()=>{
  const p=series(2);startLesson(p,'guitar',shift(D,-1),false,0);
  for(const [meal,word] of [[0,'boldog'],[1,'éhes'],[-1,'alszik']]){
   const copy=lib.narration(p,stats(p,D,meal),progress(p,D));
-  for(const wordOrName of [p.name,p.pet,word,'Gitározás','3 egészséges napból 2','Még 1 egymást követő egészséges nap'])assert.ok(copy.includes(wordOrName),copy);
-  assert.ok(copy.endsWith('Egyél valami egészségeset ma is!'))
+  for(const wordOrName of [p.name,p.pet,word,'Gitározás'])assert.ok(copy.includes(wordOrName),copy);
+  assert.doesNotMatch(copy,/egészséges nap|Még \d|Egyél valami/)
  }
- assert.match(lib.narration(p,stats(p,D),null),/választhatsz/)
+ assert.match(lib.narration(p,stats(p,D),null),/nem tanul új tevékenységet/);
+ assert.doesNotMatch(lib.narration(p,stats(p,D),null),/választhatsz/)
  p.activity=null;p.activityPeriod=null;assert.doesNotThrow(()=>lib.narration(p,stats(p,D),null))
 });
 test('A 27 tanulási bemutató éjszaka és éhesen is a választott mozdulatot mutatja',()=>{
@@ -374,6 +375,7 @@ test('Kiadási sablon és első indítás, nincs állandó migrációs sáv vagy
  assert.doesNotMatch(src('journey.js'),/Már kaptál 3 csillagot/)
  const adult=src('parent.js').split('function adultHome(){')[1].split('function timeText')[0];
  assert.match(adult,/Egészségügyi útmutató/); assert.doesNotMatch(adult,/Képes bemutató újra|<h3>Ételek|Jóváhagyás|Felolvasás/);
+ assert.match(adult,/<h3>Beállítások<\/h3>/);assert.doesNotMatch(adult,/action green/);
  const remove=src('events.js').split("case 'remove':")[1].split("case 'erase':")[0];
  assert.doesNotMatch(remove,/\bgate\s*\(/);assert.match(src('events.js'),/case 'erase':if\(e&&save\(p=>revise\(p,k,null\)\)\)/);
  assert.match(src('feedback.js'),/const dayparts=\['sunrise','noon','sunset'\]/);
@@ -417,12 +419,27 @@ test('Nyolckarakteres nevek, a főoldali hangszóró és tömör tanulási előn
  assert.match(src('parent.js'),/name="pet" required maxlength="8"/);
  assert.match(src('parent.js'),/changes\.pet\.length>8/);
  assert.match(src('parent.js'),/name\.length>8/);
- assert.match(src('app.js'),/profileHead[\s\S]*tab==='home'\?sayBtn\(narration\(m,s,progress\(m,day\)\)\)/);
- assert.doesNotMatch(src('journey.js'),/sayBtn\(narration\(m,s,c\)\)/);
+ assert.doesNotMatch(src('app.js'),/profileHead[\s\S]{0,250}sayBtn/);
+ assert.match(src('journey.js'),/class="scene homeScene"[\s\S]*sceneTouch[\s\S]*sayBtn\(narration\(m,s,c\)\)/);
  assert.match(src('journey.js'),/sunCount\(h\.need\/3\)\+' egészséges nap kell'/);
  assert.doesNotMatch(src('journey.js'),/Bemutató ·/);
  assert.match(src('first.css'),/\.studying \.stage\{filter:grayscale\(1\)\}/);
  assert.match(src('first.css'),/@media\(max-width:430px\)[\s\S]*\.profileHead \.name>\.pix\{display:none\}/)
+});
+test('PIN-ablak követi a mobil billentyűzet látható területét, a csillag éjjel színesen inaktív',()=>{
+ assert.match(src('app.js'),/classList\.toggle\('pinGate',pinGate\)/);
+ assert.match(src('app.js'),/visualViewport\?\.addEventListener\('resize',syncPinViewport\)/);
+ assert.match(src('app.js'),/visualViewport\?\.addEventListener\('scroll',syncPinViewport\)/);
+ assert.match(src('app.js'),/if\(pinGate\)requestAnimationFrame\(syncPinViewport\)/);
+ assert.match(src('parent.js'),/requestAnimationFrame\(syncPinViewport\)/);
+ assert.match(src('first.css'),/dialog\.pinGate\{[^}]*overflow-y:auto/);
+ assert.match(src('first.css'),/\.pinGate #gate>\[type=submit\]\{position:sticky/);
+ assert.match(src('first.css'),/\.profileHead\{[^}]*flex:0 0 auto/);
+ const header=src('app.js').split('const s=state();')[1].split("$('nav').innerHTML=")[0];
+ assert.match(header,/btn\('chest'[\s\S]*aria-disabled="true"/);
+ assert.doesNotMatch(header,/sleepLocked|disabled aria-disabled/);
+ assert.match(src('guide.js'),/Itt látszik a profilom, de ne aggódj, mindent meg tudtok változtatni\./);
+ assert.match(src('guide.js'),/kép bal alsó sarkában lévő hangszóró/)
 });
 test('A 2-es focimez zöld-fehér csíkjai és a dekázás labdaíve megjelenik',()=>{
  const pixels=render=>{const a=[],ctx={fillRect(...b){a.push([this.fillStyle,...b])},save(){},restore(){},translate(){},rotate(){},setTransform(){},scale(){}};render(ctx);return a};

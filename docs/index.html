@@ -322,11 +322,15 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 @media(max-width:365px){.meals span{font-size:.79rem}.tabs button{font-size:.84rem}.poster button{font-size:.95rem}.poster small{font-size:.85rem}.home{gap:10px}}
 @media(max-height:700px){.home{gap:10px}.meals span{min-height:28px}.home .adventure{padding-block:5px}}
 /* A szereplő, az étkezések és a tanulás */
-.profileHead{display:flex;align-items:center;gap:4px;min-width:0}
-.profileHead .name{min-width:0;padding-inline:6px;gap:5px}
+.profileHead{display:flex;align-items:center;gap:4px;min-width:0;flex:0 0 auto}
+.profileHead .name{min-width:0;max-width:160px;flex:0 1 auto;padding-inline:6px;gap:5px}
 .home .row{gap:5px;min-width:0}.home .petname{flex:0 1 auto;max-width:35%;min-width:0;justify-content:flex-start}
 .scene.homeScene{height:min(33dvh,250px);max-height:none;min-height:0;aspect-ratio:auto;flex:none}
 .scene.homeScene canvas{width:auto;height:100%;aspect-ratio:4/3;left:50%;right:auto;transform:translateX(-50%)}
+.sceneTouch{position:absolute;inset:0;z-index:1;width:100%;height:100%;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.sceneTouch:active{transform:none}
+.homeScene .float{z-index:2;pointer-events:none}
+.homeScene>.speak{position:absolute;left:8px;bottom:8px;z-index:3;width:48px;height:48px;min-width:48px;min-height:48px}
 .lockedActivityPreview{filter:grayscale(1)}
 .studying .stage{filter:grayscale(1)}
 .home .statusline{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:1;min-width:0}
@@ -417,8 +421,9 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 @media(max-width:430px){
  header{padding-left:8px;padding-right:8px;gap:3px}
  .profileHead{gap:2px}
- .profileHead .name{width:104px;max-width:104px;flex:0 0 104px;font-size:.94rem;padding-inline:4px;gap:2px}
+ .profileHead .name{width:auto;max-width:132px;flex:0 1 auto;min-width:0;font-size:.94rem;padding-inline:4px;gap:2px}
  .profileHead .name>.pix{display:none}
+ .profileHead .name .trunc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .money,.power{gap:2px;padding-inline:4px;font-size:.9rem}
  .money>.pix,.power>.pix{width:22px;height:22px}
 }
@@ -428,6 +433,14 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 @media(min-height:581px) and (max-height:640px) and (max-width:499px){.home{gap:4px;padding-block:4px 6px}.scene.homeScene{height:min(22dvh,132px)}.home .big{min-height:48px}.home .adventure{min-height:58px}}
 @media(min-height:641px) and (max-height:680px) and (max-width:499px){.home{gap:5px;padding-block:6px 8px}.scene.homeScene{height:min(28dvh,190px)}.home .big{min-height:50px;padding-block:4px}.home .adventure{min-height:60px;padding-block:4px}}
 @media(prefers-reduced-motion:reduce){.beam,.beam:after,.coach>div,#toast{animation:none!important;transition:none!important}}
+dialog.pinGate{position:fixed;inset-inline:0;top:calc(var(--pin-dialog-top,0px) + 8px);bottom:auto;margin:0 auto;max-height:calc(var(--pin-dialog-height,92dvh) - 16px);overflow-y:auto;overscroll-behavior:contain}
+.pinGate #inside{gap:8px}
+.pinGate #inside h2{padding-inline:28px;font-size:1.25rem;line-height:1.15}
+.pinGate #inside>p,.pinGate #inside>.note{font-size:.9rem;line-height:1.25}
+.pinGate #gate{gap:7px}
+.pinGate #gate label{gap:3px}
+.pinGate #gate input{min-height:44px;padding:4px 8px;font-size:1.2rem}
+.pinGate #gate>[type=submit]{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 10px var(--paper),0 2px var(--ink)}
 .night-mode{--ink:#eee9ff;--paper:#20213b;--yellow:#74642f;--shade:#bd9277;--pink:#664655;--leaf:#365b46;--lav:#494363;--edge:3px solid var(--ink);color-scheme:dark}
 .night-mode body{background-color:#111326;background-image:linear-gradient(90deg,#20213b66 50%,transparent 50%),linear-gradient(0deg,#20213b66 50%,transparent 50%);color:var(--ink)}
 .night-mode main,.night-mode dialog{background:var(--paper);color:var(--ink)}
@@ -1622,21 +1635,8 @@ function rewardInfo(p,d,i){
 }
 function narration(p,s,c){
  const lines=[p.name+' kapibaráját úgy hívják, hogy '+p.pet+'.',p.pet+(s.night?' most alszik.':s.awake?' most boldog.':' most éhes.')];
- if(c){
-  lines.push('Most ezt tanulja: '+c.h.name+'.');
-  if(c.broken)lines.push('Kimaradt egy nap. Újrakezdheted, vagy másikat választhatsz.');
-  else{
-   lines.push('A szükséges '+c.h.need/3+' egészséges napból '+c.points/3+' már megvan.');
-   const left=(c.h.need-c.points)/3;
-   if(left>0)lines.push('Még '+left+' egymást követő egészséges nap kell hozzá.')
-  }
- }else{
-  const active=activeActivity(p,s.day,s.meal),learned=Object.keys(p.learned).filter(id=>id!=='rest').length;
-  if(active==='rest')lines.push('Most lustálkodik.');
-  else if(active)lines.push('Ezt már tudja: '+hobbies[active].name+'.');
-  lines.push(learned===hobbyRows.length?'Mindent megtanult!':'A Tanulás fülön választhatsz újat.')
- }
- lines.push('Egyél valami egészségeset ma is!');
+ if(c)lines.push('Most ezt tanulja: '+c.h.name+'.');
+ else lines.push('Most nem tanul új tevékenységet.');
  return lines.join(' ')
 }
 function previewState(isNight,home,awake,activity,demo){
@@ -1713,10 +1713,30 @@ function speak(str,quiet=false){
 }
 function pop(content){
  dismissNotice();
+ const pinGate=content.includes('<form id="gate">');
+ modal.classList.toggle('pinGate',pinGate);
  inside.innerHTML=content+'<span role="status" id="speechNote"></span>';if(!modal.open)modal.showModal();modal.scrollTop=0;
- ($('#inside input[type=password]')||$('#close')).focus({preventScroll:true});
+ if(pinGate)syncPinViewport();
+ const focus=$('#inside input[type=password]')||$('#close');
+ focus.focus({preventScroll:true});
+ if(pinGate)requestAnimationFrame(syncPinViewport)
 }
-function closePop(){gateToken++;modal.close();inside.replaceChildren();if(tab==='home'&&me())animate();else if(tab==='hobbies'&&me())resumeStudy()}
+function syncPinViewport(){
+ if(!modal.classList.contains('pinGate'))return;
+ const viewport=window.visualViewport,height=viewport?.height??window.innerHeight,top=viewport?.offsetTop??0;
+ modal.style.setProperty('--pin-dialog-top',Math.max(0,top)+'px');
+ modal.style.setProperty('--pin-dialog-height',Math.max(0,height)+'px');
+ const input=inside.querySelector('#gate input:focus');
+ if(input){
+  const rect=input.getBoundingClientRect(),visibleTop=top+8,visibleBottom=top+height-80;
+  if(rect.bottom>visibleBottom)modal.scrollTop+=rect.bottom-visibleBottom;
+  else if(rect.top<visibleTop)modal.scrollTop-=visibleTop-rect.top
+ }
+}
+window.visualViewport?.addEventListener('resize',syncPinViewport);
+window.visualViewport?.addEventListener('scroll',syncPinViewport);
+window.addEventListener('resize',syncPinViewport);
+function closePop(){gateToken++;modal.classList.remove('pinGate');modal.close();inside.replaceChildren();if(tab==='home'&&me())animate();else if(tab==='hobbies'&&me())resumeStudy()}
 function exitModal(){adultUntil=0;closePop()}
 modal.addEventListener('cancel',e=>{e.preventDefault();exitModal()});
 function read(){
@@ -1763,8 +1783,8 @@ function draw(){
   screenEl.innerHTML='<div class="pad center"><h1>Új lakó a ligetben</h1><p>A kezdéshez egy felnőtt vehet fel új profilt.</p>'+btn('adult',icon('lock')+'Szülői sarok','big')+'</div>';return
  }
  const s=state();
- $('header').innerHTML='<div class="profileHead">'+btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+(tab==='home'?sayBtn(narration(m,s,progress(m,day))):'')+'</div>'+
- '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame'+(s.night?' sleepLocked':''),aria(s.stars+' csillag, kincsek')+(s.night?' disabled aria-disabled="true"':''))+
+ $('header').innerHTML='<div class="profileHead">'+btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+'</div>'+
+ '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame',aria(s.stars+' csillag, kincsek')+(s.night?' aria-disabled="true"':''))+
  btn('streak',icon('sun',28)+s.streak,'power frame',aria(s.streak+' egymást követő egészséges nap'))+
  btn('adult',icon('lock',26)+(s.pending.length?`<span class="badge">${s.pending.length}</span>`:''),'pin frame',aria('Szülői sarok'));
  $('nav').innerHTML=[['home','home',m.pet],['book','book','Napló'],['chest','chest','Kincsek'],['hobbies','learn','Tanulás']].map(([key,ico,title])=>{
@@ -1854,7 +1874,7 @@ function homePage(m,s,el){
  const reward=meal<0?null:rewardInfo(m,day,meal),logged=meal>=0&&s.recorded.has(meal);
  const pending=s.pending.find(e=>e.day===day&&e.meal===meal)||s.pending[0];
  const title=h?h.name:act?act.name:'Válassz tanulást!';
- el.innerHTML=`<button class="scene homeScene" data-go="pet" ${aria(m.pet+' · '+mood+(s.awake&&act?' · '+act.name:''))}><canvas width="192" height="144"></canvas>${s.awake&&!act?'<span class="float">'+icon('heart',32)+'</span>':''}</button>
+ el.innerHTML=`<div class="scene homeScene"><canvas width="192" height="144" aria-hidden="true"></canvas><button type="button" class="sceneTouch" data-go="pet" ${aria(m.pet+' · '+mood+(s.awake&&act?' · '+act.name:''))}></button>${s.awake&&!act?'<span class="float">'+icon('heart',32)+'</span>':''}${sayBtn(narration(m,s,c))}</div>
  <div class="home"><div class="row"><button class="petname" data-go="petedit" ${aria('Kapibara becenevének és bundájának szerkesztése, '+m.pet)}><span class="trunc">${esc(m.pet)}</span>${icon('pencil',21)}</button>
  <div class="statusline"><span class="pill stateBadge ${s.awake?'green':s.night?'':'peach'}">${icon(s.night?'moon':s.awake?'heart':'basket',20)}<span>${mood}</span></span>
  ${currentActivity?`<span class="pill activityBadge" ${aria('Aktuális tevékenység: '+currentActivity.name)}>${icon(currentActivity.ico,20)}<span>${esc(currentActivity.name)}</span></span>`:''}</div></div>
@@ -2116,7 +2136,7 @@ function gate(info,confirm,fn,changing=false){
    if(!modal.open||!form.isConnected||version!==gateToken||refreshDay())return;
    if(!start&&!sameCheck(check,data.pin.check)){
     save((p,o)=>{if(++o.attempts>=5){o.wait=Date.now()+30000;o.attempts=0}});
-    error.textContent='A kód nem egyezik.';a.value='';a.focus();return
+    error.textContent='A kód nem egyezik.';a.value='';a.focus();requestAnimationFrame(syncPinViewport);return
    }
    if((start||data.attempts||data.wait)&&!save((p,o)=>{if(start)o.pin={salt,check};o.attempts=0;o.wait=0}))return;
    closePop();fn()
@@ -2129,10 +2149,10 @@ function adultHome(){
  pop(heading('Szülői sarok')+sub('A lakat két perc tétlenség vagy alkalmazásváltás után visszazár.')+
  (me()?`<div class="stack">${btn('refs',icon('book',26)+'Egészségügyi útmutató','action lav')}${state().pending.length?btn('todo','Várakozó tételek · '+state().pending.length,'action gold'):''}</div>`:'')+
  btn('guide','Hogyan működik?','action gold')+
- '<h3>Profilok</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
- btn('addProfile','Új profil','action green')+
- btn('pantry',icon('basket',28)+'Ételtár kezelése','action green')+
- btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action '+(data.requireApproval===false?'lav':'green'),'aria-pressed="'+(data.requireApproval!==false)+'"')+
+ '<h3>Beállítások</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
+ btn('addProfile','Új profil','action lav')+
+ btn('pantry',icon('basket',28)+'Ételtár kezelése','action lav')+
+ btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action lav','aria-pressed="'+(data.requireApproval!==false)+'"')+
  btn('schedule',icon('clock',24)+'Napirend','action lav')+
  '<h3>Mentés és védelem</h3>'+btn('backup','Biztonsági mentés')+btn('restore','Visszaállítás fájlból')+
  btn('changePin',icon('lock',22)+'PIN módosítása')+
@@ -2319,7 +2339,7 @@ function howItWorks(){
   ['star','Csillagok','Ételenként 1, étkezésenként legfeljebb 3 csillag jár. Napi maximum 9. Az adag mérete nem számít.'],
   ['learn','Tanulás','Válassz egy mozdulatot: a tanulás nulláról indul. A mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha a tanulás elkezdése előtt került a naplóba. A már megtanult mozdulatot bármikor bekapcsolhatod; legfeljebb 5 percig tart, utána Kapi visszatér az éhes vagy boldog állapotába. Alváskor sötét témára váltok, és csak alszom; a szülő a napirendben kikapcsolhatja az alvást.'],
   ['chest','Kincsek','Próbáld fel a ruhákat, és válassz kincset mind a hat kategóriából. A felszerelés a tanult mozdulatok közben is látszik.'],
-  ['sound','Felolvasás','A hangszóró felolvassa az aktuális segítséget. Tartsd nyomva a gombot vagy képet a felirat felolvasásához. Magyar beszédhang szükséges.'],
+  ['sound','Felolvasás','A főoldali kép bal alsó sarkában lévő hangszóró Kapi állapotát és aktuális tanulását olvassa fel. Tartsd nyomva a gombot vagy képet a felirat felolvasásához. Magyar beszédhang szükséges.'],
   ['book','Szülőknek','Az Ételtárban állítható az ételek jutalmazhatósága. A biztonsági mentés egy nem titkosított fájl; a PIN-beállítást is tartalmazza, ezért őrizd bizalmasan.']
  ];
  pop(heading('Hogyan működik?')+(me()?btn('tour','Képes bemutató','action gold'):'')+sections.map(([key,title,copy])=>
@@ -2336,8 +2356,8 @@ function beginTour(first=false){
  const p=me(),course=p.course&&hobbies[p.course.id],backfill=meal===2?'Vacsora idején a reggelihez vagy ebédhez is felvihetsz mai ételt.':meal===1?'Ebédidőben a reggelihez is felvihetsz mai ételt.':'Még aznap a korábbi étkezési sávra koppintva oda is felvihetsz ételt.';
  tourSteps=[
   ['.scene','heart','Szia, '+p.pet+' vagyok!','Koppints a kiemelt képre, és simogasd meg Kapit!'],
-  ['header .name',p.icon,'Ki játszik?','Most '+p.name+' játszik. A jeledre bökve válthatsz profilt.'],
-  ['.home .row','palette','Válassz bundát!','A palettával bundaszínt választhatsz, a ceruzával a nevemet és a bundámat szerkesztheted. A hangszóró felolvas. Tarts nyomva egy gombot vagy képet a feliratáért; ehhez magyar beszédhang kell.'],
+  ['header .name',p.icon,'Ki játszik?','Itt látszik a profilom, de ne aggódj, mindent meg tudtok változtatni.'],
+  ['.home .row','pencil','Válassz bundát!','A ceruzával a nevemet és a bundámat szerkesztheted.'],
   ['.feed',meal<0?'moon':'basket',meal<0?'Most szundítok':'Mit ettél?',meal<0?'Reggel hétkor felkelek. Napközben itt tudsz ételt rögzíteni.':'Bökj a gombra! Válaszd ki az étel képét, és mutasd meg, mennyit ettél. '+backfill],
   ['header .pin','lock','Szülői sarok','A szülő itt állíthat be PIN-t, napirendet és ételjóváhagyást.'],
   ['.meals','smile','Napszakok','A napkelte, a déli nap és a napnyugta jelzi az étkezéseket. A zöld mosoly rögzített ételt mutat.'],
