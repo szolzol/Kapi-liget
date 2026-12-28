@@ -123,7 +123,7 @@ function preview(p=me(),awake=true,act=''){
  const el=inside.querySelector('canvas');if(!el)return;
  animate(el,p,awake,act)
 }
-function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false,act='',petting=false){
+function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false,act='',petting=false,petAtNight=false){
  cancelAnimationFrame(animId);if(!canvas||!p)return;
  const home=canvas.closest('.scene');
  if(home&&awake)act=activeActivity(p,day,meal);
@@ -136,7 +136,7 @@ function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false
   if(!canvas.isConnected||document.hidden)return;
   if(now-last>65){
    let t=still?1.13:(now-s)/1000;
-   ctx.clearRect(0,0,192,144);actor(ctx,p,mood,act,t,petting&&t<1.6&&!night);last=now;
+   ctx.clearRect(0,0,192,144);actor(ctx,p,mood,act,t,petting&&t<1.6&&(!night||petAtNight));last=now;
   }
   if(!still)animId=requestAnimationFrame(frame);
  }

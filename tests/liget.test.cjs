@@ -424,7 +424,7 @@ test('Nyolckarakteres nevek, a főoldali hangszóró és tömör tanulási előn
  assert.match(src('journey.js'),/sunCount\(h\.need\/3\)\+' egészséges nap kell'/);
  assert.doesNotMatch(src('journey.js'),/Bemutató ·/);
  assert.match(src('first.css'),/\.studying \.stage\{filter:grayscale\(1\)\}/);
- assert.match(src('first.css'),/@media\(max-width:430px\)[\s\S]*\.profileHead \.name>\.pix\{display:none\}/)
+ assert.match(src('first.css'),/@media\(max-width:430px\)[\s\S]*\.profileHead \.name>\.pix\{width:24px;height:24px\}/)
 });
 test('PIN-ablak követi a mobil billentyűzet látható területét, a csillag éjjel színesen inaktív',()=>{
  assert.match(src('app.js'),/classList\.toggle\('pinGate',pinGate\)/);
@@ -440,6 +440,29 @@ test('PIN-ablak követi a mobil billentyűzet látható területét, a csillag �
  assert.doesNotMatch(header,/sleepLocked|disabled aria-disabled/);
  assert.match(src('guide.js'),/Itt látszik a profilom, de ne aggódj, mindent meg tudtok változtatni\./);
  assert.match(src('guide.js'),/kép bal alsó sarkában lévő hangszóró/)
+});
+test('Az új PIN tömör mobilablakban két mezővel és elérhető megerősítéssel jelenik meg',()=>{
+ const gate=src('parent.js').split('function adultHome(){')[0],toast=src('guide.js').split('function msg(')[1].split('function howItWorks')[0];
+ assert.match(gate,/Válassz egy 4–6 jegyű PIN-t, majd írd be újra/);
+ assert.match(gate,/class="pinClose" data-go="close"/);
+ assert.doesNotMatch(gate,/Egy felnőtt válasszon saját/);
+ assert.match(src('first.css'),/dialog\.pinGate\{[^}]*padding:10px 12px/);
+ assert.match(src('first.css'),/\.pinGate #gate input\{min-height:40px/);
+ assert.match(src('first.css'),/\.pinGate #gate>\[type=submit\]\{position:sticky[^}]*min-height:42px/);
+ assert.match(src('guide.js'),/Itt tudsz új tevékenységeket tanítani nekem, ehhez több napi elhivatott egészséges életmódra van szükség\./);
+ assert.match(src('guide.js'),/Minden egészséges étkezés után csillagokat kapsz, amiből tudsz nekem új dolgokat vásárolni\./);
+ assert.match(src('guide.js'),/msg\('Részletes kézikönyv','book',14500,true\)/);
+ assert.ok(toast.includes("<strong>'+esc(message)+'</strong>"));
+ assert.doesNotMatch(toast,/Hogyan működik/)
+});
+test('Az első bemutató képkoppintása alváskor is szíveket mutat ébresztés nélkül',()=>{
+ const frame=petting=>{
+  const out=[],ctx={fillRect(...args){out.push([this.fillStyle,...args])},save(){},restore(){},translate(){},rotate(){},setTransform(){},scale(){}};
+  lib.actor(ctx,p0(),'sleep','',.8,petting);return out
+ };
+ assert.notDeepEqual(frame(false),frame(true));
+ assert.match(src('guide.js'),/animate\(\$\('\.scene canvas'\),me\(\),state\(\)\.awake,'',true,true\)/);
+ assert.match(src('app.js'),/petting&&t<1\.6&&\(!night\|\|petAtNight\)/)
 });
 test('A 2-es focimez zöld-fehér csíkjai és a dekázás labdaíve megjelenik',()=>{
  const pixels=render=>{const a=[],ctx={fillRect(...b){a.push([this.fillStyle,...b])},save(){},restore(){},translate(){},rotate(){},setTransform(){},scale(){}};render(ctx);return a};

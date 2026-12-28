@@ -5,10 +5,10 @@ function gate(info,confirm,fn,changing=false){
  }
  const start=!data.pin||changing;
  const inp='<input type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required autocomplete="off">';
- pop(heading(start?'Szülői PIN beállítása':'Szülői PIN')+'<p>'+info+'</p>'+
- (start?sub('Egy felnőtt válasszon saját, 4–6 jegyű helyi kódot. Ezen a készüléken minden profilhoz ez tartozik.'):'')+
+ pop(heading(start?'Szülői PIN beállítása':'Szülői PIN')+
+ (start?'<p class="pinHint">Válassz egy 4–6 jegyű PIN-t, majd írd be újra.</p>':'<p>'+info+'</p>')+
  `<form id="gate">${label(start?'Új PIN':'PIN-kód',inp)}${start?label('Újra',inp):''}<p class="error" role="alert"></p>
- ${okButton(confirm)}</form>`+back());
+ ${okButton(confirm)}</form><button type="button" class="pinClose" data-go="close" aria-label="Mégse">${icon('cross',22)}</button>`);
  const form=$('#gate'),error=form.querySelector('.error');
  form.onsubmit=async ev=>{
   ev.preventDefault();if(busy)return;

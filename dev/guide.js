@@ -7,7 +7,7 @@ function dismissNotice(){
 function msg(message,pic='check',ms=4800,help=false){
  dismissNotice();
  toast.innerHTML=icon(pic,32)+(help?
- '<button type="button" class="openGuide"><span><strong>Hogyan működik?</strong><small>'+esc(message)+'</small></span>'+icon('forward',22)+'</button>':
+ '<button type="button" class="openGuide"><span><strong>'+esc(message)+'</strong></span>'+icon('forward',22)+'</button>':
  '<span class="grow">'+esc(message)+'</span>')+
  '<button type="button" class="dismiss" aria-label="Értesítés bezárása">'+icon('cross',20)+'</button>';
  toast.querySelector('.dismiss').onclick=dismissNotice;
@@ -49,9 +49,9 @@ function beginTour(first=false){
   ['header .pin','lock','Szülői sarok','A szülő itt állíthat be PIN-t, napirendet és ételjóváhagyást.'],
   ['.meals','smile','Napszakok','A napkelte, a déli nap és a napnyugta jelzi az étkezéseket. A zöld mosoly rögzített ételt mutat.'],
   ['nav [data-go="book"]','book','Napló','Itt látod az ételeket. Egy bejegyzést PIN nélkül törölhetsz vagy javíthatsz.'],
-  ['nav [data-go="hobbies"]','learn','Tanulás','Válassz egy mozdulatot. A mai jóváhagyott egészséges étel a kezdés előtt is beleszámít.'],
+  ['nav [data-go="hobbies"]','learn','Tanulás','Itt tudsz új tevékenységeket tanítani nekem, ehhez több napi elhivatott egészséges életmódra van szükség.'],
   ['.home .adventure','learn','Tanulás',course?'Most '+course.name+' van kiválasztva.':'Itt látod a tanulást és a haladást.'],
-  ['nav [data-go="chest"]','chest','Kincsek várnak!','A ruhák, a társak és a többi felszerelés a tanult mozdulat közben is látszik.']
+  ['nav [data-go="chest"]','chest','Kincsek várnak!','Minden egészséges étkezés után csillagokat kapsz, amiből tudsz nekem új dolgokat vásárolni.']
  ];
  tour.showModal();document.documentElement.classList.add('touring');showStep()
 }
@@ -102,12 +102,12 @@ function finishTour(completed=true){
  window.scrollTo(0,0);
  if(!completed)return;
  try{localStorage.setItem(ONBOARD,'seen')}catch{}
- if(firstTour)msg('Étkezés, tanulás és kincsek egy helyen.','book',14500,true);
+ if(firstTour)msg('Részletes kézikönyv','book',14500,true);
  else msg('Indulhat a tanulás!','star')
 }
 tour.addEventListener('cancel',e=>{e.preventDefault();finishTour()});
 tour.addEventListener('click',ev=>{
- if(ev.target===tour.querySelector('.beam')&&stepNo===0){animate($('.scene canvas'),me(),state().awake,'',true);return}
+ if(ev.target.closest('.beam')&&stepNo===0){animate($('.scene canvas'),me(),state().awake,'',true,true);return}
  const a=ev.target.closest('[data-tour]')?.dataset.tour;
  if(!a)return;
  window.speechSynthesis?.cancel();
