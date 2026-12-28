@@ -1,5 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
+const vm=require('node:vm'),pwaIcon=require('../dev/pwa-icon.cjs');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
 const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
  ';return {FOODS,foodById,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt,setScene}')();
@@ -502,4 +503,113 @@ test('A 2-es focimez zöld-fehér csíkjai és a dekázás labdaíve megjelenik'
   return [Math.min(...blue.map(([,x])=>x)),Math.min(...blue.map(([, ,y])=>y)),Math.max(...blue.map(([,x])=>x)),Math.max(...blue.map(([, ,y])=>y))];
  };
  assert.notDeepEqual(ballBounds(1),ballBounds(1.2));
+});
+test('Profilbeállítások külön blokkban, a naplóból PIN nélkül nyitható a mennyiségi útmutató',()=>{
+ const parent=src('parent.js').split('function adultHome(){')[1].split('function timeText')[0];
+ assert.ok(parent.indexOf('<h3>Profilok</h3>')<parent.indexOf('<h3>Beállítások</h3>'));
+ assert.match(parent,/<h3>Profilok<\/h3>[\s\S]*btn\('addProfile'/);
+ assert.match(parent,/btn\('installApp',icon\('home',24\)\+'Offline appként telepítés'/);
+ const diary=src('diary.js').split('function journal(){')[1].split('function review')[0];
+ assert.match(diary,/btn\('journalGuide',icon\('scale',23\)\+'Javasolt mennyiségek'/);
+ assert.match(src('diary.js'),/function showReference\(title='Egészségügyi útmutató'\)/);
+ assert.match(src('events.js'),/case 'journalGuide':showReference\('Javasolt mennyiségek'\);break/);
+ assert.doesNotMatch(src('events.js').split("case 'journalGuide':")[1].split("case 'installApp':")[0],/protectedView|gate\(/)
+ assert.match(src('events.js'),/case 'installApp':protectedView\(showInstallInstructions\)/)
+});
+test('A PWA manifest, ikonok és beépített erőforrások a GitHub Pages alútvonalára készülnek',()=>{
+ const manifest=JSON.parse(src('manifest.json')),template=src('index.tpl'),build=src('build.cjs'),install=src('install.js');
+ assert.equal(manifest.id,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');
+ assert.equal(manifest.display,'standalone');
+ assert.deepEqual(manifest.icons.map(icon=>icon.sizes),['192x192','512x512','512x512']);
+ assert.match(template,/href="\.\/manifest\.webmanifest"/);
+ assert.match(template,/apple-mobile-web-app-capable/);
+ assert.match(build,/['"]guide','install','voice'/);
+ assert.match(build,/manifest\.webmanifest/);assert.match(build,/icon-512-maskable\.png/);
+ const preview=src('preview.cjs');
+ for(const asset of ['manifest.webmanifest','sw.js','icon.svg','icon-192.png','icon-512.png','icon-512-maskable.png','apple-touch-icon.png'])assert.ok(preview.includes(asset),asset);
+ assert.match(preview,/application\/manifest\+json/);
+ assert.match(install,/navigator\.serviceWorker\.register\('\.\/sw\.js',\{scope:'\.\/'\}\)/);
+ assert.match(install,/registration\.update\(\)/);
+ assert.match(install,/beforeinstallprompt/);
+ assert.match(install,/Safari/);assert.match(install,/Főképernyőhöz adás/);
+ assert.match(install,/Megnyitás webappként/);
+ assert.match(install,/A telepítés nem módosítja a böngésző mentését/);
+ assert.doesNotMatch(install,/localStorage\.setItem|localStorage\.removeItem/);
+ const oldSave=startState();delete oldSave.schedule;delete oldSave.profiles[0].activityPeriod;
+ assert.equal(oldSave.ver,3);assert.ok(lib.validFamily(oldSave));
+ assert.match(src('guide.js'),/scheduleInstallNotice\(14800\)/);
+ assert.match(src('guide.js'),/scheduleInstallNotice\(5300\)/);
+ const svg=pwaIcon.svg(),png=pwaIcon.png(192),large=pwaIcon.png(512),maskable=pwaIcon.png(512,true);
+ assert.match(svg,/<svg[^>]+shape-rendering="crispEdges"/);
+ assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
+ assert.equal(png.readUInt32BE(16),192);assert.equal(png.readUInt32BE(20),192);
+ assert.equal(large.readUInt32BE(16),512);assert.equal(large.readUInt32BE(20),512);
+ assert.notDeepEqual(maskable,large)
+});
+test('A service worker Pages-alútvonalon menti az appot, offline tartalmat ad és frissíti a gyorsítótárat',async()=>{
+ const handlers={},scope='https://example.test/Kapi-liget/',stores=new Map();
+ let online=true,networkCalls=0,claimed=false,skipped=false,lastFetchCache='';
+ class FakeResponse{
+  constructor(body,{status=200,type='basic'}={}){this.body=body;this.status=status;this.ok=status>=200&&status<300;this.type=type}
+  clone(){return new FakeResponse(this.body,{status:this.status,type:this.type})}
+  async text(){return this.body}
+  static error(){return new FakeResponse('',{status:0,type:'error'})}
+ }
+ class FakeRequest{
+  constructor(input,options={}){
+   this.url=new URL(typeof input==='string'?input:input.url||input.href,scope).href;
+   this.method=options.method||input.method||'GET';this.cache=options.cache||input.cache||'default';
+   this.mode=options.mode||input.mode||'cors'
+  }
+ }
+ const cacheKey=request=>new URL(typeof request==='string'?request:request.url,scope).href;
+ class FakeCache{
+  constructor(){this.values=new Map()}
+  async addAll(requests){for(const request of requests){assert.equal(request.cache,'reload');const url=cacheKey(request);this.values.set(url,new FakeResponse('precache '+new URL(url).pathname))}}
+  async match(request){return this.values.get(cacheKey(request))||null}
+  async put(request,response){this.values.set(cacheKey(request),response)}
+ }
+ const caches={
+  async open(name){if(!stores.has(name))stores.set(name,new FakeCache());return stores.get(name)},
+  async keys(){return [...stores.keys()]},
+  async delete(name){return stores.delete(name)}
+ };
+ const self={
+  registration:{scope},clients:{async claim(){claimed=true}},
+  addEventListener(name,handler){handlers[name]=handler},
+  async skipWaiting(){skipped=true}
+ };
+ const fetch=async(request,options={})=>{
+  networkCalls++;lastFetchCache=options.cache||'';
+  if(!online)throw Error('offline');
+  return new FakeResponse('network '+request.url)
+ };
+ vm.runInNewContext(src('sw.js').replace('__BUILD_ID__','test-build'),{self,caches,fetch,URL,Request:FakeRequest,Response:FakeResponse});
+ const waitFor=async(name,detail={})=>{
+  let task;handlers[name]({...detail,waitUntil(promise){task=promise}});
+  await task
+ };
+ await waitFor('install');
+ assert.ok(skipped);assert.ok(stores.has('kapiliget-shell-test-build'));
+ const cachedShell=await stores.get('kapiliget-shell-test-build').match(scope);
+ assert.match(await cachedShell.text(),/precache .*Kapi-liget/);
+ stores.set('kapiliget-shell-old',new FakeCache());
+ await waitFor('activate');assert.ok(claimed);assert.deepEqual(await caches.keys(),['kapiliget-shell-test-build']);
+ const fetchRequest=async(url,mode='navigate')=>{
+  let response;handlers.fetch({request:{method:'GET',mode,url},respondWith(promise){response=promise}});
+  assert.ok(response,'in-scope GET should be handled');return response
+ };
+ online=false;
+ assert.match(await (await fetchRequest(scope)).text(),/precache .*Kapi-liget/);
+ const callsBefore=networkCalls;
+ assert.match(await (await fetchRequest(new URL('./icon.svg',scope).href,'same-origin')).text(),/precache .*icon\.svg/);
+ assert.equal(networkCalls,callsBefore);
+ online=true;
+ assert.equal(await (await fetchRequest(scope)).text(),'network '+scope);
+ assert.equal(lastFetchCache,'no-cache');
+ online=false;
+ assert.equal(await (await fetchRequest(scope)).text(),'network '+scope);
+ let intercepted=false;
+ handlers.fetch({request:{method:'GET',mode:'navigate',url:'https://example.test/other/'},respondWith(){intercepted=true}});
+ assert.equal(intercepted,false)
 });

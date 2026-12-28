@@ -36,12 +36,14 @@ function adultHome(){
  pop(heading('Szülői sarok')+sub('A lakat két perc tétlenség vagy alkalmazásváltás után visszazár.')+
  (me()?`<div class="stack">${btn('refs',icon('book',26)+'Egészségügyi útmutató','action lav')}${state().pending.length?btn('todo','Várakozó tételek · '+state().pending.length,'action gold'):''}</div>`:'')+
  btn('guide','Hogyan működik?','action gold')+
- '<h3>Beállítások</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
+ '<h3>Profilok</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
  btn('addProfile','Új profil','action lav')+
+ '<h3>Beállítások</h3>'+
  btn('pantry',icon('basket',28)+'Ételtár kezelése','action lav')+
  btn('soundToggle',icon('sound',24)+'Hangok · '+(data.soundEnabled===false?'ki':'be'),'action lav','aria-pressed="'+(data.soundEnabled!==false)+'"')+
  btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action lav','aria-pressed="'+(data.requireApproval!==false)+'"')+
  btn('schedule',icon('clock',24)+'Napirend','action lav')+
+ btn('installApp',icon('home',24)+'Offline appként telepítés','action lav')+
  '<h3>Mentés és védelem</h3>'+btn('backup','Biztonsági mentés')+btn('restore','Visszaállítás fájlból')+
  btn('changePin',icon('lock',22)+'PIN módosítása')+
  sub('Az adatok ebben a böngészőben maradnak. A helyi PIN gyerekzár. A webhely adatainak törlése a játékállást is törli.')+

@@ -1,12 +1,22 @@
 # Kapi-liget 4.0
 
-Magyar, telefonra tervezett kapibarajáték. Minden profilhoz saját napló, csillagok, kincsek és tanulási sorozat tartozik. Az ételtár közös. A `docs/index.html` egy fájlban tartalmazza a grafikát, a betűtípust és az adatbázist. A használathoz a böngészőn kívül más alkalmazás nem szükséges.
+Magyar, telefonra tervezett kapibarajáték. Minden profilhoz saját napló, csillagok, kincsek és tanulási sorozat tartozik. Az ételtár közös. A `docs/index.html` önálló HTML-ként tartalmazza a játék grafikáját, betűtípusát és adatbázisát; a telepíthető, offline apphoz a `docs` mappában a build által készített manifest, ikonok és service worker is szükséges.
 
 ## Első indítás
 
 Első megnyitáskor tíz rövid, léptethető magyarázat mutatja meg a felületet. A világos keret az élő gombokat követi. A hangszóró az adott lépést olvassa fel. A Tanulás lépés az új tevékenységek tanítását és a kitartó, egészséges életmódot, a Kincsek lépés az étkezésekért kapott csillagok felhasználását magyarázza. A Kihagyom gombbal vagy az X-szel kiléphetsz. A bemutató befejezése vagy átugrása után egy rövid ideig látszik a **Részletes kézikönyv** értesítés. Megérintve megnyílik a részletes útmutató.
 
-A 4.0 első indítását a játék böngészőnként jegyzi meg a `kapiliget.guide.v4` kulcson. Ez nem változtatja meg a profilokat, a PIN-t vagy a naplót. A **Szülői sarokból** az útmutató érhető el. Az értesítések külön X-szel bezárhatók, rövid idő után eltűnnek, illetve lapváltáskor is bezáródnak.
+A 4.0 első indítását a játék böngészőnként jegyzi meg a `kapiliget.guide.v4` kulcson. Ez nem változtatja meg a profilokat, a PIN-t vagy a naplót. A **Szülői sarokból** az útmutató érhető el. Az értesítések külön X-szel bezárhatók, rövid idő után eltűnnek, illetve lapváltáskor is bezáródnak. A bemutató végén előbb a **Részletes kézikönyv**, majd külön értesítésben a telepítési lehetőség jelenik meg.
+
+## Telepítés és offline használat
+
+A **Szülői sarok → Beállítások → Offline appként telepítés** menüpont később is elérhető; a bemutató után külön értesítés is felajánlja. A telepítés előtt az oldalnak HTTPS-en online be kell töltődnie, hogy a service worker eltárolhassa a játékot és az ikonokat. A következő megnyitás internet nélkül is működhet. Az app a hálózatról kéri az új HTML-t; új kiadásnál frissítsd vagy nyisd meg újra online, a service worker pedig a korábbi gyorsítótárat lecseréli. Az offline mód nem szinkronizál és nem készít felhőmentést.
+
+- **Android / Chrome:** ha a böngésző felajánlja, az **Offline appként telepítés** gomb megnyitja a telepítési ablakot. Ha nem jelenik meg ilyen gomb, a Chrome **⋮ → Alkalmazás telepítése** vagy **Hozzáadás a kezdőképernyőhöz** menüjéből indítható.
+- **iPhone / iPad:** Safariban nyisd meg az oldalt, koppints a **Megosztás → Főképernyőhöz adás** menüpontra, kapcsold be a **Megnyitás webappként** beállítást, majd válaszd a **Hozzáadás** lehetőséget. Az iOS telepítését a weboldal nem tudja programból elindítani.
+- **Mentések:** a telepítés nem módosítja a meglévő localStorage-adatokat és nem változtatja meg a 3-as mentési sémát. Az iOS-en a Safariból telepített webapp helyi tárhelyének megosztása böngésző- és rendszerverziótól függhet; telepítés előtt készíts biztonsági mentést. Ha a telepített appban nem látod a korábbi profilokat, a Szülői sarok **Visszaállítás fájlból** funkciójával töltsd be a mentést. Eszközök között továbbra sincs automatikus szinkronizálás.
+
+Az SVG és PNG ikonok saját, pixel-art almás kapibara grafikák; a külön `apple-touch-icon.png` az iOS kezdőképernyős ikonjához készül.
 
 ## Első öt perc
 
@@ -119,6 +129,9 @@ node dev/preview.cjs
 | dev/pixel.js, dev/actor.js, dev/icons.js, dev/wardrobe.js | Rajzolás, ruhatár, sportok és ovis jelek |
 | dev/index.tpl, dev/base.css, dev/styles.css | HTML-keret és mobilos stílus |
 | dev/guide.js, dev/first.css | Útmutató, értesítések, első indítás és mobilos kiegészítések |
+| dev/install.js, dev/manifest.json, dev/sw.js | Telepítés, relatív Pages-útvonal, offline gyorsítótár és frissítési stratégia |
+| dev/pwa-icon.cjs | Saját pixelgrafikás SVG- és PNG-alkalmazásikonok |
+| dev/preview.cjs | Helyi HTTP-előnézet a PWA-erőforrások kiszolgálásával |
 | dev/feedback.js | Étkezésjelzés, felolvasandó szöveg, előnézeti állapot és gombikonok |
 | dev/foodart.js | Ételek pixelgrafikái és az ételválasztó ikonjai |
 | dev/voice.js | A hosszú lenyomás felismerése, a normál kattintás elnyomása |
@@ -127,6 +140,6 @@ node dev/preview.cjs
 
 ## GitHub Pages
 
-A `docs` mappa azonnal kiadható. Tedd a projektet a saját GitHub-tárolódba. A **Settings → Pages → Build and deployment** résznél válaszd a **Deploy from a branch** lehetőséget, a projekt fő ágát és a **/docs** mappát, majd a **Save** gombot. A kész HTML-t is commitold. Nem szükséges GitHub Actions. [GitHub útmutató](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+A `docs` mappa azonnal kiadható; a PWA-fájlokat is a `node dev/build.cjs` állítja elő. Tedd a projektet a saját GitHub-tárolódba. A **Settings → Pages → Build and deployment** résznél válaszd a **Deploy from a branch** lehetőséget, a projekt fő ágát és a **/docs** mappát, majd a **Save** gombot. A teljes `docs` mappát commitold; a manifest és service worker relatív címei a Pages `/Kapi-liget/` alútvonalán is működnek. Nem szükséges GitHub Actions. [GitHub útmutató](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 A GitHubra feltöltött kód nyilvánossá válhat. A valódi születési évet, naplót és PIN-t csak a futó játékban add meg. A biztonsági mentést és a kulcsot soha ne tedd a repóba.

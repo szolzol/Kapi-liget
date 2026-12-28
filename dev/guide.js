@@ -102,8 +102,8 @@ function finishTour(completed=true){
  window.scrollTo(0,0);
  if(!completed)return;
  try{localStorage.setItem(ONBOARD,'seen')}catch{}
- if(firstTour)msg('Részletes kézikönyv','book',14500,true);
- else msg('Indulhat a tanulás!','star')
+ if(firstTour){msg('Részletes kézikönyv','book',14500,true);scheduleInstallNotice(14800)}
+ else{msg('Indulhat a tanulás!','star');scheduleInstallNotice(5300)}
 }
 tour.addEventListener('cancel',e=>{e.preventDefault();finishTour()});
 tour.addEventListener('click',ev=>{

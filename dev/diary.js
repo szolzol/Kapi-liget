@@ -111,7 +111,7 @@ function journal(){
  const f=recorded(e);
  return btn('review:'+e.id,img(artCode(f),37)+`<span class="grow"><strong>${esc(f?.name||'Régi bejegyzés')}</strong><small>${meals[e.meal]?.name||'Korábbi tétel'} · ${amountText(e)}</small><small>${e.approved?'Jóváhagyva':'Várakozik'}</small></span>`+icon(e.approved?'pencil':'lock',24),'frame')
  }).join('')||'<div class="center">Erre a napra még nincs bejegyzés.</div>'}</div>
- ${btn('refs',icon('lock',23)+'Korosztályos útmutató','action lav')}${btn('pantry',icon('lock',23)+'Ételtár szerkesztése','action green')}</section>`;
+ ${btn('journalGuide',icon('scale',23)+'Javasolt mennyiségek','action lav')}${btn('pantry',icon('lock',23)+'Ételtár szerkesztése','action green')}</section>`;
  $('#day').onchange=e=>{if(e.target.value&&e.target.value<=day){viewDay=e.target.value;journal()}}
 }
 function review(e){
@@ -133,10 +133,10 @@ function approveOne(e){
   (a.awake?btn('hobbies','Tanuljunk!','action green'):'')+btn('chest','Kincsek')+back('home','Vissza a ligetbe'))
  })
 }
-function showReference(){
+function showReference(title='Egészségügyi útmutató'){
  const p=me(),s=summary(p.entries.filter(e=>e.day===viewDay),food);
  let age=ageAt(p,viewDay),ref=reference(age);
- pop(heading('Egészségügyi útmutató')+`<p>${esc(p.name)} · ${dateName(viewDay)}</p>
+ pop(heading(title)+`<p>${esc(p.name)} · ${dateName(viewDay)}</p>
  <div class="soft left"><h3>A naplózott adagok becslése</h3>
  ${s.n?`<div>${fmt(s.kcal)} kcal · ${fmt(s.fv)} g zöldség és gyümölcs együtt</div><div>Fehérje · ${fmt(s.pr)} g ${s.trace?'(részadat)':''}</div>`:'Még nincs ismert, jóváhagyott adag.'}
  ${sub('A számok csak az ismert, jóváhagyott adagokra vonatkoznak. Egy hiányos naplóból nem állapítható meg a teljes napi bevitel. A nyomnyi vagy ismeretlen fehérje nincs összeadva. A kevert ételekben csak az ismert növényi arány szerepel.')}</div>
