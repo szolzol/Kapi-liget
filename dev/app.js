@@ -141,7 +141,7 @@ function lakeDialog(){
 function itemDialog(id){
  const i=shop[id],p=me(),own=p.owned.includes(id),active=p.wear[i.group]===id,wear=p.wear.slice(),rich=state().stars>=i.price;
  wear[i.group]=id;
- pop(heading(i.name)+stage(own?'':'lockedPreview')+
+ pop(heading(i.name)+stage()+
  (own?btn('equip:'+id,active?'Elteszem':'Ezt választom','action green'):btn('buy:'+id,icon('star',23)+i.price+' · '+(rich?'Megveszem':'Még gyűjtök'),'action gold',rich?'':'disabled'))+
   (!own&&!rich?sub('Még '+(i.price-state().stars)+' csillag kell hozzá.'):'')+
  back('close','Vissza a kincsekhez'));

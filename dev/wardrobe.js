@@ -14,6 +14,8 @@ function cap(g,i){
   }
   o(44,13,22,8,i===6?W:D,2);o(44,14,3,2,P);return
  }
+ if(i===10){o(44,9,22,14,B,2);o(44,10,19,11,T);q([26,13,63,13,72,17,20,17],D);q([27,13,63,13,70,16,22,16],B);o(43,8,7,7,W,1);q([41,4,46,7,41,10],R);return}
+ if(i===11){o(44,9,22,14,L,2);o(44,8,18,11,U);q([27,13,62,13,71,17,20,17],D);q([28,13,62,13,69,16,22,16],L);for(const [x,y] of [[36,6],[51,4],[57,10]]){o(x,y,3,3,Y,1);l(x+2,y+2,46,9,W,1)}star(44,8,Y);return}
  o(44,9,22,14,i===7?P:R,2);
  if(i===7){for(const x of [32,40,48,56]){o(x,9,5,5,R);o(x-1,8,4,4,P);b(x-1,6,2,2,W)}o(49,-4,8,4,V,1);o(38,-4,8,4,G,1)}
  else{for(const x of [30,44,58])o(x,x===44?2:8,4,4,W)}
@@ -30,8 +32,25 @@ function lashes(g,i,closed=false){
 // Hat mozgó társ az Extrák között.
 function companion(g,i,t,sleep=false){
  const {oval:o,box:b,poly:q,line:l,sparkle,at}=g;
- const beat=Math.sin(t*4+i),jump=sleep?0:Math.max(0,beat)*[6,2,2,10,4,1][i];
- const f=[W,'#eeaa66','#e59546',G,Y,W][i],ear=[W,N,'#e59546',G,O,D][i];
+ const beat=Math.sin(t*4+i),jump=sleep?0:Math.max(0,beat)*[6,2,2,10,4,1,7,5][i];
+ const f=[W,'#eeaa66','#e59546',G,Y,W,'#965934','#7bcce5'][i],ear=[W,N,'#e59546',G,O,D,'#d58a55',Y][i];
+ if(i===6){
+  at(0,-jump,()=>{
+   l(6,8,13,3,D,3);o(14,2+Math.sin(t*4)*3,5,5,f,1);o(0,9,9,8,f,1);o(0,-4,12,10,f,1);
+   o(-7,-5,5,5,ear,1);o(7,-5,5,5,ear,1);o(0,-3,7,6,H,1);
+   for(const x of [-4,4]){o(x,-6,2,2,D);o(x,-7,1,1,W)}
+   l(-4,3,-8,8,D,3);l(4,3,8,8,D,3);o(-7,9,4,3,ear,1);o(7,9,4,3,ear,1);
+   l(-5,15,-9,16,D,2);l(5,15,9,16,D,2);l(-2,1,2,1,D,1)
+  });return
+ }
+ if(i===7){
+  const wing=Math.sin(t*10);
+  at(0,-jump,()=>{
+   o(0,3,9,12,B,1);o(0,-6,7,7,Y,1);o(-7,3,6,9,wing>0?T:B,1);o(7,3,6,9,wing<0?T:B,1);
+   q([6,-7,13,-4,6,-2],O);o(-2,-7,2,2,D);o(-3,-8,1,1,W);
+   l(-3,13,-5,17,D,1);l(3,13,5,17,D,1);l(-6,8,-11,5,B,2);l(6,8,11,5,B,2)
+  });return
+ }
  at(0,-jump,()=>{
   if(i===1||i===2){l(8,9,17,5,D,4);l(17,5,17+beat*3,-5,D,4);l(9,10,18,6,f,2);l(18,6,18+beat*3,-4,W,2)}
   o(0,8,10,8,f,1);o(-1,8,6,6,W);for(const x of [-7,6])o(x,14,4,2,f,1);
@@ -70,7 +89,29 @@ function sleepySky(g,t,room){
  }
 }
 function extraMove(g,id,t){
- const {oval:o,box:b,block:k,poly:q,line:l,star,sparkle,flower,at}=g,s=Math.sin(t*5);
+ const {oval:o,box:b,block:k,poly:q,line:l,star,sparkle,flower,at,ball}=g,s=Math.sin(t*5);
+ if(id==='keepup'){
+  const kick=Math.abs(Math.sin(t*4.5));
+  l(83,101,104,111+kick*7,D,5);l(87,100,105,109+kick*7,O,2);
+  o(134,126,14,3,'#47713d88');ball(133,111-25*kick,8,B);sparkle(115,91+kick*4,Y)
+ }
+ if(id==='boardgame'){
+  k(12,111,168,7,N,2);k(21,91,150,22,H,2);
+  for(let j=0;j<12;j++){const f=[R,Y,B,G][j%4],x=26+j*12;o(x,101,4,4,f,1)}
+  for(let j=0;j<4;j++){const x=37+j*29,y=97+Math.sin(t*4+j)*3;o(x,y,3,3,[P,B,Y,G][j],1)}
+  k(133,77,16,15,W,2);for(const [x,y] of [[137,81],[144,81],[140,84],[137,88],[144,88]])o(x,y,1,1,D)
+ }
+ if(id==='goalcelebrate'){
+  for(let j=0;j<6;j++){const x=28+j*27,y=23+Math.sin(t*4+j)*8;star(x,y,[Y,P,W,B,G,L][j])}
+  o(96,128,26+4*Math.sin(t*3),4,'#47713d88');sparkle(147,53+7*s,Y)
+ }
+ if(id==='dollhouse'||id==='catdollhouse'){
+  const cat=id==='catdollhouse',wall=cat?'#ffe5bc':'#c6a2ea',roof=cat?'#d97591':'#df7290';
+  q([4,91,27,70,50,91],D);q([8,88,27,73,46,88],roof);k(8,89,38,38,wall,2);
+  k(13,96,10,9,B,2);k(31,96,10,9,Y,2);k(22,109,11,18,cat?O:U,2);
+  o(29,117,1,1,W);for(let j=0;j<3;j++)sparkle(13+j*18,84+Math.sin(t*3+j)*2,[P,Y,B][j]);
+  at(58,116+Math.sin(t*3)*3,()=>{o(0,0,6,6,cat?W:G,1);o(-4,-5,2,2,cat?W:G,1);o(4,-5,2,2,cat?W:G,1);o(-2,-1,1,1,D);o(2,-1,1,1,D);l(-2,3,2,3,D,1)})
+ }
  if(id==='guitar'){
   o(106,108,18,14,'#dc6732',2);o(91,104,11,10,O,2);
   l(92,100,47,83,D,7);l(94,103,48,86,N,3);k(42,80,11,10,H);

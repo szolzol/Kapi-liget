@@ -8,6 +8,7 @@ const coats=[
 function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  const {box,oval,line,poly,at,star,heart,gem,ball,flower,sparkle,block,bow,toy,outfit,jewel}=pixel(ctx);
  const [base,hi,lo,nose,edge]=coats[p.fur]||coats[0],wear=p.wear;
+ const cloth=wear[0]==null?null:shop[wear[0]]?.i,jewelry=wear[1]==null?null:shop[wear[1]]?.i;
  const sin=Math.sin,cos=Math.cos,pi=Math.PI,beat=sin(t*5),cycle=(t%1.6)/1.6;
  const is=k=>act===k;
  let x=49,y=23,lift=0,other=0,tilt=0;
@@ -17,6 +18,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  if(rest){act='';y+=Math.round(1.6*Math.sin(t*2));sleepySky(g,t,wear[4]===79)}
  if(hungry){tilt=.023*sin(t*2.1)-.022}
  if(is('space')||is('balloon')){y-=9+Math.round(5*beat);tilt=.055*beat;other=-12;lift=-13}
+ if(is('goalcelebrate')){y-=12+Math.abs(sin(t*3))*9;tilt=.08*beat;other=-20-beat*4;lift=-23+beat*4}
  if(is('space')){box(0,0,192,144,'#19163ddd');for(let i=0;i<36;i++)box(i*53%193,(i*17+t*5)%144,2,2,W)}
  if(is('skating')){x+=16*sin(2*t);y-=7;tilt=.05*beat;box(0,108,192,36,'#a9ebff');lift=-17;other=-17}
  if(['pancake','magic','fish','guitar','piano','bouquet','plane'].includes(act)){lift=-6+6*beat;other=-6*beat}
@@ -45,15 +47,15 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  // Far paws, haunches, garment and feet
  oval(53,73,36,26,base,2,edge);oval(53,74,34,23,lo);oval(50,67,33,23,base);
  oval(65,81,24,17,base,2,edge);oval(62,78,24,16,base);oval(51,85,32,14,lo);
- if(wear[0]!=null)outfit(wear[0]);
+ if(cloth!=null)outfit(cloth);
  for(let a of [31,70]){oval(a,96,12,6,nose,2,edge);oval(a-2,94,8,2,lo);box(a-6,97,2,4,edge);box(a,97,2,5,edge)}
  const arm=(a,l)=>{
   const left=a<45,k=left?-1:1;
   const u=a+k*Math.min(9,-l*.5),v=87+l;
   line(a-7,65,u-7,v-4,edge,15);line(a-5,66,u-5,v-3,base,11);
   oval(u,v,8,7,nose,2,edge);oval(u,v-3,6,4,base);box(u-4,v+2,1,3,edge);box(u,v+2,1,3,edge);
-  if(wear[0]!=null){const colors=['#327eab',R,Y,O,B,U,V,P,G,W,P,R,R,N,L,B,G,U,D,W];
-   oval(a,67,10,9,colors[wear[0]],2);box(a-6,69,13,3,W)}
+  if(cloth!=null){const colors=['#327eab',R,Y,O,B,U,V,P,G,W,P,R,R,N,L,B,G,U,D,W,R];
+   oval(a,67,10,9,colors[cloth],2);box(a-6,69,13,3,W)}
  };
  if(!hungry){arm(25,lift);arm(71,other)}else arm(24,-1+sin(t*2.2));
  const headY=rest?3:hungry?1+Math.round(1.3*sin(t*2.1)):Math.round(sin(t*2.8));
@@ -87,13 +89,13 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
   if(wear[5]!=null)lashes(g,shop[wear[5]].i,rest||petting||t%4.5>4.33);
   if(wear[3]!=null)cap(g,shop[wear[3]].i)
  });
- if(wear[1]!=null){
-  if(wear[1]>=38&&wear[3]!=null){gem(49,75,wear[1]===38?Y:B);sparkle(48,74,W)}
-  else jewel(wear[1]-20)
+ if(jewelry!=null){
+  if(jewelry>=18&&jewelry<=19&&wear[3]!=null){gem(49,75,jewelry===18?Y:B);sparkle(48,74,W)}
+  else jewel(jewelry)
  }
  if(hungry){
    const theta=t*3.25,u=Math.round(48+8*cos(theta)),v=Math.round(85+4*sin(theta));
-   if(wear[0]==null){oval(49,85,16,10,hi);oval(49,85,13,8,'#ffe7bd88')}
+   if(cloth==null){oval(49,85,16,10,hi);oval(49,85,13,8,'#ffe7bd88')}
    // A jobb mancs a vállhoz kapcsolódva, lassan köröz a pocakon.
    const elbow=68+Math.round(2*cos(theta)),ey=80+Math.round(2*sin(theta));
    for(const [color,n] of [[edge,14],[base,10]]){
@@ -101,8 +103,8 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
     line(72-l,69-l,elbow-l,ey-l,color,n);
     line(elbow-l,ey-l,u-l,v-l,color,n)
    }
-   if(wear[0]!=null){const colors=['#327eab',R,Y,O,B,U,V,P,G,W,P,R,R,N,L,B,G,U,D,W];
-    oval(72,69,9,8,colors[wear[0]],2);box(66,72,12,2,W)}
+   if(cloth!=null){const colors=['#327eab',R,Y,O,B,U,V,P,G,W,P,R,R,N,L,B,G,U,D,W,R];
+    oval(72,69,9,8,colors[cloth],2);box(66,72,12,2,W)}
    oval(u,v,8,6,nose,2,edge);oval(u+1,v-1,6,4,base);box(u-6,v-1,3,1,edge);box(u-6,v+2,3,1,edge);
    box(u,v-4,4,1,hi);
  }
@@ -131,7 +133,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  extraMove(g,act,t);
  if(wear[2]!=null){
   const aa=shop[wear[2]].i;
-  if(aa>=20){oval(165,129,15,3,'#48273555');at(165,113,()=>companion(g,aa-20,t,rest))}
+  if(aa>=20&&aa<=27){oval(165,129,15,3,'#48273555');at(165,113,()=>companion(g,aa-20,t,rest))}
   else{oval(162,126,16,3,'#47713d88');toy(aa,162,112)}
  }
  if(petting)for(let j=0;j<4;j++)heart(44+34*j,39-32*cycle+[0,-7,4,-3][j],j%2?P:R);
@@ -142,9 +144,9 @@ function itemArt(canvas,id){
  if(i.group===0){ctx.translate(-9,-32);ctx.scale(.8,.8);g.outfit(i.i)}
  else if(i.group===1){
   if(i.i<=10){ctx.translate(-17,-31);g.jewel(i.i)}
-  else{ctx.scale(2,2);ctx.translate(i.i<18?-57:-25,i.i<14?-7:i.i<18?-12:6);if(i.i>=18){ctx.setTransform(1.35,0,0,1.35,-25,17)}g.jewel(i.i)}
+  else{ctx.scale(2,2);ctx.translate(i.i<18?-57:-25,i.i<14?-7:i.i<18?-12:6);if(i.i===20)ctx.setTransform(1.35,0,0,1.35,-25,-2);else if(i.i>=18)ctx.setTransform(1.35,0,0,1.35,-25,17);g.jewel(i.i)}
  }else if(i.group===2){
-  if(i.i>=20){ctx.translate(32,38);ctx.scale(1.45,1.45);companion(g,i.i-20,.2)}
+  if(i.i>=20&&i.i<=27){ctx.translate(32,38);ctx.scale(1.45,1.45);companion(g,i.i-20,.2)}
   else{ctx.scale(2,2);g.toy(i.i,16,16)}
  }else if(i.group===3){ctx.translate(-12,28);cap(g,i.i)}
  else if(i.group===5){ctx.scale(2,2);ctx.translate(-42,-18);g.oval(55,35,5,5,D);g.box(53,32,3,3,W);lashes(g,i.i)}

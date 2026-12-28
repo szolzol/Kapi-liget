@@ -73,6 +73,11 @@ function icon(type, size=32) {
  case 'drum':rect(3,6,12,9,r);rect(3,13,12,2,y);oval(3,4,12,5,h);line(2,2,6,6,d);line(14,2,11,6,d);break;
  case 'tramp':rect(3,11,2,4,t);rect(12,11,2,4,t);oval(2,6,14,6,l);oval(3,6,12,4,b);oval(7,2,4,4,r);break;
  case 'board':oval(2,8,14,4,p);oval(4,11,3,3,y);oval(11,11,3,3,y);rect(5,7,8,2,u);break;
+ case 'keepup':oval(2,2,14,14,w);oval(5,4,5,5,ink);oval(10,9,5,5,ink);rect(7,2,3,2,r);rect(3,10,3,2,b);rect(11,4,3,2,y);break;
+ case 'boardgame':rect(2,3,14,12,h);rect(4,5,10,10,w);for(let i=0;i<4;i++){rect(5+i*2,6,1,1,[r,y,b,v][i]);rect(5+i*2,13,1,1,[r,y,b,v][i])}rect(5,8,2,2,r);rect(11,10,2,2,b);break;
+ case 'cheer':line(8,7,3,3,p,2);line(9,7,15,2,p,2);rect(6,7,7,6,b);rect(7,13,2,3,t);rect(11,13,2,3,t);rect(6,2,2,2,y);rect(13,5,2,2,y);rect(2,8,2,2,y);break;
+ case 'dollhouse':for(let i=0;i<7;i++)rect(2+i,7-i,14-2*i,1,r);rect(4,7,10,9,h);rect(8,10,3,6,u);rect(5,8,2,2,b);rect(12,8,2,2,b);break;
+ case 'catdoll':rect(3,7,12,9,h);rect(2,4,4,5,p);rect(12,4,4,5,p);for(let i=0;i<7;i++)rect(2+i,7-i,14-2*i,1,u);rect(8,11,3,5,o);rect(5,9,2,2,w);rect(11,9,2,2,w);break;
  case 'ski':line(2,12,13,5,b,2);line(3,14,14,7,r,2);line(13,5,13,3,b,2);line(14,7,14,5,r,2);break;
  case 'pencil':line(3,11,11,3,y,4);line(4,12,12,4,o);rect(11,3,4,4,p);rect(2,14,2,2,ink);break;
  case 'tomato':oval(2,5,14,11,r);oval(2,5,12,9,'#fe694e');rect(5,4,8,2,v);rect(8,2,2,6,a);rect(5,7,2,2,w);break;

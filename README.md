@@ -14,7 +14,7 @@ A 4.0 első indítását a játék böngészőnként jegyzi meg a `kapiliget.gui
 2. Elsőként a szülő nyomja meg a jobb felső lakatot. Válassz külön 4–6 jegyű PIN-t, majd ismételd meg. Nincs gyári PIN vagy távoli visszaállítás.
 3. A **Szülői sarokban** ellenőrizd az **Én** profilt. Az új játék egy profillal indul; továbbiakat is felvehetsz. A születési évet görgethető listából választhatod ki. Profil törléséhez megerősítés és PIN kell.
 4. Balra fent a **Jelem** gombbal válthatsz játékost. A ceruzával bármikor átírhatod Kapi nevét és bundáját.
-5. A **Tanulás** fülön minden tevékenységnek van animált előnézete. A **Lustálkodás** alapból megtanult. Új tanulás 0-ról indul; a mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha már a tanulás kiválasztása előtt rögzítetted. A megtanult mozdulatot legfeljebb 5 percig aktiválhatod; utána Kapi visszatér az éhes vagy boldog állapotába. Alvás közben csak alszik.
+5. A főoldali középső kapszulák Kapi állapotát és tevékenységét mutatják. A **Tanulás** fülön minden tevékenységnek van animált előnézete. A **Lustálkodás** az alaptevékenység; egy újonnan kiválasztott, megtanult mozdulat legfeljebb 5 percig aktív, utána visszaáll a lustálkodás. Új tanulás 0-ról indul; a mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha már a tanulás kiválasztása előtt rögzítetted. Alvás közben csak alszik.
 6. Válassz étkezési sávot, ételt és mennyiséget. Ugyanazt az ételt egy étkezésbe csak egyszer lehet felvinni. A napirendet a szülő a **Szülői sarok → Napirend** menüben állíthatja. A PIN-es jóváhagyás alapból bekapcsolt, de kikapcsolható; ilyenkor a megerősítő gomb **Tényleg megettem!**. Naplóbejegyzés törléséhez nem kell PIN; a profil törlése továbbra is szülői PIN-hez kötött.
 7. Tartsd az ujjad egy gombon vagy képes kártyán nagyjából 0,6 másodpercig. A felolvasás helyi magyar beszédhangot igényel. A hosszú nyomás elengedéskor sem indítja el a gomb műveletét. A görgetés megszakítja a gesztust. PIN-t és beírt mezőértéket a játék nem olvas fel.
 
@@ -35,14 +35,16 @@ A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Étk
 
 **Csillagok.** Minden új játékos 10 csillaggal indul. A korábbi játékállások kezdőkerete és költése megmarad. Egy étkezésben legfeljebb 3 különböző, jutalmazható étel ad 1-1 csillagot; naponta így legfeljebb 9 szerezhető. Ugyanaz az étel ugyanabban az étkezésben csak egyszer rögzíthető. A mennyiség és a kcal nem növeli a jutalmat. A későbbi jóváhagyás az eredeti naphoz és étkezéshez tartozik. A naplójavítás után is megmaradnak a megvett tárgyak.
 
-**Egészséges napok.** Egy naphoz elég egy jóváhagyott, jutalmazható étel. Az egymást követő napok száma látszik felül és a **Tanulás** fülön. Minden új tanulás 0-ról indul; a mai egészséges étel a kiválasztás előtt is beleszámít. A **Lustálkodás** alapból megtanult. A többi megtanult mozdulatot bármikor aktiválhatod; legfeljebb 5 percig tart, utána Kapi visszatér az éhes vagy boldog állapotába. Alvás közben nem indítható más mozdulat. A ruha, ékszer, társ és háttér a mozdulat közben is látszik.
+**Egészséges napok.** Egy naphoz elég egy jóváhagyott, jutalmazható étel. Az egymást követő napok száma látszik felül és a **Tanulás** fülön. Minden új tanulás 0-ról indul; a mai egészséges étel a kiválasztás előtt is beleszámít. A **Lustálkodás** az alaptevékenység. A már megtanult mozdulat legfeljebb 5 percig aktív, utána visszaáll lustálkodásra; alvás közben más mozdulat nem indítható. A ruha, ékszer, társ és háttér a mozdulat közben is látszik.
 
 | Egymást követő egészséges napok | Választható tevékenységek |
 | ---: | --- |
-| 2 | Labdázás, kertészkedés, buborékfújás, horgászat, papírrepülőzés, virágkötés |
-| 3 | Hulahoppozás, festés, tánc, gitározás, palacsintasütés, lufin repülés |
-| 4 | Dobolás, trambulin, úszás, zongorázás, korcsolyázás |
+| 2 | Labdázás, kertészkedés, buborékfújás, horgászat, papírrepülőzés, virágkötés, dekázás, társasjátékozás, babaházi figurázás |
+| 3 | Hulahoppozás, festés, tánc, gitározás, palacsintasütés, lufin repülés, cicás babaházi játék |
+| 4 | Dobolás, trambulin, úszás, zongorázás, korcsolyázás, góljöröm |
 | 5 | Zsonglőrködés, gördeszkázás, síelés, varázslás, űrséta |
+
+Összesen 27 különböző tevékenység tanulható meg.
 
 Például hétfőn reggeli után 1/3, kedden az ebéddel 2/3, szerdán a vacsorával 3/3 egészséges nap a gitározás. A többi étkezés ezeken a napokon csillagot adhat. Az utolsó jóváhagyáskor Kapi megtanulja a tevékenységet. A **Már tudom** részből később újra kiválasztható, és a következő tanulás alatt is játszható.
 
@@ -50,15 +52,17 @@ Ha egy teljes nap kimarad, a főoldalon újrakezdheted az aktuális tanulást va
 
 ## Kincsek
 
-A 86 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet aktív. A kártya először előnézetet nyit. A **Megveszem** azonnal aktiválja a tárgyat. A még meg nem szerzett kincsek és tanulások előnézete szürkeárnyalatos. A már megszerzett kincsek használata ingyenes.
+A 97 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet aktív. A kártya először színes előnézetet nyit. A **Megveszem** azonnal aktiválja a tárgyat. A még meg nem szerzett tanulások teljes előnézete — a háttérrel együtt — szürkeárnyalatos. A már megszerzett kincsek használata ingyenes.
 
 | Kategória | Kínálat |
 | --- | --- |
-| Ruha és Ékszer | 20 ruha és 20 ékszer |
-| Extrák | 20 játék és 6 animált kedvenc. Pihe 10, Morzsi 12, Cirmos 14, Bubi 16, Csipi 18, Panda 21 csillag. |
-| Sapkák | 10 lehetőség, köztük az alma. Kezdetben nincs semmi a fejen. |
+| Ruha és Ékszer | 21 ruha és 21 ékszer |
+| Extrák | 25 játék és 8 animált kedvenc. A kedvencek ára 10–21 csillag. |
+| Sapkák | 12 lehetőség. Kezdetben nincs semmi a fejen. |
 | Hátterek | A Tavacska minden profilban azonnal megvan. Megvehető még a Virágváros, a Havas hegy, a Sivatag és a Gyerekszoba. |
 | Szemfestés | 6 szín és minta szempillával. Egy érintéssel kikapcsolható. |
+
+Az új kincsek csillagára: Hetes focimez 12, Focilabdás nyaklánc 7, Videós baseballsapka 7, AI-sapka 8, ugráló majom 10, repkedő kismadár 12, karácsonyfa 8, telefon 8, laptop 10, számítógép 12 és tablet 9. Ezek játékbeli, haladáshoz igazított költségek. Az új ruhák, sapkák, háziállatok és babaházi figurák saját, márkajelzés nélküli pixelgrafikák.
 
 ## Az ételek sorrendje
 

@@ -67,11 +67,16 @@ function pixel(ctx){
     case 16:box(-1,-1,3,15,N);for(let f of [P,Y,B,G]){poly([0,-2,5,-11,-4,-11],D);poly([0,-3,4,-10,-3,-10],f);c.rotate(Math.PI/2)}oval(0,0,3,3,W,1);break;
     case 17:for(let q of [-11,4]){block(q,-7,8,19,H);block(q-1,-9,10,4,Y);box(q+3,-3,2,4,D)}block(-5,0,11,12,O);oval(0,8,3,4,D);box(-1,-13,2,13,D);box(1,-13,6,4,P);break;
     case 18:for(let q of [-7,7]){oval(q,8,5,4,V,1);oval(q,-6,5,5,G,1)}oval(0,2,11,9,G,1);for(let q of [-7,7]){oval(q,-6,3,3,W);box(q-1,-7,2,3,D)}box(-3,4,7,1,D);box(-8,2,3,2,P);box(6,2,3,2,P);break;
+   case 28:poly([-12,2,0,-13,12,2],D);poly([-9,1,0,-11,9,1],G);poly([-7,-5,0,-15,7,-5],D);poly([-5,-5,0,-12,5,-5],G);block(-3,3,6,9,N);for(const [x,y,f] of [[-5,-3,R],[4,-1,Y],[-1,5,B],[5,4,P]])oval(x,y,2,2,f,1);star(0,-14,Y);break;
+   case 29:block(-7,-13,14,26,D,2);block(-5,-10,10,18,B,1);box(-3,-8,3,2,W);oval(0,10,2,2,W);break;
+   case 30:poly([-12,-10,12,-10,9,7,-9,7],D);poly([-9,-7,9,-7,7,4,-7,4],B);block(-15,8,30,4,D,1);for(let x=-11;x<12;x+=5)box(x,9,3,1,W);break;
+   case 31:block(-11,-11,22,18,D,2);block(-8,-8,16,12,B,1);for(let x=-5;x<6;x+=5)box(x,-5,2,2,[P,Y,G][(x+5)/5]);block(-3,8,6,4,N);block(-9,12,18,3,D,1);block(13,-6,5,18,D,1);box(14,-2,3,2,R);break;
+   case 32:block(-11,-13,22,26,D,2);block(-8,-9,16,18,L,1);oval(0,11,2,2,W);star(0,0,B);break;
    }
   })
  }
  const clothColors=[
- [T,B,W],[R,P,W],[O,Y,D],['#e68624',Y,W],[T,'#549df5',Y],[U,L,Y],[V,G,W],[U,P,W],[V,'#62ca99',Y],[T,W,T],[P,W,B],[R,W,G],[R,'#ff6165',W],[N,O,H],[U,L,P],[T,B,W],[V,'#98e6cd',W],['#483596',U,Y],[D,'#60516f',W],[T,'#f0eef9',B]];
+ [T,B,W],[R,P,W],[O,Y,D],['#e68624',Y,W],[T,'#549df5',Y],[U,L,Y],[V,G,W],[U,P,W],[V,'#62ca99',Y],[T,W,T],[P,W,B],[R,W,G],[R,'#ff6165',W],[N,O,H],[U,L,P],[T,B,W],[V,'#98e6cd',W],['#483596',U,Y],[D,'#60516f',W],[T,'#f0eef9',B],[R,'#ffb0ac',W]];
  function outfit(i){
   if(i==null)return;
   const [sh,f,g]=clothColors[i];
@@ -93,6 +98,7 @@ function pixel(ctx){
   if(i===9||i===18){poly([23,63,49,83,74,55,59,55,47,69,32,57],i===9?T:W);bow(48,76,R);if(i===18)box(47,82,3,10,W)}
   if(i===14){for(let j=0;j<7;j++)oval(25+j*10,86,6,6,j%2?P:W);sparkle(49,72,Y)}
   if(i===17){poly([36,70,62,70,60,83,48,93,37,83],Y);poly([38,72,60,72,58,82,48,90,39,82],T);star(49,79)}
+  if(i===20){box(27,65,5,23,W);box(75,65,5,23,W);line(42,72,59,72,W,4);line(58,73,49,89,W,4);box(45,77,8,3,sh);box(47,80,5,2,sh)}
  }
  function jewel(i){
   if(i==null)return;
@@ -106,6 +112,9 @@ function pixel(ctx){
     if(i===0)heart(49,75);else if(i===1)star(49,75);else if(i===3){oval(49,75,4,4,L);oval(51,74,3,3,D)}
     else if(i===4)flower(49,75);else if(i===10){heart(49,75,R);box(47,71,5,2,G);box(48,75,1,1,W)}else gem(49,75,f)
    }
+  }else if(i===20){
+   for(let j=0;j<17;j++){const x=27+j*2.1,y=21+8*Math.sin(j/16*Math.PI);oval(x,y,2,2,j%2?Y:W,1)}
+   ball(44,31,7,B);oval(44,31,2,2,D)
   }else if(i<14){if(i===13){flower(72,24,Y);sparkle(73,24,W)}else bow(72,23,i===11?Y:L)}
   else if(i<18){box(74,21,2,12,Y);oval(75,22,3,3,Y,1);if(i===14)flower(75,33,P);if(i===15)oval(75,33,5,5,W,1);if(i===16)gem(75,33,B);if(i===17)heart(75,33)}
   else{let f=i===18?Y:B;poly([23,19,20,5,32,12,42,0,52,12,64,5,61,19],D);poly([25,18,22,8,32,14,42,3,52,14,62,8,60,18],f);box(25,17,35,3,f);gem(42,13,i===18?P:L);sparkle(28,14,W);sparkle(56,14,W)}

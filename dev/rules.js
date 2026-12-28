@@ -35,6 +35,13 @@ hobbyRows.push(
  ['bouquet','Virágkötés',2,'Kössünk színes csokrot!','flower'],
  ['balloon','Lufin repülés',3,'Felszállunk a felhők közé!','balloon']
 );
+hobbyRows.push(
+ ['keepup','Dekázás',2,'Tartsuk a labdát a levegőben!','keepup'],
+ ['boardgame','Társasjátékozás',2,'Dobjunk a kockával, és lépjünk!','boardgame'],
+ ['goalcelebrate','Góljöröm',4,'Ugorjunk fel, és tárjuk szét a mancsunk!','cheer'],
+ ['dollhouse','Babaházi figurázás',2,'Játsszunk egy saját babaházban!','dollhouse'],
+ ['catdollhouse','Cicás babaházi játék',3,'Vár a babaház és egy barátságos cica!','catdoll']
+);
 hobbyRows.forEach(row=>row[2]*=3);
 const hobbies=Object.fromEntries(hobbyRows.map(([id,name,need,tip,ico])=>[id,{id,name,need,tip,ico}]));
 hobbies.rest={id:'rest',name:'Lustálkodás',need:0,tip:'Pihenjünk egy kicsit!',ico:'moon'};
@@ -59,6 +66,10 @@ stock(2,'Pihe, a nyuszi|Morzsi, a kutyus|Cirmos, a cica|Bubi, a béka|Csipi, a c
 stock(3,'Alma|Tengerészsapka|Békasapka|Bojtos sapka|Szalmakalap|Varázslósüveg|Nyuszisapka|Málnasapka|Gombakalap|Cicafül',[1,3,5,4,4,6,6,3,4,5]);
 stock(4,'Virágváros|Havas hegy|Sivatag|Gyerekszoba',[7,8,7,9]);
 stock(5,'Pillangó|Levendula|Égszínkék|Rózsaszirom|Smaragd|Aranycsillám',[2,3,3,4,4,5]);
+stock(0,'Hetes focimez',[12],20);
+stock(1,'Focilabdás nyaklánc',[7],20);
+stock(2,'Majom, az ugráló kedvenc|Repkedő kismadár|Karácsonyfa|Telefon|Laptop|Számítógép|Tablet',[10,12,8,8,10,12,9],26);
+stock(3,'Videós baseballsapka|AI-sapka',[7,8],10);
 const meals=[
  {name:'Reggeli',action:'Reggelizem'},
  {name:'Ebéd',action:'Ebédelek'},
