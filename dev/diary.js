@@ -87,7 +87,7 @@ function portion(id,forEdit='',amountOnly=false){
    if(!save(p=>{
     if(forEdit){if(!revise(p,key,entry))return false}
     else p.entries.unshift({...entry,id:key,day:targetDay,meal:targetMeal});
-    return !autoApproved||approve(p,key,day)
+    return !autoApproved||approve(p,key,day,{day,meal})
    }))return;
    viewDay=slot(key).day;editId='';move('book',false);
    if(autoApproved)msg('Bekerült a naplóba.','check');else review(slot(key))
@@ -124,7 +124,7 @@ function approveOne(e){
  if(!e||e.approved)return;
  const s=state(),f=recorded(e),windowName=meals[e.meal]?.name||'Korábbi tétel',reward=rewardInfo(me(),e.day,e.meal),gains=!e.noReward&&reward.remaining>0;
  gate(esc(me().name)+' · '+esc(f?.name||'Régi étel')+' · '+e.day+' · '+windowName+'<br>'+amountText(e)+'<br>'+ (gains?'Jutalom · 1 csillag':e.noReward?'Csak a naplóba kerül.':'Erre az étkezésre már nem jár több csillag.'),'Jóváhagyom',()=>{
-  if(!save(p=>approve(p,e.id,day)))return;
+  if(!save(p=>approve(p,e.id,day,{day,meal})))return;
   move('home');const a=state(),delta=a.stars-s.stars;
   pop(heading(delta>0?'Megvan a jutalom!':'Bekerült a naplóba!')+icon(delta>0?'star':'book',68)+
   (delta>0?`<h3>+${delta} csillag</h3>`:reward.earned?rewardNote(reward):'')+
@@ -136,7 +136,7 @@ function approveOne(e){
 function showReference(){
  const p=me(),s=summary(p.entries.filter(e=>e.day===viewDay),food);
  let age=ageAt(p,viewDay),ref=reference(age);
- pop(heading('Szülői útmutató')+`<p>${esc(p.name)} · ${dateName(viewDay)}</p>
+ pop(heading('Egészségügyi útmutató')+`<p>${esc(p.name)} · ${dateName(viewDay)}</p>
  <div class="soft left"><h3>A naplózott adagok becslése</h3>
  ${s.n?`<div>${fmt(s.kcal)} kcal · ${fmt(s.fv)} g zöldség és gyümölcs együtt</div><div>Fehérje · ${fmt(s.pr)} g ${s.trace?'(részadat)':''}</div>`:'Még nincs ismert, jóváhagyott adag.'}
  ${sub('A számok csak az ismert, jóváhagyott adagokra vonatkoznak. Egy hiányos naplóból nem állapítható meg a teljes napi bevitel. A nyomnyi vagy ismeretlen fehérje nincs összeadva. A kevert ételekben csak az ismert növényi arány szerepel.')}</div>

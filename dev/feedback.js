@@ -22,8 +22,9 @@ function narration(p,s,c){
    if(left>0)lines.push('Még '+left+' egymást követő egészséges nap kell hozzá.')
   }
  }else{
-  if(p.activity)lines.push('Ezt már tudja: '+hobbies[p.activity].name+'.');
-  lines.push(Object.keys(p.learned).length===hobbyRows.length?'Mindent megtanult!':'A Tanulás fülön választhatsz újat.')
+  const active=activeActivity(p,s.day,s.meal),learned=Object.keys(p.learned).filter(id=>id!=='rest').length;
+  lines.push(active==='rest'?'Most lustálkodik.':'Ezt már tudja: '+hobbies[active].name+'.');
+  lines.push(learned===hobbyRows.length?'Mindent megtanult!':'A Tanulás fülön választhatsz újat.')
  }
  lines.push('Egyél valami egészségeset ma is!');
  return lines.join(' ')
@@ -36,12 +37,13 @@ function rewardNote(info){
  return '<div class="rewardNote '+(info.remaining===0?'paid':'')+'">'+icon(info.remaining===0?'check':'star',24)+'<span>'+info.text+'</span></div>'
 }
 function mealStrip(s,current,late,p){
+ const dayparts=['sunrise','noon','sunset'];
  return '<div class="meals">'+meals.map((v,i)=>{
   const status=mealStatus(s,i,current,late);
   const logged=s.recorded.has(i),reward=rewardInfo(p,day,i);
   const detail=logged?'Rögzítve':status==='future'?'Később következik':reward.remaining+' csillag szerezhető';
   const title=v.name+' · '+detail;
-  const content=`<span>${v.name}</span><small>${logged?icon('smile',18):status==='future'?icon('clock',18):icon('basket',18)+reward.remaining}</small>`;
+  const content=`<span>${v.name}</span><small>${icon(dayparts[i],25)}</small>`;
   return btn('meal:'+i,content,'mealSlot '+(logged?'fed':status)+' '+(i===current?'current':''),aria(title)+' aria-pressed="'+(i===current)+'"'+(status==='future'?' disabled':''))
  }).join('')+'</div>'
 }

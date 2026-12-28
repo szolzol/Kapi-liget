@@ -7,7 +7,7 @@ function validFamily(d){
  const unique=a=>new Set(a).size===a.length;
  const items=xs=>Array.isArray(xs)&&xs.every(k=>Number.isInteger(k)&&inRange(k,0,shop.length-1))&&unique(xs);
  const nat=n=>Number.isSafeInteger(n)&&n>=0;
- if(!d||d.ver!==3||!Array.isArray(d.profiles)||!Array.isArray(d.custom)||!nat(d.who)||d.who>=Math.max(1,d.profiles.length)||!Array.isArray(d.hidden)||!unique(d.hidden)||d.requireApproval!==undefined&&typeof d.requireApproval!=='boolean')return false;
+ if(!d||d.ver!==3||!Array.isArray(d.profiles)||!Array.isArray(d.custom)||!nat(d.who)||d.who>=Math.max(1,d.profiles.length)||!Array.isArray(d.hidden)||!unique(d.hidden)||d.requireApproval!==undefined&&typeof d.requireApproval!=='boolean'||d.schedule!==undefined&&!validSchedule(d.schedule))return false;
  const seen=new Set([...Object.keys(foodById),'legacy']);
  const validRecord=f=>txt(f.name,40)&&Object.hasOwn(foodById,f.ico)&&categories.includes(f.group)&&['db','adag','szelet','pohár','kanál','szem','tojás'].includes(f.unit)&&['g','ml'].includes(f.base)&&inRange(f.size,.1,5000)&&inRange(f.k,0,1000)&&(f.pr===null||inRange(f.pr,0,100))&&inRange(f.fv,0,1)&&f.recipe==null;
  if(!unique(d.custom.map(f=>f.id)))return false;
@@ -24,6 +24,7 @@ function validFamily(d){
   if(!p.learned||typeof p.learned!=='object'||Array.isArray(p.learned)||!Object.entries(p.learned).every(([k,v])=>Object.hasOwn(hobbies,k)&&date(v)))return false;
   if(!Array.isArray(p.credit)||!p.credit.every(k=>txt(k,12)&&date(k.slice(0,10))&&/^#[012]$/.test(k.slice(10)))||p.creditStars!==undefined&&!nat(p.creditStars)||!Array.isArray(p.entries)||!unique(p.entries.map(e=>e?.id)))return false;
   if(p.activity!==null&&(!Object.hasOwn(p.learned,p.activity)||typeof p.activity!=='string'))return false;
+  if(p.activityPeriod!==undefined&&p.activityPeriod!==null&&(!date(p.activityPeriod.day)||![-1,0,1,2].includes(p.activityPeriod.meal)))return false;
   if(p.course!==null&&(!date(p.course.start)||typeof p.course.id!=='string'||!Object.hasOwn(hobbies,p.course.id)||p.learned[p.course.id]||p.course.startedAt!==undefined&&(!Number.isSafeInteger(p.course.startedAt)||p.course.startedAt<0)))return false;
   for(const e of p.entries){
    if(![-1,0,1,2].includes(e.meal)||e.snapshot&&(!validRecord(e.snapshot)||e.food!==e.snapshot.id))return false;
@@ -33,70 +34,114 @@ function validFamily(d){
  }
  return true
 }
-function makeKey(){
- const bytes=crypto.getRandomValues(new Uint8Array(16));
- return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{4}/g).join('-')
+const STORAGE_PREFIX='kapiliget.',STORAGE_LIMIT=24000000;
+const STORAGE_FORMAT='kapiliget-localstorage',FAMILY_KEY='kapiliget.family.v3';
+function appStorage(storage){
+ const entries={};
+ for(let i=0;i<storage.length;i++){
+  const key=storage.key(i);
+  if(key?.startsWith(STORAGE_PREFIX))entries[key]=storage.getItem(key)
+ }
+ return entries
+}
+function exportLocalStorage(storage){
+ const payload={format:STORAGE_FORMAT,version:1,entries:appStorage(storage)};
+ return new TextEncoder().encode(JSON.stringify(payload))
+}
+function validateSavedState(entries){
+ if(entries[FAMILY_KEY]!==undefined){
+  const d=JSON.parse(entries[FAMILY_KEY]);if(!validFamily(d)||d.ver!==3)throw Error()
+ }
+ if(entries['kapiliget.family.v2']!==undefined){
+  const d=upgrade(JSON.parse(entries['kapiliget.family.v2']));if(!validFamily(d))throw Error()
+ }
+ if(entries['kapiliget.prototype.v1']!==undefined){
+  const d=migrate(JSON.parse(entries['kapiliget.prototype.v1']));if(!validFamily(d))throw Error()
+ }
+}
+function importLocalStorage(bytes){
+ const input=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+ if(input.length<2||input.length>STORAGE_LIMIT)throw Error();
+ const payload=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(input));
+ const entries=payload?.entries;
+ if(payload?.format!==STORAGE_FORMAT||payload.version!==1||!entries||typeof entries!=='object'||Array.isArray(entries)||Object.getPrototypeOf(entries)!==Object.prototype||Object.keys(entries).length>100)throw Error();
+ for(const [key,value] of Object.entries(entries))if(!key.startsWith(STORAGE_PREFIX)||key.length>128||typeof value!=='string')throw Error();
+ validateSavedState(entries);
+ return entries
+}
+function isLegacyBackup(bytes){
+ return bytes.length>=4&&bytes[0]===75&&bytes[1]===65&&bytes[2]===80&&bytes[3]===2
 }
 async function archiveKey(code,use){
- const hex=code.replace(/[\s-]/g,'');
+ const hex=String(code||'').replace(/[\s-]/g,'');
  if(!/^[a-f0-9]{32}$/i.test(hex))throw Error();
  const bytes=new Uint8Array(hex.match(/../g).map(x=>parseInt(x,16)));
  return crypto.subtle.importKey('raw',bytes,'AES-GCM',false,[use])
 }
-async function exportFamily(d,code){
- const {ver,profiles,who,custom,hidden}=d,model={ver,profiles,who,custom,hidden,requireApproval:d.requireApproval!==false};
- if(!validFamily(model))throw Error();
- const key=await archiveKey(code,'encrypt'),iv=crypto.getRandomValues(new Uint8Array(12));
- const body=new TextEncoder().encode(JSON.stringify(model));
- const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,body));
- const out=new Uint8Array(16+ct.length);out.set([75,65,80,2]);out.set(iv,4);out.set(ct,16);return out
-}
-async function importFamily(bytes,code){
- if(bytes.length>24000000||bytes.length<33||!bytes.slice(0,4).every((v,i)=>v===[75,65,80,2][i]))throw Error();
+async function importLegacyFamily(bytes,code){
+ if(bytes.length>STORAGE_LIMIT||bytes.length<33||!isLegacyBackup(bytes))throw Error();
  const key=await archiveKey(code,'decrypt');
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(4,16)},key,bytes.slice(16));
  const d=upgrade(JSON.parse(new TextDecoder().decode(raw)));if(!validFamily(d))throw Error();
  const {ver,profiles,who,custom,hidden}=d;
  return {ver,profiles,who,custom,hidden,requireApproval:d.requireApproval!==false}
 }
+function legacyStorage(family,storage,current){
+ const restored={...current,...family,schedule:scheduleOf(current),pin:current.pin??null,attempts:0,wait:0};
+ if(!validFamily(restored))throw Error();
+ return {...appStorage(storage),[FAMILY_KEY]:JSON.stringify(restored)}
+}
+function restoreLocalStorage(storage,entries){
+ const previous=appStorage(storage);
+ const replace=values=>{
+  for(const key of Object.keys(appStorage(storage)))storage.removeItem(key);
+  for(const [key,value] of Object.entries(values))storage.setItem(key,value)
+ };
+ try{replace(entries)}
+ catch(error){
+  try{replace(previous)}
+  catch(rollbackError){throw new Error('A mentés visszaállítása és a korábbi állapot helyreállítása is sikertelen.',{cause:rollbackError})}
+  throw error
+ }
+}
 function backupPanel(){
- const code=makeKey();
- pop(heading('Biztonsági mentés')+sub('A fájlban az összes profil naplója, csillagai, hobbija, kincsei és a saját ételek lesznek. A PIN ezen a készüléken marad.')+
- '<h3>Visszaállítási kulcs</h3><code class="savedkey">'+code+'</code>'+
- '<p>Mentsd el ezt a kulcsot a fájltól külön! Minden mentéshez új kulcs tartozik. A fájl csak a hozzá tartozó kulccsal nyitható meg.</p>'+
- '<p class="error" role="status"></p>'+btn('download','Elmentettem a kulcsot, letöltöm','action green')+back('adminBack','Vissza'));
+ pop(heading('Biztonsági mentés')+sub('A fájl az alkalmazás teljes helyi állását tartalmazza: profilokat, naplókat, kincseket, beállításokat, bemutatóállapotot és a PIN-beállítást. Nem titkosított; őrizd bizalmasan.')+
+ '<p class="error" role="status"></p>'+btn('download','Mentés letöltése','action green')+back('adminBack','Vissza'));
  const b=inside.querySelector('[data-go="download"]'),note=inside.querySelector('.error');
- b.onclick=async()=>{
+ b.onclick=()=>{
   if(Date.now()>=adultUntil)return exitModal();b.disabled=true;
   try{
-   const bytes=await exportFamily(data,code);if(!b.isConnected||Date.now()>=adultUntil)return;
+   const bytes=exportLocalStorage(localStorage);if(!b.isConnected||Date.now()>=adultUntil)return;
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
-   a.download='Kapi-'+day+'-'+Date.now().toString(36)+'.kapi';document.body.append(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(a.href),60000);note.textContent='Elindult a letöltés. Ellenőrizd a fájlt és a külön feljegyzett kulcsot.'
-  }catch{note.textContent='A mentés nem sikerült. Az adatok a készüléken maradtak.'}
+   a.download='Kapi-liget-'+day+'.json';document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000);note.textContent='Elindult a mentés letöltése. A fájlt bizalmasan tárold.'
+  }catch(e){note.textContent='A mentés nem sikerült. Az adatok a készüléken maradtak.';console.error(e.name)}
   finally{b.disabled=false}
  }
 }
 function restorePick(){
- const picker=document.createElement('input');picker.type='file';picker.accept='.kapi';picker.hidden=true;document.body.append(picker);
+ const picker=document.createElement('input');picker.type='file';picker.accept='.json,.kapi,application/json,application/octet-stream';picker.hidden=true;document.body.append(picker);
  picker.oncancel=()=>picker.remove();
  picker.onchange=()=>{
   const file=picker.files[0];picker.remove();if(!file)return;
   exitModal();
-  pop(heading('Visszaállítás')+sub(esc(file.name))+
-   '<form id="restoreForm">'+label('A mentéshez kapott hosszú kulcs','<input required autocomplete="off" name="key" maxlength="70">')+
-   '<p class="error" role="alert"></p>'+okButton('Ellenőrzés')+'</form>'+back());
+  const legacy=file.name.toLowerCase().endsWith('.kapi');
+  pop(heading('Visszaállítás')+sub(esc(file.name))+sub(legacy?'Régi .kapi mentéshez add meg a külön elmentett kulcsot.':'A fájl a Kapi-liget helyi adatait cseréli le, a PIN-beállítással együtt. A domain más alkalmazásainak adatai megmaradnak.')+
+   `<form id="restoreForm">${legacy?label('Régi mentés kulcsa','<input required autocomplete="off" name="key" maxlength="70">'):''}<p class="error" role="alert"></p>${okButton('Fájl ellenőrzése')}</form>`+back());
   const form=$('#restoreForm');
   form.onsubmit=async ev=>{
    ev.preventDefault();const button=form.querySelector('button');button.disabled=true;
    try{
-    if(file.size>24000000)throw Error();
-    const d=await importFamily(new Uint8Array(await file.arrayBuffer()),new FormData(form).get('key'));
+    if(file.size>STORAGE_LIMIT)throw Error();
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const entries=isLegacyBackup(bytes)?legacyStorage(await importLegacyFamily(bytes,new FormData(form).get('key')),localStorage,data):importLocalStorage(bytes);
     if(!form.isConnected)return;
-    gate('A mentésben '+d.profiles.length+' profil és '+d.custom.length+' saját étel van. Ez a művelet lecseréli az összes jelenlegi játékadatot. A helyi PIN változatlan marad.','Lecserélem a helyi adatokat',()=>{
-     if(save((p,o)=>{Object.assign(o,d)})){move('home');msg('Visszaállítás kész.')}
+    const state=entries[FAMILY_KEY]?JSON.parse(entries[FAMILY_KEY]):null;
+    gate('A fájl '+(state?state.profiles.length+' profilt és '+state.custom.length+' saját ételt tartalmaz. ':'')+'A művelet lecseréli a Kapi-liget helyi adatait és PIN-beállítását.','Visszaállítom',()=>{
+     try{restoreLocalStorage(localStorage,entries);location.reload()}
+     catch(e){adultHome();warn('A visszaállítás nem sikerült. A korábbi adatok helyreállítását ellenőrizd.');console.error(e.name)}
     })
-   }catch{form.querySelector('.error').textContent='Hibás fájl vagy kulcs. A helyi játékállás változatlan.'}
+   }catch{form.querySelector('.error').textContent='Hibás vagy nem támogatott mentésfájl. A helyi játékállás változatlan.'}
    finally{button.disabled=false}
   }
  };

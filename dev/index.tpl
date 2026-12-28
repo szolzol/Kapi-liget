@@ -15,7 +15,7 @@
 <dialog aria-labelledby="modalHeading"><button id="close" aria-label="Bezárás" data-go="close">×</button><div id="inside"></div></dialog>
 <div id="toast" aria-live="polite"></div>
 <dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourCopy">
- <div class="beam" aria-hidden="true"></div>
+ <button class="beam" type="button" aria-label="Simogasd meg Kapit" aria-hidden="true" tabindex="-1"></button>
  <section class="coach"></section>
 </dialog>
 <script>

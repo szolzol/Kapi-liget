@@ -1,13 +1,21 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
-const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback'].map(s=>src(s+'.js')).join('\n')+
- ';return {FOODS,foodById,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,makeKey,exportFamily,importFamily,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt}')();
+const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
+ ';return {FOODS,foodById,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const D='2026-12-28',p0=()=>profile('Minta','Málna','cloud',2022);
 const withSecondProfile=()=>{const d=startState();d.profiles.push(profile('Második','Kapi','flower'));return d};
 const e=(n=0,c='c544',amount=1,approved=true)=>({id:'s'+n,day:shift(D,-n),meal:0,food:c,amount,mode:'count',noReward:c==='water'||c==='virsli',approved,createdAt:100});
 function series(n){let p=p0();for(let i=0;i<n;i++)p.entries.push(e(i));return p}
+class MemoryStorage{
+ constructor(entries={}){this.values=new Map(Object.entries(entries))}
+ get length(){return this.values.size}
+ key(i){return [...this.values.keys()][i]??null}
+ getItem(k){return this.values.get(k)??null}
+ setItem(k,v){this.values.set(String(k),String(v))}
+ removeItem(k){this.values.delete(k)}
+}
 test('Budapest, éjfél, szökőnap, óraátállítás',()=>{
  assert.equal(today(new Date('2026-12-27T23:10:00Z')),D);
  assert.equal(shift('2024-03-01',-1),'2024-02-29');assert.equal(shift('2026-03-29',1),'2026-03-30');
@@ -37,9 +45,16 @@ test('Mind a 22 hobbi csak a megfelelő számú napon tanulható meg',()=>{
   assert.equal(stats(p,D).stars,before);assert.ok(stats(p,shift(D,6)).learned.includes(id))
  }
 });
-test('Az új tanulás 0-ról indul, a kiválasztása után rögzített mai étel már beleszámít',()=>{
+test('A lustálkodás alapból ismert és egy tanult mozdulat csak a megadott napszakban aktív',()=>{
+ const p=startState().profiles[0];
+ assert.ok(p.learned.rest);assert.equal(p.activity,'rest');assert.equal(lib.hobbies.rest.need,0);
+ p.learned.guitar=D;p.activity='guitar';p.activityPeriod={day:D,meal:1};
+ assert.equal(lib.activeActivity(p,D,1),'guitar');assert.equal(lib.activeActivity(p,D,2),'rest');
+ p.activity='rest';assert.equal(lib.activeActivity(p,D,2),'rest')
+});
+test('A tanulás a mai egészséges ételt a kiválasztás előtti rögzítésnél is beszámítja',()=>{
  const p=p0();p.entries=[{...e(),id:'before',createdAt:100}];
- assert.ok(startLesson(p,'guitar',D,false,101));assert.equal(progress(p,D).points,0);
+ assert.ok(startLesson(p,'guitar',D,false,101));assert.equal(progress(p,D).points,3);
  p.entries.push({...e(0,'c539',1,false),id:'after',createdAt:102});
  assert.equal(approve(p,'after',D),true);assert.equal(progress(p,D).points,3)
 });
@@ -105,6 +120,15 @@ test('Ovis jelek és tárgyak különböző rajzai, mind a 22 jelenet tényleges
  const scenes=lib.hobbyRows.map(([id])=>{let a=frame(id,1);assert.notEqual(a,frame(id,1.42),id);return a});
  assert.equal(new Set(scenes).size,22)
 });
+test('A felszerelés és az extra a tanult animáció közben is kirajzolódik',()=>{
+ function record(p,act){const a=[],ctx={fillRect(...b){a.push([this.fillStyle,...b])},save(){},restore(){},translate(...b){a.push(b)},rotate(...b){a.push(b)},setTransform(...b){a.push(b)},scale(...b){a.push(b)}};lib.actor(ctx,p,'happy',act,1.3);return JSON.stringify(a)}
+ const plain=p0(),equipped=p0();equipped.wear=[0,20,40,60,79,85];
+ assert.notEqual(record(plain,'guitar'),record(equipped,'guitar'));
+ const toy=p0(),noToy=p0();toy.wear[2]=40;
+ assert.notEqual(record(toy,'guitar'),record(noToy,'guitar'));
+ const bg=new Set(),el={classList:{toggle:(key,on)=>on?bg.add(key):bg.delete(key)}},scene=p0();scene.wear[4]=79;lib.setScene(el,scene,false);
+ assert.ok(bg.has('bg3'))
+});
 test('Korábbi napló átvétele kitalált mennyiség nélkül',()=>{
  const d=lib.migrate({who:0,profiles:[{entries:[{...e(),food:'cucumber'}],best:1,show:'ball',learned:{ball:D}},{entries:[],best:0,show:'',learned:{}}]});
  assert.ok(lib.validFamily(d));assert.equal(d.profiles[0].wear[2],40);assert.equal(d.profiles[0].entries[0].amount,null);assert.equal(d.profiles[0].learned.ball,D)
@@ -114,16 +138,39 @@ test('Szülői ellenőrzés a próbakód és eltérő kód esetén',async()=>{
  const a=await lib.verifier(sample,salt);
  assert.ok(lib.sameCheck(await lib.verifier(sample,salt),a));assert.equal(lib.sameCheck(await lib.verifier('9999',salt),a),false)
 });
-test('Mentés-visszaállítás, helyi PIN nélkül, hibás kulcs és sérült fájl elutasítása',async()=>{
+test('Biztonsági mentés fájlba viszi át az összes appadatot és visszaállításkor megőrzi a többi kulcsot',()=>{
  const d=startState();d.profiles[0]=series(5);startLesson(d.profiles[0],'ski',shift(D,-4));advance(d.profiles[0],D);buy(d.profiles[0],1,D);
- const code=lib.makeKey(),bytes=await lib.exportFamily(d,code),r=await lib.importFamily(bytes,code);
- assert.deepEqual(r.profiles,d.profiles);assert.ok(!('pin' in r));await assert.rejects(lib.importFamily(bytes,lib.makeKey()));
- bytes[40]^=1;await assert.rejects(lib.importFamily(bytes,code));d.profiles[0].wear[0]=51;assert.equal(lib.validFamily(d),false)
+ d.pin={salt:Array(16).fill(1),check:Array(32).fill(2)};
+ const old=JSON.stringify(d),source=new MemoryStorage({'kapiliget.family.v3':old,'kapiliget.guide.v4':'seen','kapiliget.extra':'other app state','unrelated':'untouched'});
+ const bytes=lib.exportLocalStorage(source),entries=lib.importLocalStorage(bytes);
+ assert.deepEqual(entries,{'kapiliget.family.v3':old,'kapiliget.guide.v4':'seen','kapiliget.extra':'other app state'});
+ const target=new MemoryStorage({'kapiliget.family.v3':'old','kapiliget.stale':'remove','unrelated':'keep'});
+ lib.restoreLocalStorage(target,entries);
+ assert.equal(target.getItem('kapiliget.family.v3'),old);assert.equal(target.getItem('kapiliget.guide.v4'),'seen');
+ assert.equal(target.getItem('kapiliget.extra'),'other app state');assert.equal(target.getItem('kapiliget.stale'),null);assert.equal(target.getItem('unrelated'),'keep');
+ assert.deepEqual(JSON.parse(target.getItem('kapiliget.family.v3')).pin,d.pin)
 });
-test('Régi v3 mentésnél a PIN-jóváhagyás alapértelmezésben bekapcsolva marad',async()=>{
- const d=startState();delete d.requireApproval;assert.ok(lib.validFamily(d));
- const key=lib.makeKey(),restored=await lib.importFamily(await lib.exportFamily(d,key),key);
- assert.equal(restored.requireApproval,true)
+test('Hibás vagy ismeretlen mentés nem tölthető be, a régi v3 séma továbbra is érvényes',()=>{
+ const old=startState();delete old.schedule;delete old.profiles[0].activityPeriod;assert.ok(lib.validFamily(old));
+ const bytes=new TextEncoder().encode(JSON.stringify({format:'kapiliget-localstorage',version:1,entries:{'kapiliget.family.v3':JSON.stringify(old)}}));
+ assert.deepEqual(lib.importLocalStorage(bytes),{'kapiliget.family.v3':JSON.stringify(old)});
+ assert.throws(()=>lib.importLocalStorage(new TextEncoder().encode('bad')));
+ assert.throws(()=>lib.importLocalStorage(new TextEncoder().encode(JSON.stringify({format:'other',version:1,entries:{}}))));
+ assert.throws(()=>lib.importLocalStorage(new TextEncoder().encode(JSON.stringify({format:'kapiliget-localstorage',version:1,entries:{unrelated:'x'}}))));
+ assert.equal(lib.validFamily({...old,schedule:{breakfast:600,lunch:500,dinner:960,sleep:1260}}),false)
+});
+test('A korábbi titkosított .kapi fájl továbbra is importálható és megőrzi a helyi PIN-t',async()=>{
+ const d=startState(),bytesModel={ver:d.ver,profiles:d.profiles,who:d.who,custom:d.custom,hidden:d.hidden,requireApproval:d.requireApproval};
+ const code=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+ const key=await crypto.subtle.importKey('raw',new Uint8Array(code.match(/../g).map(x=>parseInt(x,16))),'AES-GCM',false,['encrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12)),body=new TextEncoder().encode(JSON.stringify(bytesModel));
+ const encrypted=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,body)),legacy=new Uint8Array(16+encrypted.length);
+ legacy.set([75,65,80,2]);legacy.set(iv,4);legacy.set(encrypted,16);
+ assert.equal(lib.isLegacyBackup(legacy),true);
+ const family=await lib.importLegacyFamily(legacy,code),current=startState();current.schedule={breakfast:450,lunch:720,dinner:1020,sleep:1320};current.pin={salt:Array(16).fill(3),check:Array(32).fill(4)};
+ const entries=lib.legacyStorage(family,new MemoryStorage({'kapiliget.guide.v4':'seen'}),current),restored=JSON.parse(entries['kapiliget.family.v3']);
+ assert.deepEqual(restored.profiles,d.profiles);assert.deepEqual(restored.schedule,current.schedule);assert.deepEqual(restored.pin,current.pin);
+ await assert.rejects(lib.importLegacyFamily(legacy,'wrong'))
 });
 test('A három étkezés minden időhatára télen és nyáron budapesti idő szerint',()=>{
  for(const [month,offset] of [['12','+01:00'],['07','+02:00']]){
@@ -132,6 +179,15 @@ test('A három étkezés minden időhatára télen és nyáron budapesti idő sz
    assert.equal(d.meal,index,time);assert.equal(d.late,time>='21:00')
   }
  }
+});
+test('A szülő által beállított napirend percnyi határidőkkel és régi v3 mentéssel működik',()=>{
+ const schedule={breakfast:480,lunch:750,dinner:1050,sleep:1320};
+ for(const [time,index,late] of [['07:59',-1,false],['08:00',0,false],['12:29',0,false],['12:30',1,false],['17:29',1,false],['17:30',2,false],['21:59',2,false],['22:00',-1,true]]){
+  const result=clock(new Date('2026-12-28T'+time+':00+01:00'),schedule);
+  assert.equal(result.meal,index,time);assert.equal(result.late,late,time)
+ }
+ assert.equal(lib.validSchedule(schedule),true);assert.equal(lib.validSchedule({...schedule,lunch:470}),false);
+ const old=startState();delete old.schedule;assert.ok(lib.validFamily(old));assert.deepEqual(lib.scheduleOf(old),lib.defaultSchedule)
 });
 test('Étkezésenként legfeljebb 3 új csillag, naponta 9, éjjel Kapi alszik',()=>{
  const p=p0(),foods=['c539','c544','c440'];
@@ -171,11 +227,10 @@ test('A gyári adat módosítása és törlése nem változtatja meg a történe
  for(const a of [p,q])assert.equal(Math.round(summary(a.entries,id=>lib.extract(d,id)).kcal),105);
  d.hidden.push(x.id);assert.equal(selectFoods(d,'Saját banán','','az',p).length,0);d.hidden.pop();assert.equal(selectFoods(d,'Saját banán','','az',q).length,1);assert.ok(lib.validFamily(d))
 });
-test('Saját étel és napló egymástól független, menthető másolata',async()=>{
+test('Saját étel módosítása nem változtatja meg a napló mentett másolatát',()=>{
  const d=startState(),p=d.profiles[0],x={...lib.snapshot(foodById.c539),id:'u3',src:'family',reward:true,name:'Minta alma'};
  lib.editFood(d,x);p.entries=[{...e(),food:x.id,snapshot:lib.snapshot(x)}];
  lib.editFood(d,{...x,k:45});assert.equal(p.entries[0].snapshot.k,x.k);assert.ok(lib.validFamily(d));
- const key=lib.makeKey();assert.deepEqual((await lib.importFamily(await lib.exportFamily(d,key),key)).custom,d.custom);
 });
 test('V2 állás, ovis jel, korábbi saját étel, tárgy, csillag és megtanult hobbi átvétele',()=>{
  const d=startState(),p=series(3);p.seed=3;p.wear=[1,21,null];p.owned=[1,21];p.learned={ball:D};
@@ -279,4 +334,13 @@ test('Kiadási sablon és első indítás, nincs állandó migrációs sáv vagy
  assert.match(src('parent.js'),/resetStep2/);assert.match(src('parent.js'),/ONBOARD/);assert.match(src('diary.js'),/Tényleg megettem!/);
  assert.match(src('guide.js'),/Mai tanulás/);assert.doesNotMatch(src('guide.js'),/Mai kaland|Gitározás 9 energia/)
  assert.doesNotMatch(src('journey.js'),/Már kaptál 3 csillagot/)
+ const adult=src('parent.js').split('function adultHome(){')[1].split('function timeText')[0];
+ assert.match(adult,/Egészségügyi útmutató/); assert.doesNotMatch(adult,/Képes bemutató újra|<h3>Ételek|Jóváhagyás|Felolvasás/);
+ const remove=src('events.js').split("case 'remove':")[1].split("case 'erase':")[0];
+ assert.doesNotMatch(remove,/\bgate\s*\(/);assert.match(src('events.js'),/case 'erase':if\(e&&save\(p=>revise\(p,k,null\)\)\)/);
+ assert.match(src('feedback.js'),/const dayparts=\['sunrise','noon','sunset'\]/);
+ assert.match(src('journey.js'),/sunCount/);assert.match(src('guide.js'),/beam\.style\.pointerEvents=interactive\?'auto':'none'/);
+ assert.match(src('guide.js'),/state\(\)\.awake,'',true/);
+ assert.doesNotMatch(src('backup.js'),/savedkey|makeKey|Visszaállítási kulcs/);
+ assert.match(src('backup.js'),/exportLocalStorage\(localStorage\)/);assert.match(src('backup.js'),/restoreLocalStorage\(localStorage,entries\)/)
 });

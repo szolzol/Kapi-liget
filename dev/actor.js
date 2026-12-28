@@ -13,6 +13,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  let x=49,y=23,lift=0,other=0,tilt=0;
  const rest=mood==='sleep',hungry=mood==='hungry'&&!petting;
  const g=pixel(ctx);
+ if(is('rest')){y+=Math.round(1.4*sin(t*1.4));lift=-3+2*beat;other=lift;tilt=.025*sin(t*1.2)}
  if(rest){act='';y+=Math.round(1.6*Math.sin(t*2));sleepySky(g,t,wear[4]===79)}
  if(hungry){tilt=.023*sin(t*2.1)-.022}
  if(is('space')||is('balloon')){y-=9+Math.round(5*beat);tilt=.055*beat;other=-12;lift=-13}
@@ -36,6 +37,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  }
  if(is('swim')){box(0,89,192,55,'#33b5d8');for(let i=0;i<18;i++)box((13*i+22*t)%192,90+i%5*11,9,2,B)}
  if(!is('swim'))oval(x+51,124,49,6,is('ski')?'#8ecde6':'#437943aa');
+ if(is('rest')){oval(136,119,27,9,'#8979b4');oval(133,117,19,6,'#c7b9ed');sparkle(151,88+Math.round(2*sin(t*1.4)),W)}
  if(is('tramp')){block(55,125,5,11,D);block(135,125,5,11,D);oval(97,124,50,8,D);oval(97,122,50,7,U,2);oval(97,121,45,5,B)}
  if(is('hoop'))oval(x+52,103,54,10,P,2);
  if(is('paint')){block(3,62,53,52,H,2);box(7,66,45,44,W);for(let i=0;i<5;i++)for(let j=0;j<arc;j++)box(12+j,86+i*4-10*sin(pi*j/33),2,4,[P,O,Y,G,B][i]);line(11,114,6,130,N,4);line(42,114,51,130,N,4)}
@@ -130,7 +132,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  if(wear[2]!=null){
   const aa=shop[wear[2]].i;
   if(aa>=20){oval(165,129,15,3,'#48273555');at(165,113,()=>companion(g,aa-20,t,rest))}
-  else if(!act){oval(162,126,16,3,'#47713d88');toy(aa,162,112)}
+  else{oval(162,126,16,3,'#47713d88');toy(aa,162,112)}
  }
  if(petting)for(let j=0;j<4;j++)heart(44+34*j,39-32*cycle+[0,-7,4,-3][j],j%2?P:R);
 }

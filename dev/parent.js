@@ -34,17 +34,37 @@ function gate(info,confirm,fn,changing=false){
 function adultHome(){
  adultUntil=Date.now()+120000;
  pop(heading('Szülői sarok')+sub('A lakat két perc tétlenség vagy alkalmazásváltás után visszazár.')+
- (me()?`<div class="stack">${btn('refs',icon('book',26)+'Napi útmutató · '+esc(me().name),'action lav')}${state().pending.length?btn('todo','Várakozó tételek · '+state().pending.length,'action gold'):''}</div>`:'')+
- btn('guide','Hogyan működik?','action gold')+(me()?btn('tour','Képes bemutató újra','action lav'):'')+
+ (me()?`<div class="stack">${btn('refs',icon('book',26)+'Egészségügyi útmutató','action lav')}${state().pending.length?btn('todo','Várakozó tételek · '+state().pending.length,'action gold'):''}</div>`:'')+
+ btn('guide','Hogyan működik?','action gold')+
  '<h3>Profilok</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
  btn('addProfile','Új profil','action green')+
- '<h3>Ételek</h3>'+btn('pantry',icon('basket',28)+'Ételtár kezelése','action green')+
- '<h3>Jóváhagyás</h3>'+btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action '+(data.requireApproval===false?'lav':'green'),'aria-pressed="'+(data.requireApproval!==false)+'"')+
- '<h3>Felolvasás</h3>'+sub('Tartsd az ujjad a gombon vagy képen egy kicsit! A felolvasáshoz a készülékre telepített magyar beszédhang szükséges.')+
+ btn('pantry',icon('basket',28)+'Ételtár kezelése','action green')+
+ btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action '+(data.requireApproval===false?'lav':'green'),'aria-pressed="'+(data.requireApproval!==false)+'"')+
+ btn('schedule',icon('clock',24)+'Napirend','action lav')+
  '<h3>Mentés és védelem</h3>'+btn('backup','Biztonsági mentés')+btn('restore','Visszaállítás fájlból')+
  btn('changePin',icon('lock',22)+'PIN módosítása')+
  sub('Az adatok ebben a böngészőben maradnak. A helyi PIN gyerekzár. A webhely adatainak törlése a játékállást is törli.')+
  btn('reset',icon('retry',24)+'App alaphelyzetbe állítása','action pink')+btn('close','Bezárás','action lav')+sub('Készítette: Szoleczki Zoltán'))
+}
+function timeText(minutes){
+ return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')
+}
+function scheduleDialog(){
+ const s=scheduleOf(data);
+ pop(heading('Napirend')+sub('Az időpontok Budapest helyi ideje szerint érvényesek.')+
+ `<form id="scheduleForm">${label('Reggeli kezdete',`<input type="time" name="breakfast" required value="${timeText(s.breakfast)}">`)}${label('Ebéd kezdete',`<input type="time" name="lunch" required value="${timeText(s.lunch)}">`)}${label('Vacsora kezdete',`<input type="time" name="dinner" required value="${timeText(s.dinner)}">`)}${label('Alvás kezdete',`<input type="time" name="sleep" required value="${timeText(s.sleep)}">`)}<p class="error" role="alert"></p>${okButton('Mentés')}</form>`+back('adminBack','Vissza'));
+ const form=$('#scheduleForm');
+ form.onsubmit=ev=>{
+  ev.preventDefault();
+  const values=Object.fromEntries(new FormData(form));
+  const next=Object.fromEntries(Object.entries(values).map(([key,value])=>[key,value.split(':').reduce((hour,part)=>hour*60+Number(part),0)]));
+  const error=form.querySelector('.error');
+  if(!validSchedule(next)){error.textContent='Az időpontok sorrendje legyen: reggeli, ebéd, vacsora, majd alvás.';return}
+  if(save((p,d)=>{d.schedule=next})){
+   const at=currentClock();day=at.day;meal=at.meal;entryMeal=meal;viewDay=day;
+   move('home');msg('A napirend elmentve.','sun')
+  }
+ }
 }
 function confirmReset(){
  pop(heading('Minden helyi adat törlése?')+icon('bin',54)+

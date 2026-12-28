@@ -37,6 +37,14 @@ hobbyRows.push(
 );
 hobbyRows.forEach(row=>row[2]*=3);
 const hobbies=Object.fromEntries(hobbyRows.map(([id,name,need,tip,ico])=>[id,{id,name,need,tip,ico}]));
+hobbies.rest={id:'rest',name:'Lustálkodás',need:0,tip:'Pihenjünk egy kicsit!',ico:'moon'};
+const defaultSchedule=Object.freeze({breakfast:420,lunch:660,dinner:960,sleep:1260});
+function validSchedule(s){
+ return !!s&&['breakfast','lunch','dinner','sleep'].every(k=>Number.isInteger(s[k])&&s[k]>=0&&s[k]<1440)&&s.breakfast<s.lunch&&s.lunch<s.dinner&&s.dinner<s.sleep
+}
+function scheduleOf(d){
+ return validSchedule(d?.schedule)?d.schedule:defaultSchedule
+}
 const kinds=['Ruha','Ékszer','Extrák','Sapkák','Hátterek','Szemfestés'];
 const shop=[
  'Matrózpóló|Szíves ruha|Méhecske|Esőkabát|Kertésznadrág|Csillagpizsama|Focimez|Pöttyös szoknya|Zöld mellény|Tengerészruha|Szivárványpóló|Cseresznyés ruha|Téli pulóver|Zsebes kabát|Tündérszoknya|Csíkos trikó|Virágos ruha|Lovagi tabard|Pingvinfrakk|Űrruha',
@@ -51,13 +59,15 @@ stock(3,'Alma|Tengerészsapka|Békasapka|Bojtos sapka|Szalmakalap|Varázslósüv
 stock(4,'Virágváros|Havas hegy|Sivatag|Gyerekszoba',[7,8,7,9]);
 stock(5,'Pillangó|Levendula|Égszínkék|Rózsaszirom|Smaragd|Aranycsillám',[2,3,3,4,4,5]);
 const meals=[
- {name:'Reggeli',action:'Reggelizem',hours:'7–11'},
- {name:'Ebéd',action:'Ebédelek',hours:'11–16'},
- {name:'Vacsora',action:'Vacsorázom',hours:'16–21'}
+ {name:'Reggeli',action:'Reggelizem'},
+ {name:'Ebéd',action:'Ebédelek'},
+ {name:'Vacsora',action:'Vacsorázom'}
 ];
-function clock(now=new Date()){
- const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',hour:'2-digit',hourCycle:'h23'}).format(now));
- return {day:today(now),late:hour>=21,meal:hour<7||hour>=21?-1:hour<11?0:hour<16?1:2}
+function clock(now=new Date(),schedule=defaultSchedule){
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
+ const minute=Number(parts.find(p=>p.type==='hour').value)*60+Number(parts.find(p=>p.type==='minute').value);
+ const s=validSchedule(schedule)?schedule:defaultSchedule;
+ return {day:today(now),late:minute>=s.sleep,meal:minute<s.breakfast||minute>=s.sleep?-1:minute<s.lunch?0:minute<s.dinner?1:2}
 }
 const foodById=Object.fromEntries(FOODS.map(f=>[f.id,f]));
 const categories=[...new Set(FOODS.map(f=>f.group))];
@@ -97,10 +107,10 @@ function hasMealFood(p,id,day,meal,except=''){
  return p.entries.some(e=>e.id!==except&&e.food===id&&e.day===day&&e.meal===meal)
 }
 function profile(name,pet,icon,year=null,fur=0){
- return {name,pet,icon,year,fur,entries:[],learned:{},owned:[],course:null,activity:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],creditStars:0,birthday:null}
+ return {name,pet,icon,year,fur,entries:[],learned:{rest:today()},owned:[],course:null,activity:'rest',activityPeriod:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],creditStars:0,birthday:null}
 }
 function startState(){
- return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,custom:[],hidden:['virsli'],attempts:0,wait:0}
+ return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,schedule:{...defaultSchedule},custom:[],hidden:['virsli'],attempts:0,wait:0}
 }
 function migrate(old){
  const d=startState();d.who=old.who;d.pin=old.pin||null;
@@ -109,7 +119,7 @@ function migrate(old){
  d.profiles=old.profiles.map((prev,j)=>{
   let p=profile('Én','Kapi',j===0?'berry':'flower');p.seed=3;
   p.entries=prev.entries.map(e=>({...e,food:map[e.food]||'legacy',noReward:!['cucumber','apple','drop','carrot','berry'].includes(e.food),amount:null,mode:'base',meal:-1}));
-  p.owned=gifts.slice(0,prev.best);p.learned={...prev.learned};
+  p.owned=gifts.slice(0,prev.best);p.learned={rest:today(),...prev.learned};
   let active=gifts[giftNames.indexOf(prev.show)];if(p.owned.includes(active))p.wear[shop[active].group]=active;
   return p
  });
@@ -144,21 +154,26 @@ function stats(p,day,meal=0){
  let cursor=days.has(day)?day:shift(day,-1),energy=0;
  while(days.has(cursor)){energy++;cursor=shift(cursor,-1)}
  const stars=p.seed+earnedStars(p)-p.spent;
- const learned=Object.keys(p.learned),lesson=learned.find(k=>p.learned[k]===day);
- return {days,awake,periods,recorded,night:meal<0,energy:energy*3,streak:energy,stars,lesson,learned,pending:p.entries.filter(e=>!e.approved)};
+ const learned=Object.keys(p.learned).filter(k=>k!=='rest'),lesson=learned.find(k=>p.learned[k]===day);
+ return {day,meal,days,awake,periods,recorded,night:meal<0,energy:energy*3,streak:energy,stars,lesson,learned,pending:p.entries.filter(e=>!e.approved)};
+}
+function activeActivity(p,day,meal){
+ if(!p.activity||p.activity==='rest')return 'rest';
+ const period=p.activityPeriod;
+ return period?.day===day&&period.meal===meal?p.activity:'rest'
 }
 function progress(p,day){
  if(!p.course)return null;
  const h=hobbies[p.course.id],{days}=stats(p,day);
  let next=p.course.start,points=0;
- const qualifies=d=>days.has(d)&&!(d===p.course.start&&Number.isFinite(p.course.startedAt)&&!p.entries.some(e=>e.day===d&&e.approved&&!e.noReward&&Number.isFinite(e.createdAt)&&e.createdAt>=p.course.startedAt));
+ const qualifies=d=>days.has(d);
  while(next<=day&&qualifies(next)&&points<h.need){next=shift(next,1);points+=3}
  return {h,points,next,broken:next<day&&points<h.need,done:points>=h.need}
 }
-function advance(p,day){
+function advance(p,day,period=null){
  const c=progress(p,day);
  if(!c||!c.done)return false;
- p.learned[c.h.id]=day;p.activity=c.h.id;p.course=null;
+ p.learned[c.h.id]=day;p.activity=c.h.id;p.activityPeriod=period;p.course=null;
  return true
 }
 function startLesson(p,id,day,late=false,startedAt=Date.now()){
@@ -168,11 +183,11 @@ function startLesson(p,id,day,late=false,startedAt=Date.now()){
  p.course={id,start:s.lesson||(late&&!s.days.has(day))?shift(day,1):day,startedAt};
  return true
 }
-function approve(p,id,day=today()){
+function approve(p,id,day=today(),period=null){
  const e=p.entries.find(x=>x.id===id);
  if(!e||e.approved)return false;
  if(e.rewardStars===undefined)e.rewardStars=e.noReward?0:1;
- e.approved=true;advance(p,day);return true;
+ e.approved=true;advance(p,day,period);return true;
 }
 function preserveSpent(p){
  const balance=p.seed+earnedStars(p)-p.spent;

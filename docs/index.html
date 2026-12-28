@@ -340,7 +340,9 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 .meals button{flex:1;min-width:0;min-height:48px;flex-direction:column;gap:0;padding:3px 1px;border-radius:12px}
 .meals button span{display:inline;flex:none;min-height:0;padding:0;background:transparent;border-radius:0;color:inherit;font-size:.84rem;line-height:1.05}
 .meals button small{display:flex;align-items:center;gap:2px;font-size:.74rem;line-height:1.1}
-.mealPotential{font-size:.9rem;color:#704b20;white-space:nowrap}
+.mealPotential,.sunCount{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mealPotential{font-size:.9rem;color:#704b20}
+.sunCount .pix,.mealPotential .pix{flex:none}
 .meals .fed,.meals .fed.current{background:#d1f6b6;color:#285221}
 .meals .waiting,.meals .waiting.current{background:#ffe5a7;color:#704b20}
 .meals .future{background:#eae7e4;color:#6b6469}
@@ -368,7 +370,7 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 .touring,.touring body{overflow:hidden;overscroll-behavior:none}
 #tour{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100dvh;background:transparent;overflow:hidden;padding:0;border:none;border-radius:0;margin:0;box-shadow:none}
 #tour::backdrop{background:transparent}
-.beam{position:absolute;border:3px solid #fff9da;border-radius:19px;box-shadow:0 0 0 3px #ffd050,0 0 0 250vmax #29152ec4;transition:left .31s,top .31s,width .31s,height .31s;pointer-events:none}
+.beam{position:absolute;border:3px solid #fff9da;border-radius:19px;box-shadow:0 0 0 3px #ffd050,0 0 0 250vmax #29152ec4;transition:left .31s,top .31s,width .31s,height .31s;pointer-events:none;appearance:none;background:transparent;padding:0;min-width:0;min-height:0;cursor:pointer}
 .beam:after{content:'';position:absolute;inset:-7px;border:3px solid #ffdc61;border-radius:22px;animation:pulse 1.6s ease-out infinite}
 @keyframes pulse{0%{scale:1;opacity:1}90%,100%{scale:1.055;opacity:0}}
 .coach{position:absolute;background:var(--paper);width:min(91vw,388px);left:50%;transform:translateX(-50%);border:var(--edge);box-shadow:0 5px var(--ink);border-radius:22px;padding:10px 16px 15px;overflow:auto;overscroll-behavior:contain}
@@ -409,6 +411,7 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 }
 @media(max-height:580px){.coach{padding:6px 12px 10px}.tourHead{padding-bottom:4px}.coach h2{font-size:1.1rem}.coach p{font-size:.92rem}}
 @media(max-width:365px){.meals button span{font-size:.75rem}.meals button small{font-size:.68rem}.mealPotential{font-size:.78rem}}
+@media(max-height:600px) and (max-width:499px){#screen{min-height:0}.home{min-height:0;gap:6px;padding-block:6px 9px}.scene.homeScene{height:min(27dvh,170px)}}
 @media(prefers-reduced-motion:reduce){.beam,.beam:after,.coach>div,#toast{animation:none!important;transition:none!important}}
 </style>
 <body>
@@ -420,7 +423,7 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 <dialog aria-labelledby="modalHeading"><button id="close" aria-label="Bezárás" data-go="close">×</button><div id="inside"></div></dialog>
 <div id="toast" aria-live="polite"></div>
 <dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourCopy">
- <div class="beam" aria-hidden="true"></div>
+ <button class="beam" type="button" aria-label="Simogasd meg Kapit" aria-hidden="true" tabindex="-1"></button>
  <section class="coach"></section>
 </dialog>
 <script>
@@ -482,6 +485,18 @@ function icon(type, size=32) {
  case 'dotball':oval(2,2,14,14,r);oval(2,2,12,12,p);for(let [x,z] of [[4,5],[9,3],[8,9],[12,7],[4,10],[11,12]])oval(x,z,3,3,w);break;
  case 'sleepmoon':oval(3,3,12,13,y);oval(7,3,10,9,'');rect(2,6,9,2,w);oval(3,2,7,4,t);rect(8,3,6,2,b);oval(12,4,3,3,w);dot(5,9,ink);break;
  case 'sun':for(let i=0;i<8;i++)rect(8+Math.round(6*Math.cos(i*.785)),8+Math.round(6*Math.sin(i*.785)),2,2,o);oval(4,4,10,10,y);dot(7,8,ink);dot(10,8,ink);rect(8,10,2,1,r);break;
+ case 'sunrise':{
+  for(const [x,z] of [[8,1],[3,4],[13,4]])rect(x,z,2,2,y);
+  oval(5,5,8,8,o);rect(4,9,10,5,'');rect(2,11,14,2,t);rect(4,14,10,1,b);break
+ }
+ case 'noon':{
+  for(let i=0;i<8;i++)rect(8+Math.round(7*Math.cos(i*.785)),8+Math.round(7*Math.sin(i*.785)),2,2,o);
+  oval(4,4,10,10,y);rect(8,7,2,5,o);rect(6,9,6,2,o);break
+ }
+ case 'sunset':{
+  for(const [x,z] of [[8,1],[3,4],[13,4]])rect(x,z,2,2,o);
+  oval(5,5,8,8,r);rect(4,9,10,5,'');rect(2,11,14,2,u);rect(4,14,10,1,l);break
+ }
  case 'butterfly':for(let i of [2,10]){oval(i,3,6,7,l);oval(i+1,9,5,6,p);rect(i+2,5,2,2,w)}rect(8,5,2,8,ink);dot(7,4,ink);dot(10,4,ink);break;
  case 'mush':oval(5,7,8,9,h);oval(2,2,14,9,r);rect(4,6,3,2,w);rect(8,3,2,3,w);rect(11,7,3,2,w);dot(7,12,ink);dot(10,12,ink);break;
  case 'boat':rect(2,11,14,2,b);rect(4,13,10,2,t);rect(8,2,1,10,d);for(let j=0;j<6;j++){rect(9,4+j,1+j,1,r);rect(7-j,4+j,1+j,1,w)}break;
@@ -585,6 +600,14 @@ hobbyRows.push(
 );
 hobbyRows.forEach(row=>row[2]*=3);
 const hobbies=Object.fromEntries(hobbyRows.map(([id,name,need,tip,ico])=>[id,{id,name,need,tip,ico}]));
+hobbies.rest={id:'rest',name:'Lustálkodás',need:0,tip:'Pihenjünk egy kicsit!',ico:'moon'};
+const defaultSchedule=Object.freeze({breakfast:420,lunch:660,dinner:960,sleep:1260});
+function validSchedule(s){
+ return !!s&&['breakfast','lunch','dinner','sleep'].every(k=>Number.isInteger(s[k])&&s[k]>=0&&s[k]<1440)&&s.breakfast<s.lunch&&s.lunch<s.dinner&&s.dinner<s.sleep
+}
+function scheduleOf(d){
+ return validSchedule(d?.schedule)?d.schedule:defaultSchedule
+}
 const kinds=['Ruha','Ékszer','Extrák','Sapkák','Hátterek','Szemfestés'];
 const shop=[
  'Matrózpóló|Szíves ruha|Méhecske|Esőkabát|Kertésznadrág|Csillagpizsama|Focimez|Pöttyös szoknya|Zöld mellény|Tengerészruha|Szivárványpóló|Cseresznyés ruha|Téli pulóver|Zsebes kabát|Tündérszoknya|Csíkos trikó|Virágos ruha|Lovagi tabard|Pingvinfrakk|Űrruha',
@@ -599,13 +622,15 @@ stock(3,'Alma|Tengerészsapka|Békasapka|Bojtos sapka|Szalmakalap|Varázslósüv
 stock(4,'Virágváros|Havas hegy|Sivatag|Gyerekszoba',[7,8,7,9]);
 stock(5,'Pillangó|Levendula|Égszínkék|Rózsaszirom|Smaragd|Aranycsillám',[2,3,3,4,4,5]);
 const meals=[
- {name:'Reggeli',action:'Reggelizem',hours:'7–11'},
- {name:'Ebéd',action:'Ebédelek',hours:'11–16'},
- {name:'Vacsora',action:'Vacsorázom',hours:'16–21'}
+ {name:'Reggeli',action:'Reggelizem'},
+ {name:'Ebéd',action:'Ebédelek'},
+ {name:'Vacsora',action:'Vacsorázom'}
 ];
-function clock(now=new Date()){
- const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',hour:'2-digit',hourCycle:'h23'}).format(now));
- return {day:today(now),late:hour>=21,meal:hour<7||hour>=21?-1:hour<11?0:hour<16?1:2}
+function clock(now=new Date(),schedule=defaultSchedule){
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
+ const minute=Number(parts.find(p=>p.type==='hour').value)*60+Number(parts.find(p=>p.type==='minute').value);
+ const s=validSchedule(schedule)?schedule:defaultSchedule;
+ return {day:today(now),late:minute>=s.sleep,meal:minute<s.breakfast||minute>=s.sleep?-1:minute<s.lunch?0:minute<s.dinner?1:2}
 }
 const foodById=Object.fromEntries(FOODS.map(f=>[f.id,f]));
 const categories=[...new Set(FOODS.map(f=>f.group))];
@@ -645,10 +670,10 @@ function hasMealFood(p,id,day,meal,except=''){
  return p.entries.some(e=>e.id!==except&&e.food===id&&e.day===day&&e.meal===meal)
 }
 function profile(name,pet,icon,year=null,fur=0){
- return {name,pet,icon,year,fur,entries:[],learned:{},owned:[],course:null,activity:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],creditStars:0,birthday:null}
+ return {name,pet,icon,year,fur,entries:[],learned:{rest:today()},owned:[],course:null,activity:'rest',activityPeriod:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],creditStars:0,birthday:null}
 }
 function startState(){
- return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,custom:[],hidden:['virsli'],attempts:0,wait:0}
+ return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,schedule:{...defaultSchedule},custom:[],hidden:['virsli'],attempts:0,wait:0}
 }
 function migrate(old){
  const d=startState();d.who=old.who;d.pin=old.pin||null;
@@ -657,7 +682,7 @@ function migrate(old){
  d.profiles=old.profiles.map((prev,j)=>{
   let p=profile('Én','Kapi',j===0?'berry':'flower');p.seed=3;
   p.entries=prev.entries.map(e=>({...e,food:map[e.food]||'legacy',noReward:!['cucumber','apple','drop','carrot','berry'].includes(e.food),amount:null,mode:'base',meal:-1}));
-  p.owned=gifts.slice(0,prev.best);p.learned={...prev.learned};
+  p.owned=gifts.slice(0,prev.best);p.learned={rest:today(),...prev.learned};
   let active=gifts[giftNames.indexOf(prev.show)];if(p.owned.includes(active))p.wear[shop[active].group]=active;
   return p
  });
@@ -692,21 +717,26 @@ function stats(p,day,meal=0){
  let cursor=days.has(day)?day:shift(day,-1),energy=0;
  while(days.has(cursor)){energy++;cursor=shift(cursor,-1)}
  const stars=p.seed+earnedStars(p)-p.spent;
- const learned=Object.keys(p.learned),lesson=learned.find(k=>p.learned[k]===day);
- return {days,awake,periods,recorded,night:meal<0,energy:energy*3,streak:energy,stars,lesson,learned,pending:p.entries.filter(e=>!e.approved)};
+ const learned=Object.keys(p.learned).filter(k=>k!=='rest'),lesson=learned.find(k=>p.learned[k]===day);
+ return {day,meal,days,awake,periods,recorded,night:meal<0,energy:energy*3,streak:energy,stars,lesson,learned,pending:p.entries.filter(e=>!e.approved)};
+}
+function activeActivity(p,day,meal){
+ if(!p.activity||p.activity==='rest')return 'rest';
+ const period=p.activityPeriod;
+ return period?.day===day&&period.meal===meal?p.activity:'rest'
 }
 function progress(p,day){
  if(!p.course)return null;
  const h=hobbies[p.course.id],{days}=stats(p,day);
  let next=p.course.start,points=0;
- const qualifies=d=>days.has(d)&&!(d===p.course.start&&Number.isFinite(p.course.startedAt)&&!p.entries.some(e=>e.day===d&&e.approved&&!e.noReward&&Number.isFinite(e.createdAt)&&e.createdAt>=p.course.startedAt));
+ const qualifies=d=>days.has(d);
  while(next<=day&&qualifies(next)&&points<h.need){next=shift(next,1);points+=3}
  return {h,points,next,broken:next<day&&points<h.need,done:points>=h.need}
 }
-function advance(p,day){
+function advance(p,day,period=null){
  const c=progress(p,day);
  if(!c||!c.done)return false;
- p.learned[c.h.id]=day;p.activity=c.h.id;p.course=null;
+ p.learned[c.h.id]=day;p.activity=c.h.id;p.activityPeriod=period;p.course=null;
  return true
 }
 function startLesson(p,id,day,late=false,startedAt=Date.now()){
@@ -716,11 +746,11 @@ function startLesson(p,id,day,late=false,startedAt=Date.now()){
  p.course={id,start:s.lesson||(late&&!s.days.has(day))?shift(day,1):day,startedAt};
  return true
 }
-function approve(p,id,day=today()){
+function approve(p,id,day=today(),period=null){
  const e=p.entries.find(x=>x.id===id);
  if(!e||e.approved)return false;
  if(e.rewardStars===undefined)e.rewardStars=e.noReward?0:1;
- e.approved=true;advance(p,day);return true;
+ e.approved=true;advance(p,day,period);return true;
 }
 function preserveSpent(p){
  const balance=p.seed+earnedStars(p)-p.spent;
@@ -784,7 +814,7 @@ function validFamily(d){
  const unique=a=>new Set(a).size===a.length;
  const items=xs=>Array.isArray(xs)&&xs.every(k=>Number.isInteger(k)&&inRange(k,0,shop.length-1))&&unique(xs);
  const nat=n=>Number.isSafeInteger(n)&&n>=0;
- if(!d||d.ver!==3||!Array.isArray(d.profiles)||!Array.isArray(d.custom)||!nat(d.who)||d.who>=Math.max(1,d.profiles.length)||!Array.isArray(d.hidden)||!unique(d.hidden)||d.requireApproval!==undefined&&typeof d.requireApproval!=='boolean')return false;
+ if(!d||d.ver!==3||!Array.isArray(d.profiles)||!Array.isArray(d.custom)||!nat(d.who)||d.who>=Math.max(1,d.profiles.length)||!Array.isArray(d.hidden)||!unique(d.hidden)||d.requireApproval!==undefined&&typeof d.requireApproval!=='boolean'||d.schedule!==undefined&&!validSchedule(d.schedule))return false;
  const seen=new Set([...Object.keys(foodById),'legacy']);
  const validRecord=f=>txt(f.name,40)&&Object.hasOwn(foodById,f.ico)&&categories.includes(f.group)&&['db','adag','szelet','pohár','kanál','szem','tojás'].includes(f.unit)&&['g','ml'].includes(f.base)&&inRange(f.size,.1,5000)&&inRange(f.k,0,1000)&&(f.pr===null||inRange(f.pr,0,100))&&inRange(f.fv,0,1)&&f.recipe==null;
  if(!unique(d.custom.map(f=>f.id)))return false;
@@ -801,6 +831,7 @@ function validFamily(d){
   if(!p.learned||typeof p.learned!=='object'||Array.isArray(p.learned)||!Object.entries(p.learned).every(([k,v])=>Object.hasOwn(hobbies,k)&&date(v)))return false;
   if(!Array.isArray(p.credit)||!p.credit.every(k=>txt(k,12)&&date(k.slice(0,10))&&/^#[012]$/.test(k.slice(10)))||p.creditStars!==undefined&&!nat(p.creditStars)||!Array.isArray(p.entries)||!unique(p.entries.map(e=>e?.id)))return false;
   if(p.activity!==null&&(!Object.hasOwn(p.learned,p.activity)||typeof p.activity!=='string'))return false;
+  if(p.activityPeriod!==undefined&&p.activityPeriod!==null&&(!date(p.activityPeriod.day)||![-1,0,1,2].includes(p.activityPeriod.meal)))return false;
   if(p.course!==null&&(!date(p.course.start)||typeof p.course.id!=='string'||!Object.hasOwn(hobbies,p.course.id)||p.learned[p.course.id]||p.course.startedAt!==undefined&&(!Number.isSafeInteger(p.course.startedAt)||p.course.startedAt<0)))return false;
   for(const e of p.entries){
    if(![-1,0,1,2].includes(e.meal)||e.snapshot&&(!validRecord(e.snapshot)||e.food!==e.snapshot.id))return false;
@@ -810,70 +841,114 @@ function validFamily(d){
  }
  return true
 }
-function makeKey(){
- const bytes=crypto.getRandomValues(new Uint8Array(16));
- return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{4}/g).join('-')
+const STORAGE_PREFIX='kapiliget.',STORAGE_LIMIT=24000000;
+const STORAGE_FORMAT='kapiliget-localstorage',FAMILY_KEY='kapiliget.family.v3';
+function appStorage(storage){
+ const entries={};
+ for(let i=0;i<storage.length;i++){
+  const key=storage.key(i);
+  if(key?.startsWith(STORAGE_PREFIX))entries[key]=storage.getItem(key)
+ }
+ return entries
+}
+function exportLocalStorage(storage){
+ const payload={format:STORAGE_FORMAT,version:1,entries:appStorage(storage)};
+ return new TextEncoder().encode(JSON.stringify(payload))
+}
+function validateSavedState(entries){
+ if(entries[FAMILY_KEY]!==undefined){
+  const d=JSON.parse(entries[FAMILY_KEY]);if(!validFamily(d)||d.ver!==3)throw Error()
+ }
+ if(entries['kapiliget.family.v2']!==undefined){
+  const d=upgrade(JSON.parse(entries['kapiliget.family.v2']));if(!validFamily(d))throw Error()
+ }
+ if(entries['kapiliget.prototype.v1']!==undefined){
+  const d=migrate(JSON.parse(entries['kapiliget.prototype.v1']));if(!validFamily(d))throw Error()
+ }
+}
+function importLocalStorage(bytes){
+ const input=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+ if(input.length<2||input.length>STORAGE_LIMIT)throw Error();
+ const payload=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(input));
+ const entries=payload?.entries;
+ if(payload?.format!==STORAGE_FORMAT||payload.version!==1||!entries||typeof entries!=='object'||Array.isArray(entries)||Object.getPrototypeOf(entries)!==Object.prototype||Object.keys(entries).length>100)throw Error();
+ for(const [key,value] of Object.entries(entries))if(!key.startsWith(STORAGE_PREFIX)||key.length>128||typeof value!=='string')throw Error();
+ validateSavedState(entries);
+ return entries
+}
+function isLegacyBackup(bytes){
+ return bytes.length>=4&&bytes[0]===75&&bytes[1]===65&&bytes[2]===80&&bytes[3]===2
 }
 async function archiveKey(code,use){
- const hex=code.replace(/[\s-]/g,'');
+ const hex=String(code||'').replace(/[\s-]/g,'');
  if(!/^[a-f0-9]{32}$/i.test(hex))throw Error();
  const bytes=new Uint8Array(hex.match(/../g).map(x=>parseInt(x,16)));
  return crypto.subtle.importKey('raw',bytes,'AES-GCM',false,[use])
 }
-async function exportFamily(d,code){
- const {ver,profiles,who,custom,hidden}=d,model={ver,profiles,who,custom,hidden,requireApproval:d.requireApproval!==false};
- if(!validFamily(model))throw Error();
- const key=await archiveKey(code,'encrypt'),iv=crypto.getRandomValues(new Uint8Array(12));
- const body=new TextEncoder().encode(JSON.stringify(model));
- const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,body));
- const out=new Uint8Array(16+ct.length);out.set([75,65,80,2]);out.set(iv,4);out.set(ct,16);return out
-}
-async function importFamily(bytes,code){
- if(bytes.length>24000000||bytes.length<33||!bytes.slice(0,4).every((v,i)=>v===[75,65,80,2][i]))throw Error();
+async function importLegacyFamily(bytes,code){
+ if(bytes.length>STORAGE_LIMIT||bytes.length<33||!isLegacyBackup(bytes))throw Error();
  const key=await archiveKey(code,'decrypt');
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(4,16)},key,bytes.slice(16));
  const d=upgrade(JSON.parse(new TextDecoder().decode(raw)));if(!validFamily(d))throw Error();
  const {ver,profiles,who,custom,hidden}=d;
  return {ver,profiles,who,custom,hidden,requireApproval:d.requireApproval!==false}
 }
+function legacyStorage(family,storage,current){
+ const restored={...current,...family,schedule:scheduleOf(current),pin:current.pin??null,attempts:0,wait:0};
+ if(!validFamily(restored))throw Error();
+ return {...appStorage(storage),[FAMILY_KEY]:JSON.stringify(restored)}
+}
+function restoreLocalStorage(storage,entries){
+ const previous=appStorage(storage);
+ const replace=values=>{
+  for(const key of Object.keys(appStorage(storage)))storage.removeItem(key);
+  for(const [key,value] of Object.entries(values))storage.setItem(key,value)
+ };
+ try{replace(entries)}
+ catch(error){
+  try{replace(previous)}
+  catch(rollbackError){throw new Error('A mentés visszaállítása és a korábbi állapot helyreállítása is sikertelen.',{cause:rollbackError})}
+  throw error
+ }
+}
 function backupPanel(){
- const code=makeKey();
- pop(heading('Biztonsági mentés')+sub('A fájlban az összes profil naplója, csillagai, hobbija, kincsei és a saját ételek lesznek. A PIN ezen a készüléken marad.')+
- '<h3>Visszaállítási kulcs</h3><code class="savedkey">'+code+'</code>'+
- '<p>Mentsd el ezt a kulcsot a fájltól külön! Minden mentéshez új kulcs tartozik. A fájl csak a hozzá tartozó kulccsal nyitható meg.</p>'+
- '<p class="error" role="status"></p>'+btn('download','Elmentettem a kulcsot, letöltöm','action green')+back('adminBack','Vissza'));
+ pop(heading('Biztonsági mentés')+sub('A fájl az alkalmazás teljes helyi állását tartalmazza: profilokat, naplókat, kincseket, beállításokat, bemutatóállapotot és a PIN-beállítást. Nem titkosított; őrizd bizalmasan.')+
+ '<p class="error" role="status"></p>'+btn('download','Mentés letöltése','action green')+back('adminBack','Vissza'));
  const b=inside.querySelector('[data-go="download"]'),note=inside.querySelector('.error');
- b.onclick=async()=>{
+ b.onclick=()=>{
   if(Date.now()>=adultUntil)return exitModal();b.disabled=true;
   try{
-   const bytes=await exportFamily(data,code);if(!b.isConnected||Date.now()>=adultUntil)return;
+   const bytes=exportLocalStorage(localStorage);if(!b.isConnected||Date.now()>=adultUntil)return;
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
-   a.download='Kapi-'+day+'-'+Date.now().toString(36)+'.kapi';document.body.append(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(a.href),60000);note.textContent='Elindult a letöltés. Ellenőrizd a fájlt és a külön feljegyzett kulcsot.'
-  }catch{note.textContent='A mentés nem sikerült. Az adatok a készüléken maradtak.'}
+   a.download='Kapi-liget-'+day+'.json';document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000);note.textContent='Elindult a mentés letöltése. A fájlt bizalmasan tárold.'
+  }catch(e){note.textContent='A mentés nem sikerült. Az adatok a készüléken maradtak.';console.error(e.name)}
   finally{b.disabled=false}
  }
 }
 function restorePick(){
- const picker=document.createElement('input');picker.type='file';picker.accept='.kapi';picker.hidden=true;document.body.append(picker);
+ const picker=document.createElement('input');picker.type='file';picker.accept='.json,.kapi,application/json,application/octet-stream';picker.hidden=true;document.body.append(picker);
  picker.oncancel=()=>picker.remove();
  picker.onchange=()=>{
   const file=picker.files[0];picker.remove();if(!file)return;
   exitModal();
-  pop(heading('Visszaállítás')+sub(esc(file.name))+
-   '<form id="restoreForm">'+label('A mentéshez kapott hosszú kulcs','<input required autocomplete="off" name="key" maxlength="70">')+
-   '<p class="error" role="alert"></p>'+okButton('Ellenőrzés')+'</form>'+back());
+  const legacy=file.name.toLowerCase().endsWith('.kapi');
+  pop(heading('Visszaállítás')+sub(esc(file.name))+sub(legacy?'Régi .kapi mentéshez add meg a külön elmentett kulcsot.':'A fájl a Kapi-liget helyi adatait cseréli le, a PIN-beállítással együtt. A domain más alkalmazásainak adatai megmaradnak.')+
+   `<form id="restoreForm">${legacy?label('Régi mentés kulcsa','<input required autocomplete="off" name="key" maxlength="70">'):''}<p class="error" role="alert"></p>${okButton('Fájl ellenőrzése')}</form>`+back());
   const form=$('#restoreForm');
   form.onsubmit=async ev=>{
    ev.preventDefault();const button=form.querySelector('button');button.disabled=true;
    try{
-    if(file.size>24000000)throw Error();
-    const d=await importFamily(new Uint8Array(await file.arrayBuffer()),new FormData(form).get('key'));
+    if(file.size>STORAGE_LIMIT)throw Error();
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const entries=isLegacyBackup(bytes)?legacyStorage(await importLegacyFamily(bytes,new FormData(form).get('key')),localStorage,data):importLocalStorage(bytes);
     if(!form.isConnected)return;
-    gate('A mentésben '+d.profiles.length+' profil és '+d.custom.length+' saját étel van. Ez a művelet lecseréli az összes jelenlegi játékadatot. A helyi PIN változatlan marad.','Lecserélem a helyi adatokat',()=>{
-     if(save((p,o)=>{Object.assign(o,d)})){move('home');msg('Visszaállítás kész.')}
+    const state=entries[FAMILY_KEY]?JSON.parse(entries[FAMILY_KEY]):null;
+    gate('A fájl '+(state?state.profiles.length+' profilt és '+state.custom.length+' saját ételt tartalmaz. ':'')+'A művelet lecseréli a Kapi-liget helyi adatait és PIN-beállítását.','Visszaállítom',()=>{
+     try{restoreLocalStorage(localStorage,entries);location.reload()}
+     catch(e){adultHome();warn('A visszaállítás nem sikerült. A korábbi adatok helyreállítását ellenőrizd.');console.error(e.name)}
     })
-   }catch{form.querySelector('.error').textContent='Hibás fájl vagy kulcs. A helyi játékállás változatlan.'}
+   }catch{form.querySelector('.error').textContent='Hibás vagy nem támogatott mentésfájl. A helyi játékállás változatlan.'}
    finally{button.disabled=false}
   }
  };
@@ -1133,6 +1208,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  let x=49,y=23,lift=0,other=0,tilt=0;
  const rest=mood==='sleep',hungry=mood==='hungry'&&!petting;
  const g=pixel(ctx);
+ if(is('rest')){y+=Math.round(1.4*sin(t*1.4));lift=-3+2*beat;other=lift;tilt=.025*sin(t*1.2)}
  if(rest){act='';y+=Math.round(1.6*Math.sin(t*2));sleepySky(g,t,wear[4]===79)}
  if(hungry){tilt=.023*sin(t*2.1)-.022}
  if(is('space')||is('balloon')){y-=9+Math.round(5*beat);tilt=.055*beat;other=-12;lift=-13}
@@ -1156,6 +1232,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  }
  if(is('swim')){box(0,89,192,55,'#33b5d8');for(let i=0;i<18;i++)box((13*i+22*t)%192,90+i%5*11,9,2,B)}
  if(!is('swim'))oval(x+51,124,49,6,is('ski')?'#8ecde6':'#437943aa');
+ if(is('rest')){oval(136,119,27,9,'#8979b4');oval(133,117,19,6,'#c7b9ed');sparkle(151,88+Math.round(2*sin(t*1.4)),W)}
  if(is('tramp')){block(55,125,5,11,D);block(135,125,5,11,D);oval(97,124,50,8,D);oval(97,122,50,7,U,2);oval(97,121,45,5,B)}
  if(is('hoop'))oval(x+52,103,54,10,P,2);
  if(is('paint')){block(3,62,53,52,H,2);box(7,66,45,44,W);for(let i=0;i<5;i++)for(let j=0;j<arc;j++)box(12+j,86+i*4-10*sin(pi*j/33),2,4,[P,O,Y,G,B][i]);line(11,114,6,130,N,4);line(42,114,51,130,N,4)}
@@ -1250,7 +1327,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  if(wear[2]!=null){
   const aa=shop[wear[2]].i;
   if(aa>=20){oval(165,129,15,3,'#48273555');at(165,113,()=>companion(g,aa-20,t,rest))}
-  else if(!act){oval(162,126,16,3,'#47713d88');toy(aa,162,112)}
+  else{oval(162,126,16,3,'#47713d88');toy(aa,162,112)}
  }
  if(petting)for(let j=0;j<4;j++)heart(44+34*j,39-32*cycle+[0,-7,4,-3][j],j%2?P:R);
 }
@@ -1429,8 +1506,9 @@ function narration(p,s,c){
    if(left>0)lines.push('Még '+left+' egymást követő egészséges nap kell hozzá.')
   }
  }else{
-  if(p.activity)lines.push('Ezt már tudja: '+hobbies[p.activity].name+'.');
-  lines.push(Object.keys(p.learned).length===hobbyRows.length?'Mindent megtanult!':'A Tanulás fülön választhatsz újat.')
+  const active=activeActivity(p,s.day,s.meal),learned=Object.keys(p.learned).filter(id=>id!=='rest').length;
+  lines.push(active==='rest'?'Most lustálkodik.':'Ezt már tudja: '+hobbies[active].name+'.');
+  lines.push(learned===hobbyRows.length?'Mindent megtanult!':'A Tanulás fülön választhatsz újat.')
  }
  lines.push('Egyél valami egészségeset ma is!');
  return lines.join(' ')
@@ -1443,12 +1521,13 @@ function rewardNote(info){
  return '<div class="rewardNote '+(info.remaining===0?'paid':'')+'">'+icon(info.remaining===0?'check':'star',24)+'<span>'+info.text+'</span></div>'
 }
 function mealStrip(s,current,late,p){
+ const dayparts=['sunrise','noon','sunset'];
  return '<div class="meals">'+meals.map((v,i)=>{
   const status=mealStatus(s,i,current,late);
   const logged=s.recorded.has(i),reward=rewardInfo(p,day,i);
   const detail=logged?'Rögzítve':status==='future'?'Később következik':reward.remaining+' csillag szerezhető';
   const title=v.name+' · '+detail;
-  const content=`<span>${v.name}</span><small>${logged?icon('smile',18):status==='future'?icon('clock',18):icon('basket',18)+reward.remaining}</small>`;
+  const content=`<span>${v.name}</span><small>${icon(dayparts[i],25)}</small>`;
   return btn('meal:'+i,content,'mealSlot '+(logged?'fed':status)+' '+(i===current?'current':''),aria(title)+' aria-pressed="'+(i===current)+'"'+(status==='future'?' disabled':''))
  }).join('')+'</div>'
 }
@@ -1479,6 +1558,7 @@ let data=startState(),raw=null,day=today(),meal=clock().meal,entryMeal=meal,tab=
 let query='',group='',sort='gyakori',category=0,editId='',pageLimit=18;
 let busy=false,gateToken=0,adultUntil=0;
 const me=()=>data.profiles[data.who];
+const currentClock=(now=new Date())=>clock(now,scheduleOf(data));
 const state=()=>stats(me(),day,meal);
 const slot=id=>me()?.entries.find(x=>x.id===id);
 const food=id=>extract(data,id);
@@ -1573,7 +1653,7 @@ function preview(p=me(),awake=true,act=''){
 function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false,act='',petting=false){
  cancelAnimationFrame(animId);if(!canvas||!p)return;
  const home=canvas.closest('.scene');
- if(home&&awake)act=p.activity||'';
+ if(home&&awake)act=activeActivity(p,day,meal);
  const view=previewState(meal===-1,!!home,awake,act,!!canvas.closest('.demo'));
  const {night,mood}=view;act=view.activity;
  setScene(canvas.parentElement,p,night);
@@ -1629,11 +1709,15 @@ function setScene(el,p,night){
  el.classList.toggle('night',night);
 }
 const progressBar=c=>`<span class="meter" role="progressbar" aria-label="Egymást követő egészséges napok" aria-valuenow="${c.points/3}" aria-valuemin="0" aria-valuemax="${c.h.need/3}">${Array.from({length:c.h.need/3},(_,i)=>'<i class="'+(i<c.points/3?'full':'')+'"></i>').join('')}</span>`;
+const sunCount=(n,total=null)=>{
+ const label=total===null?n+' egymást követő egészséges nap':n+' / '+total+' egymást követő egészséges nap';
+ return `<span class="sunCount" ${aria(label)}>${n}${total===null?'':' / '+total}${icon('sun',19)}</span>`
+};
 function homePage(m,s,el){
- const c=progress(m,day),act=hobbies[m.activity],h=c?.h;
+ const c=progress(m,day),active=activeActivity(m,day,meal),act=hobbies[active],h=c?.h;
  const mood=s.night?'Alszik':s.awake?'Vidám':'Éhes';
  const caption=meal<0?'Jó éjszakát!':meals[meal].action;
- const desc=c?.broken?'Megszakadt a sorozat':h?c.points/3+' / '+h.need/3+' egészséges nap':act?'Már tudom!':'Mit tanuljunk?';
+ const desc=c?.broken?'Megszakadt a sorozat':h?sunCount(c.points/3,h.need/3):act?'Már tudom!':'Mit tanuljunk?';
  const reward=meal<0?null:rewardInfo(m,day,meal),logged=meal>=0&&s.recorded.has(meal);
  const pending=s.pending.find(e=>e.day===day&&e.meal===meal)||s.pending[0];
  const title=h?h.name:act?act.name:'Válassz tanulást!';
@@ -1643,9 +1727,9 @@ function homePage(m,s,el){
  ${btn('colors',icon('palette',29),'furPick',aria('Szőrszín választása'))}
  ${sayBtn(narration(m,s,c))}</div>
  <div class="feed">
- ${btn(s.night?'sleep':'meal:'+meal,icon(s.night?'moon':logged?'check':'basket',35)+caption+(s.night||logged?'':`<span class="mealPotential">${reward.remaining} csillag</span>`),'big '+(s.night?'sleepbtn':logged?'green':''),aria(caption+(s.night?'':logged?'. Étkezés rögzítve.':'. Még '+reward.remaining+' csillag szerezhető.')))}
+ ${btn(s.night?'sleep':'meal:'+meal,icon(s.night?'moon':logged?'check':'basket',35)+caption+(s.night||logged?'':`<span class="mealPotential">${reward.remaining}${icon('star',18)}</span>`),'big '+(s.night?'sleepbtn':logged?'green':''),aria(caption+(s.night?'':logged?'. Étkezés rögzítve.':'. Még '+reward.remaining+' csillag szerezhető.')))}
  </div>
- ${mealStrip(s,meal,clock().late,m)}
+ ${mealStrip(s,meal,currentClock().late,m)}
  ${pending?btn('review:'+pending.id,icon('lock',22)+'Jóváhagyásra vár · '+s.pending.length,'action lav'):''}
  ${btn(c?.broken?'break':h?'lesson:'+h.id:'hobbies',icon(h?.ico||act?.ico||'book',41)+
  `<span class="grow"><span class="tag">Mai tanulás</span><strong>${title}</strong>${h?progressBar(c):''}<span class="desc">${desc}</span></span>`+icon('play',22),'frame adventure')}
@@ -1658,26 +1742,28 @@ function interruption(s){
 }
 function showStreak(){
  const s=state(),c=progress(me(),day);
- pop(heading('Egészséges napok')+`<div class="topline">${icon('sun',42)}<h2>${s.streak} napos sorozat</h2></div>
+ pop(heading('Egészséges napok')+`<div class="topline">${icon('sun',42)}<h2>${sunCount(s.streak)}</h2></div>
  <div class="days">${Array.from({length:7},(_,i)=>{let d=shift(day,i-6);return `<span class="${d===day?'now ':''}${s.days.has(d)?'green':''}">${d===day?'Ma':d.slice(-2)+'.'}${s.days.has(d)?icon('sun',22):'–'}</span>`}).join('')}</div>
  <p>Az egymást követő napok számítanak. Egy naphoz elég egy jóváhagyott, jutalmazható étel.</p>`+
- (c?sub('Most tanulom · '+c.h.name+' · '+c.points/3+' / '+c.h.need/3+' egészséges nap'+progressBar(c)):'')+
+ (c?sub('Most tanulom · '+c.h.name+' · '+sunCount(c.points/3,c.h.need/3)+progressBar(c)):'')+
  sub('A tanulás elkezdésekor 0-ról indulsz. Egy étkezésben legfeljebb 3 különböző egészséges étel adhat 1-1 csillagot.')+btn('hobbies','Tanulás','action green'))
 }
 function hobbyPage(){
  const p=me(),s=state(),c=progress(p,day);
+ const active=activeActivity(p,day,meal),known=id=>id==='rest'||!!p.learned[id];
  const card=h=>{
-  const known=!!p.learned[h.id],current=h.id===p.course?.id;
-  const info=current?(c.broken?'Újrakezdés':c.points/3+' / '+h.need/3+' egészséges nap'):known?(p.activity===h.id?'Kiválasztva':'Már tudom!'):h.need/3+' egymást követő nap';
-  return btn('lesson:'+h.id,icon(h.ico,38)+'<b>'+h.name+'</b><small>'+info+'</small>','action '+(known?'green':current?'gold':''))
+  const learned=known(h.id),current=h.id===p.course?.id;
+  const info=current?(c.broken?'Újrakezdés':sunCount(c.points/3,h.need/3)):learned?(active===h.id?'Kiválasztva':'Már tudom!'):sunCount(h.need/3);
+  return btn('lesson:'+h.id,icon(h.ico,38)+'<b>'+h.name+'</b><small>'+info+'</small>','action '+(learned?'green':current?'gold':''))
  };
- const list=Object.values(hobbies).filter(h=>!p.learned[h.id]&&h.id!==p.course?.id).sort((a,b)=>a.need-b.need);
+ const list=Object.values(hobbies).filter(h=>!known(h.id)&&h.id!==p.course?.id).sort((a,b)=>a.need-b.need);
+ const learned=[...new Set(['rest',...Object.keys(p.learned)])].filter(known);
  $('#screen').innerHTML=`<section class="pad">
  <div class="row"><h1 class="grow">Tanulás</h1>${btn('streak',icon('sun',22)+s.streak,'frame power',aria(s.streak+' egymást követő egészséges nap'))}</div>
- ${c?btn('lesson:'+c.h.id,studyStage()+'<span class="grow"><span class="tag">Most tanulom</span><strong>'+c.h.name+'</strong>'+progressBar(c)+(c.broken?'Újrakezdés':c.points/3+' / '+c.h.need/3+' egészséges nap')+'</span>'+icon('play',22),'frame adventure studying'):
+ ${c?btn('lesson:'+c.h.id,studyStage()+'<span class="grow"><span class="tag">Most tanulom</span><strong>'+c.h.name+'</strong>'+progressBar(c)+(c.broken?'Újrakezdés':sunCount(c.points/3,c.h.need/3))+'</span>'+icon('play',22),'frame adventure studying'):
  '<div class="studyIntro">'+icon(list.length?'learn':'star',37)+'<span><b>'+(list.length?'Mit tanuljak?':'Mindent megtanultam!')+'</b><br>'+(list.length?'Bökj egy képre, és megmutatom!':'Válassz egy kedvencet!')+'</span></div>'}
  ${c?.broken?interruption(s):''}
- ${s.learned.length?'<h2>Már tudom</h2><div class="poster">'+s.learned.map(id=>card(hobbies[id])).join('')+'</div>':''}
+ ${learned.length?'<h2>Már tudom</h2><div class="poster">'+learned.map(id=>card(hobbies[id])).join('')+'</div>':''}
  ${list.length?'<h2>Új tanulások</h2><div class="poster">'+list.map(card).join('')+'</div>':''}</section>`;
  resumeStudy()
 }
@@ -1689,12 +1775,12 @@ function resumeStudy(){
  if(el&&p?.course)animate(el,p,true,p.course.id)
 }
 function lesson(id){
- const p=me(),h=hobbies[id],s=state(),known=!!p.learned[id],c=progress(p,day),current=p.course?.id===id;
- const details=known?'Már megtanultam!':h.need/3+' egymást követő egészséges nap';
+ const p=me(),h=hobbies[id],s=state(),known=id==='rest'||!!p.learned[id],c=progress(p,day),current=p.course?.id===id;
+ const details=known?'Már megtanultam!':sunCount(h.need/3);
  let action='';
- if(known)action=btn('play:'+id,p.activity===id?'Pihenőt kérek':'Ezt csinálom!','action green');
- else if(current)action=progressBar(c)+sub(c.points/3+' / '+h.need/3+' egészséges nap')+(c.broken?interruption(s):sub(c.next>day?'Holnap indul a következő nap a sorozatban.':'Ma még elindulhat az egészséges napod.'));
- else action=(c?sub('Ha váltasz, ennél a tanulásnál 0-ról kezdesz.'):sub(s.lesson||(clock().late&&!s.days.has(day))?'Az új tanulás holnaptól indul.':'A tanulás elkezdésekor 0-ról indulsz; a választás után rögzített mai étel már beleszámíthat.'))+
+ if(known)action=btn('play:'+id,id==='rest'?'Pihenek':activeActivity(p,day,meal)===id?'Pihenőt kérek':'Ezt csinálom!','action green');
+ else if(current)action=progressBar(c)+sub(sunCount(c.points/3,h.need/3))+(c.broken?interruption(s):sub(c.next>day?'Holnap indul a következő nap a sorozatban.':'Ma még elindulhat az egészséges napod.'));
+ else action=(c?sub('Ha váltasz, ennél a tanulásnál 0-ról kezdesz.'):sub(s.lesson||(currentClock().late&&!s.days.has(day))?'Az új tanulás holnaptól indul.':'A tanulás elkezdésekor 0-ról indulsz; a választás után rögzített mai étel már beleszámít.'))+
  btn('begin:'+id,c?'Átváltok erre':'Ezt tanulom!','action green');
  pop(heading(h.name)+studyStage()+sub('Bemutató · '+details)+(known?sub(s.night?'A ligetben most alszom.':s.awake?h.tip:'A ligetben étkezés után játszom.'):'')+action+back('close','Vissza'));
  preview(p,true,id)
@@ -1708,7 +1794,7 @@ function chooseColor(){
  })
 }
 function refreshDay(){
- const at=clock();
+ const at=currentClock();
  if(day===at.day&&meal===at.meal)return false;
  const changed=day!==at.day;
  day=at.day;meal=at.meal;entryMeal=meal;
@@ -1807,7 +1893,7 @@ function portion(id,forEdit='',amountOnly=false){
    if(!save(p=>{
     if(forEdit){if(!revise(p,key,entry))return false}
     else p.entries.unshift({...entry,id:key,day:targetDay,meal:targetMeal});
-    return !autoApproved||approve(p,key,day)
+    return !autoApproved||approve(p,key,day,{day,meal})
    }))return;
    viewDay=slot(key).day;editId='';move('book',false);
    if(autoApproved)msg('Bekerült a naplóba.','check');else review(slot(key))
@@ -1844,7 +1930,7 @@ function approveOne(e){
  if(!e||e.approved)return;
  const s=state(),f=recorded(e),windowName=meals[e.meal]?.name||'Korábbi tétel',reward=rewardInfo(me(),e.day,e.meal),gains=!e.noReward&&reward.remaining>0;
  gate(esc(me().name)+' · '+esc(f?.name||'Régi étel')+' · '+e.day+' · '+windowName+'<br>'+amountText(e)+'<br>'+ (gains?'Jutalom · 1 csillag':e.noReward?'Csak a naplóba kerül.':'Erre az étkezésre már nem jár több csillag.'),'Jóváhagyom',()=>{
-  if(!save(p=>approve(p,e.id,day)))return;
+  if(!save(p=>approve(p,e.id,day,{day,meal})))return;
   move('home');const a=state(),delta=a.stars-s.stars;
   pop(heading(delta>0?'Megvan a jutalom!':'Bekerült a naplóba!')+icon(delta>0?'star':'book',68)+
   (delta>0?`<h3>+${delta} csillag</h3>`:reward.earned?rewardNote(reward):'')+
@@ -1856,7 +1942,7 @@ function approveOne(e){
 function showReference(){
  const p=me(),s=summary(p.entries.filter(e=>e.day===viewDay),food);
  let age=ageAt(p,viewDay),ref=reference(age);
- pop(heading('Szülői útmutató')+`<p>${esc(p.name)} · ${dateName(viewDay)}</p>
+ pop(heading('Egészségügyi útmutató')+`<p>${esc(p.name)} · ${dateName(viewDay)}</p>
  <div class="soft left"><h3>A naplózott adagok becslése</h3>
  ${s.n?`<div>${fmt(s.kcal)} kcal · ${fmt(s.fv)} g zöldség és gyümölcs együtt</div><div>Fehérje · ${fmt(s.pr)} g ${s.trace?'(részadat)':''}</div>`:'Még nincs ismert, jóváhagyott adag.'}
  ${sub('A számok csak az ismert, jóváhagyott adagokra vonatkoznak. Egy hiányos naplóból nem állapítható meg a teljes napi bevitel. A nyomnyi vagy ismeretlen fehérje nincs összeadva. A kevert ételekben csak az ismert növényi arány szerepel.')}</div>
@@ -1909,17 +1995,37 @@ function gate(info,confirm,fn,changing=false){
 function adultHome(){
  adultUntil=Date.now()+120000;
  pop(heading('Szülői sarok')+sub('A lakat két perc tétlenség vagy alkalmazásváltás után visszazár.')+
- (me()?`<div class="stack">${btn('refs',icon('book',26)+'Napi útmutató · '+esc(me().name),'action lav')}${state().pending.length?btn('todo','Várakozó tételek · '+state().pending.length,'action gold'):''}</div>`:'')+
- btn('guide','Hogyan működik?','action gold')+(me()?btn('tour','Képes bemutató újra','action lav'):'')+
+ (me()?`<div class="stack">${btn('refs',icon('book',26)+'Egészségügyi útmutató','action lav')}${state().pending.length?btn('todo','Várakozó tételek · '+state().pending.length,'action gold'):''}</div>`:'')+
+ btn('guide','Hogyan működik?','action gold')+
  '<h3>Profilok</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
  btn('addProfile','Új profil','action green')+
- '<h3>Ételek</h3>'+btn('pantry',icon('basket',28)+'Ételtár kezelése','action green')+
- '<h3>Jóváhagyás</h3>'+btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action '+(data.requireApproval===false?'lav':'green'),'aria-pressed="'+(data.requireApproval!==false)+'"')+
- '<h3>Felolvasás</h3>'+sub('Tartsd az ujjad a gombon vagy képen egy kicsit! A felolvasáshoz a készülékre telepített magyar beszédhang szükséges.')+
+ btn('pantry',icon('basket',28)+'Ételtár kezelése','action green')+
+ btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action '+(data.requireApproval===false?'lav':'green'),'aria-pressed="'+(data.requireApproval!==false)+'"')+
+ btn('schedule',icon('clock',24)+'Napirend','action lav')+
  '<h3>Mentés és védelem</h3>'+btn('backup','Biztonsági mentés')+btn('restore','Visszaállítás fájlból')+
  btn('changePin',icon('lock',22)+'PIN módosítása')+
  sub('Az adatok ebben a böngészőben maradnak. A helyi PIN gyerekzár. A webhely adatainak törlése a játékállást is törli.')+
  btn('reset',icon('retry',24)+'App alaphelyzetbe állítása','action pink')+btn('close','Bezárás','action lav')+sub('Készítette: Szoleczki Zoltán'))
+}
+function timeText(minutes){
+ return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')
+}
+function scheduleDialog(){
+ const s=scheduleOf(data);
+ pop(heading('Napirend')+sub('Az időpontok Budapest helyi ideje szerint érvényesek.')+
+ `<form id="scheduleForm">${label('Reggeli kezdete',`<input type="time" name="breakfast" required value="${timeText(s.breakfast)}">`)}${label('Ebéd kezdete',`<input type="time" name="lunch" required value="${timeText(s.lunch)}">`)}${label('Vacsora kezdete',`<input type="time" name="dinner" required value="${timeText(s.dinner)}">`)}${label('Alvás kezdete',`<input type="time" name="sleep" required value="${timeText(s.sleep)}">`)}<p class="error" role="alert"></p>${okButton('Mentés')}</form>`+back('adminBack','Vissza'));
+ const form=$('#scheduleForm');
+ form.onsubmit=ev=>{
+  ev.preventDefault();
+  const values=Object.fromEntries(new FormData(form));
+  const next=Object.fromEntries(Object.entries(values).map(([key,value])=>[key,value.split(':').reduce((hour,part)=>hour*60+Number(part),0)]));
+  const error=form.querySelector('.error');
+  if(!validSchedule(next)){error.textContent='Az időpontok sorrendje legyen: reggeli, ebéd, vacsora, majd alvás.';return}
+  if(save((p,d)=>{d.schedule=next})){
+   const at=currentClock();day=at.day;meal=at.meal;entryMeal=meal;viewDay=day;
+   move('home');msg('A napirend elmentve.','sun')
+  }
+ }
 }
 function confirmReset(){
  pop(heading('Minden helyi adat törlése?')+icon('bin',54)+
@@ -2068,17 +2174,18 @@ function msg(message,pic='check',ms=4800,help=false){
 }
 function howItWorks(){
  const parent=modal.open&&adultUntil>Date.now();
+ const s=scheduleOf(data);
  const sections=[
-  ['lock','Egy felnőtt kezdi','A Szülői sarokban állítsatok be 4–6 jegyű PIN-t. A jóváhagyás alapból PIN-es, és itt lehet kikapcsolni vagy visszakapcsolni. Ugyanitt található az app kétszeres megerősítést kérő törlése.'],
-  ['home','Főképernyő','A rövidebb főképernyőn együtt látszik az étkezés, a napi tanulás és a sorozat. Az alsó menüből eléred a naplót, a kincseket és a Tanulást.'],
-  ['profiles','Profil és Kapi','Új játékban az alapnév „Én”, Kapi neve pedig „Kapi”. A profilban csak a születési évet kell kiválasztani; a jeled neve „Jelem”. A főképernyő ceruzájával Kapi nevét és bundáját is szerkesztheted.'],
-  ['basket','Étel rögzítése','Reggel 7-től 11-ig a reggelit, 11-től 16-ig az ebédet, 16-tól 21-ig a vacsorát rögzítheted. Még aznap a korábbi étkezési sávra koppintva oda is felvihetsz ételt. Ugyanazt az ételt ugyanahhoz az étkezéshez csak egyszer lehet hozzáadni.'],
-  ['smile','Mit jelentenek a jelzések?','A zöld mosoly azt jelzi, hogy az étkezéshez már rögzítettél valamit; a csillag csak jóváhagyás után jár. A sárga sávban még rögzíthetsz ételt, a szürke óra későbbi étkezést jelez. Este 9 és reggel 7 között Kapi alszik.'],
-  ['star','Mikor jár csillag?','Egy új játékos 10 csillaggal indul. Minden étkezésben legfeljebb 3 különböző, jutalmazható étel adhat 1-1 csillagot. Így naponta legfeljebb 9 csillag szerezhető; az adag mennyisége nem változtat a jutalmon.'],
-  ['learn','Hogyan tanul Kapi?','A Tanulás fülön válassz egy mozdulatot: a haladás 0-ról indul. Egy jóváhagyott, jutalmazható étel egy egymást követő egészséges napot ad. A szükséges napok száma a tevékenység kártyáján látszik; ha kimarad egy nap, újrakezdheted vagy válthatsz.'],
-  ['chest','Hogyan válasszak bundát?','A palettával azonnal választhatsz bundaszínt, a ceruzával pedig Kapi nevét és bundáját is szerkesztheted. A Kincsekben próbáld fel a ruhákat, és válassz kedvencet mind a hat kategóriából!'],
-  ['sound','Olvasd fel nekem!','A hangszóró elmeséli, hogy van Kapi. Ha rajta tartod az ujjad egy gombon, hallhatod a nevét is. Ehhez a készüléken magyar beszédhang kell.'],
-  ['book','Szülőknek','Az Ételtárban állítható be, mely ételek adhatnak jutalmat. A napló a böngészőben marad; telefonváltás előtt készítsetek biztonsági mentést. Az app alaphelyzetbe állítása a profilokat, naplót és PIN-t is törli.']
+  ['lock','Szülői beállítások','A szülő állítsa be a PIN-t. A jóváhagyás alapból PIN-es; a Szülői sarokban kikapcsolható.'],
+  ['home','Főképernyő','Itt látod az étkezést, a tanulást és az egészséges napok sorozatát.'],
+  ['profiles','Profil és Kapi','Az alapnév „Én”, a kapibaráé „Kapi”. A ceruzával a nevét és a bundáját szerkesztheted.'],
+  ['basket','Étel rögzítése',`A reggeli ${timeText(s.breakfast)}-kor, az ebéd ${timeText(s.lunch)}-kor, a vacsora ${timeText(s.dinner)}-kor kezdődik. A napirendet a szülő módosíthatja. Még aznap a korábbi sávba is felvihetsz ételt; egy étel ott csak egyszer szerepelhet.`],
+  ['smile','Étkezési jelzések','A zöld mosoly rögzített ételt jelez. A csillag jóváhagyás után jár; a sárga sáv még nyitott. Alváskor Kapi alszik.'],
+  ['star','Csillagok','Ételenként 1, étkezésenként legfeljebb 3 csillag jár. Napi maximum 9. Az adag mérete nem számít.'],
+  ['learn','Tanulás','Válassz egy mozdulatot: a tanulás nulláról indul. A mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha a tanulás elkezdése előtt került a naplóba. A már megtanult mozdulatot bármikor bekapcsolhatod; a következő napszakváltásig tart.'],
+  ['chest','Kincsek','Próbáld fel a ruhákat, és válassz kincset mind a hat kategóriából. A felszerelés a tanult mozdulatok közben is látszik.'],
+  ['sound','Felolvasás','A hangszóró felolvassa az aktuális segítséget. Tartsd nyomva a gombot vagy képet a felirat felolvasásához. Magyar beszédhang szükséges.'],
+  ['book','Szülőknek','Az Ételtárban állítható az ételek jutalmazhatósága. A biztonsági mentés egy nem titkosított fájl; a PIN-beállítást is tartalmazza, ezért őrizd bizalmasan.']
  ];
  pop(heading('Hogyan működik?')+(me()?btn('tour','Képes bemutató','action gold'):'')+sections.map(([key,title,copy])=>
  '<section class="helpPart"><h3>'+icon(key,27)+title+'</h3><p>'+copy+'</p></section>').join('')+back(parent?'adminBack':'close',parent?'Vissza a szülői sarokba':'Bezárás'))
@@ -2093,16 +2200,16 @@ function beginTour(first=false){
  dismissNotice();move('home');firstTour=first;stepNo=0;
  const p=me(),course=p.course&&hobbies[p.course.id],backfill=meal===2?'Vacsora idején a reggelihez vagy ebédhez is felvihetsz mai ételt.':meal===1?'Ebédidőben a reggelihez is felvihetsz mai ételt.':'Még aznap a korábbi étkezési sávra koppintva oda is felvihetsz ételt.';
  tourSteps=[
-  ['.scene','heart','Szia, '+p.pet+' vagyok!','A rövidebb főképernyőn együtt találod az étkezést és a tanulást. Simogass meg egy koppintással!'],
+  ['.scene','heart','Szia, '+p.pet+' vagyok!','Koppints a kiemelt képre, és simogasd meg Kapit!'],
   ['header .name',p.icon,'Ki játszik?','Most '+p.name+' játszik. A jeledre bökve válthatsz profilt.'],
-  ['.home .row','palette','Válassz bundát!','A palettán válassz színt, a ceruzával Kapi nevét és bundáját is szerkesztheted. A hangszóró elmeséli, hogy vagyok.'],
+  ['.home .row','palette','Válassz bundát!','A palettával bundaszínt választhatsz, a ceruzával a nevemet és a bundámat szerkesztheted. A hangszóró felolvas. Tarts nyomva egy gombot vagy képet a feliratáért; ehhez magyar beszédhang kell.'],
   ['.feed',meal<0?'moon':'basket',meal<0?'Most szundítok':'Mit ettél?',meal<0?'Reggel hétkor felkelek. Napközben itt tudsz ételt rögzíteni.':'Bökj a gombra! Válaszd ki az étel képét, és mutasd meg, mennyit ettél. '+backfill],
-  ['header .pin','lock','Most jön a szülő','A szülő itt állíthat be PIN-t és kapcsolhatja ki vagy be a jóváhagyást. Ha a PIN-es jóváhagyás ki van kapcsolva, a gomb felirata „Tényleg megettem!”. Az app törléséhez két külön megerősítés kell.'],
-  ['.meals','smile','Három étkezés','A zöld mosoly jelzi, hogy valami már rögzítve van. A sárga sávban ételt adhatsz hozzá; még aznap a korábbi étkezés is megnyitható.'],
-  ['nav [data-go="book"]','book','Az én naplóm','Itt látod, mit ettél. Ha valamit másképp írtál be, egy felnőttel kijavíthatod.'],
-  ['nav [data-go="hobbies"]','learn','Mit tanuljak?','A Tanulás fülön nézd meg a mozdulatokat, és válassz egyet. A haladás 0-ról indul; a kártyán látod, hány egymást követő egészséges nap kell.'],
-  ['.home .adventure','learn','Mai tanulás',course?'Most '+course.name+' van kiválasztva; '+(course.need/3)+' egymást követő egészséges nap kell hozzá.':'Itt láthatod a kiválasztott tanulást és a haladást. Még nem választottál tanulást.'],
-  ['nav [data-go="chest"]','chest','Kincsek várnak!','Itt választhatsz ruhát, sapkát és kiskedvencet. Egy étkezésben legfeljebb három különböző jutalmazható étel ad csillagot.']
+  ['header .pin','lock','Szülői sarok','A szülő itt állíthat be PIN-t, napirendet és ételjóváhagyást.'],
+  ['.meals','smile','Napszakok','A napkelte, a déli nap és a napnyugta jelzi az étkezéseket. A zöld mosoly rögzített ételt mutat.'],
+  ['nav [data-go="book"]','book','Napló','Itt látod az ételeket. Egy bejegyzést PIN nélkül törölhetsz vagy javíthatsz.'],
+  ['nav [data-go="hobbies"]','learn','Tanulás','Válassz egy mozdulatot. A mai jóváhagyott egészséges étel a kezdés előtt is beleszámít.'],
+  ['.home .adventure','learn','Mai tanulás',course?'Most '+course.name+' van kiválasztva.':'Itt látod a tanulást és a haladást.'],
+  ['nav [data-go="chest"]','chest','Kincsek várnak!','A ruhák, a társak és a többi felszerelés a tanult mozdulat közben is látszik.']
  ];
  tour.showModal();document.documentElement.classList.add('touring');showStep()
 }
@@ -2125,6 +2232,8 @@ function positionTour(){
  const target=$(tourSteps[stepNo][0]);
  if(!target){finishTour(false);return}
  const beam=tour.querySelector('.beam'),coach=tour.querySelector('.coach');
+ const interactive=stepNo===0;
+ beam.style.pointerEvents=interactive?'auto':'none';beam.tabIndex=interactive?0:-1;beam.setAttribute('aria-hidden',String(!interactive));
  const height=tour.clientHeight,width=tour.clientWidth;
  const place=(el,r)=>{for(const [k,v] of Object.entries(r))el.style[k]=Math.round(v)+'px'};
  let rect=target.getBoundingClientRect();
@@ -2156,6 +2265,7 @@ function finishTour(completed=true){
 }
 tour.addEventListener('cancel',e=>{e.preventDefault();finishTour()});
 tour.addEventListener('click',ev=>{
+ if(ev.target===tour.querySelector('.beam')&&stepNo===0){animate($('.scene canvas'),me(),state().awake,'',true);return}
  const a=ev.target.closest('[data-tour]')?.dataset.tour;
  if(!a)return;
  window.speechSynthesis?.cancel();
@@ -2209,7 +2319,7 @@ document.addEventListener('click',ev=>{
    break;
   case 'close':exitModal();break;
   case 'speak':speak(b.dataset.say);break;
-  case 'sleep':pop(heading('Szép álmokat!')+sub('Este kilenctől reggel hétig alszom.')+btn('book','Napló')+back('close','Rendben'));break;
+  case 'sleep':{const s=scheduleOf(data);pop(heading('Szép álmokat!')+sub('Most '+timeText(s.sleep)+'-tól '+timeText(s.breakfast)+'-ig alszom.')+btn('book','Napló')+back('close','Rendben'));break}
   case 'pet':animate($('.scene canvas'),me(),state().awake,'',true);break;
   case 'colors':chooseColor();break;
   case 'fur':
@@ -2226,6 +2336,7 @@ document.addEventListener('click',ev=>{
   case 'approval':protectedView(()=>{
    if(save((p,d)=>{d.requireApproval=d.requireApproval===false}))adultHome()
   });break;
+  case 'schedule':protectedView(scheduleDialog);break;
   case 'reset':protectedView(confirmReset);break;
   case 'resetStep2':protectedView(confirmResetWord);break;
   case 'adminBack':protectedView(adultHome);break;
@@ -2252,12 +2363,10 @@ document.addEventListener('click',ev=>{
   case 'adjust':if(e)portion(e.food,e.id,true);break;
   case 'edit':
    move('menu');editId=k;query='';menuPage();break;
-  case 'remove':{
-   const remove=()=>{if(save(p=>revise(p,k,null)))move('book',false)};
-   if(e.approved)gate(esc(recorded(e)?.name||'Korábbi tétel')+' · '+e.day+' · Törlöd?','Törlés',remove);
-   else pop(heading('Törlöd a naplóból?')+img(artCode(recorded(e)),60)+btn('erase:'+k,'Törlöm','action pink')+back('review:'+k));
-   break}
-  case 'erase':if(e&&!e.approved&&save(p=>revise(p,k,null)))move('book',false);break;
+  case 'remove':
+   if(e)pop(heading('Törlöd a naplóból?')+img(artCode(recorded(e)),60)+`<p>${esc(recorded(e)?.name||'Korábbi tétel')} · ${e.day}</p>`+btn('erase:'+k,'Törlöm','action pink')+back('review:'+k));
+   break;
+  case 'erase':if(e&&save(p=>revise(p,k,null)))move('book',false);break;
   case 'prev':case 'next':viewDay=shift(viewDay,key==='prev'?-1:1);if(viewDay>day)viewDay=day;journal();break;
   case 'more':pageLimit+=24;refreshGrid();break;
   case 'category':category=i;shopPage();window.scrollTo(0,0);break;
@@ -2268,8 +2377,12 @@ document.addEventListener('click',ev=>{
   case 'streak':showStreak();break;
   case 'lesson':lesson(k);break;
   case 'break':pop(heading('Folytassuk?')+interruption(state())+back());break;
-  case 'restart':case 'begin':if(save(p=>startLesson(p,key==='restart'?p.course.id:k,day,clock().late))){move('home');msg('Ezt tanulom · '+hobbies[me().course.id].name)}break;
-  case 'play':if(save(p=>{if(!p.learned[k])return false;p.activity=p.activity===k?null:k})){move('home');msg(me().activity?'A kedvencem · '+hobbies[k].name:'Most pihenek.',me().activity?hobbies[k].ico:'moon')}break;
+  case 'restart':case 'begin':if(save(p=>startLesson(p,key==='restart'?p.course.id:k,day,currentClock().late))){move('home');msg('Ezt tanulom · '+hobbies[me().course.id].name)}break;
+  case 'play':if(save(p=>{
+   if(k!=='rest'&&!p.learned[k])return false;
+   const next=activeActivity(p,day,meal)===k?'rest':k;
+   p.learned.rest||=day;p.activity=next;p.activityPeriod={day,meal};return true
+  })){const active=activeActivity(me(),day,meal);move('home');msg(active==='rest'?'Most pihenek.':'A kedvencem · '+hobbies[active].name,active==='rest'?'moon':hobbies[active].ico)}break;
  }
 });
 function active(){if(adultUntil&&Date.now()<adultUntil)adultUntil=Date.now()+120000}
@@ -2283,7 +2396,9 @@ document.addEventListener('visibilitychange',()=>{
  else if(!refreshDay()){draw();if(tour.open)positionTour()}
 });
 $('#close').innerHTML=icon('cross',24);
-read();draw();window.speechSynthesis?.getVoices();firstVisit();
+read();
+{const at=currentClock();day=at.day;meal=at.meal;entryMeal=meal;viewDay=day}
+draw();window.speechSynthesis?.getVoices();firstVisit();
 setInterval(()=>{if(adultUntil&&Date.now()>adultUntil)exitModal();refreshDay()},2000);
 
 

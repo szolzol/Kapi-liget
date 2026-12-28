@@ -10,7 +10,7 @@ document.addEventListener('click',ev=>{
    break;
   case 'close':exitModal();break;
   case 'speak':speak(b.dataset.say);break;
-  case 'sleep':pop(heading('Szép álmokat!')+sub('Este kilenctől reggel hétig alszom.')+btn('book','Napló')+back('close','Rendben'));break;
+  case 'sleep':{const s=scheduleOf(data);pop(heading('Szép álmokat!')+sub('Most '+timeText(s.sleep)+'-tól '+timeText(s.breakfast)+'-ig alszom.')+btn('book','Napló')+back('close','Rendben'));break}
   case 'pet':animate($('.scene canvas'),me(),state().awake,'',true);break;
   case 'colors':chooseColor();break;
   case 'fur':
@@ -27,6 +27,7 @@ document.addEventListener('click',ev=>{
   case 'approval':protectedView(()=>{
    if(save((p,d)=>{d.requireApproval=d.requireApproval===false}))adultHome()
   });break;
+  case 'schedule':protectedView(scheduleDialog);break;
   case 'reset':protectedView(confirmReset);break;
   case 'resetStep2':protectedView(confirmResetWord);break;
   case 'adminBack':protectedView(adultHome);break;
@@ -53,12 +54,10 @@ document.addEventListener('click',ev=>{
   case 'adjust':if(e)portion(e.food,e.id,true);break;
   case 'edit':
    move('menu');editId=k;query='';menuPage();break;
-  case 'remove':{
-   const remove=()=>{if(save(p=>revise(p,k,null)))move('book',false)};
-   if(e.approved)gate(esc(recorded(e)?.name||'Korábbi tétel')+' · '+e.day+' · Törlöd?','Törlés',remove);
-   else pop(heading('Törlöd a naplóból?')+img(artCode(recorded(e)),60)+btn('erase:'+k,'Törlöm','action pink')+back('review:'+k));
-   break}
-  case 'erase':if(e&&!e.approved&&save(p=>revise(p,k,null)))move('book',false);break;
+  case 'remove':
+   if(e)pop(heading('Törlöd a naplóból?')+img(artCode(recorded(e)),60)+`<p>${esc(recorded(e)?.name||'Korábbi tétel')} · ${e.day}</p>`+btn('erase:'+k,'Törlöm','action pink')+back('review:'+k));
+   break;
+  case 'erase':if(e&&save(p=>revise(p,k,null)))move('book',false);break;
   case 'prev':case 'next':viewDay=shift(viewDay,key==='prev'?-1:1);if(viewDay>day)viewDay=day;journal();break;
   case 'more':pageLimit+=24;refreshGrid();break;
   case 'category':category=i;shopPage();window.scrollTo(0,0);break;
@@ -69,8 +68,12 @@ document.addEventListener('click',ev=>{
   case 'streak':showStreak();break;
   case 'lesson':lesson(k);break;
   case 'break':pop(heading('Folytassuk?')+interruption(state())+back());break;
-  case 'restart':case 'begin':if(save(p=>startLesson(p,key==='restart'?p.course.id:k,day,clock().late))){move('home');msg('Ezt tanulom · '+hobbies[me().course.id].name)}break;
-  case 'play':if(save(p=>{if(!p.learned[k])return false;p.activity=p.activity===k?null:k})){move('home');msg(me().activity?'A kedvencem · '+hobbies[k].name:'Most pihenek.',me().activity?hobbies[k].ico:'moon')}break;
+  case 'restart':case 'begin':if(save(p=>startLesson(p,key==='restart'?p.course.id:k,day,currentClock().late))){move('home');msg('Ezt tanulom · '+hobbies[me().course.id].name)}break;
+  case 'play':if(save(p=>{
+   if(k!=='rest'&&!p.learned[k])return false;
+   const next=activeActivity(p,day,meal)===k?'rest':k;
+   p.learned.rest||=day;p.activity=next;p.activityPeriod={day,meal};return true
+  })){const active=activeActivity(me(),day,meal);move('home');msg(active==='rest'?'Most pihenek.':'A kedvencem · '+hobbies[active].name,active==='rest'?'moon':hobbies[active].ico)}break;
  }
 });
 function active(){if(adultUntil&&Date.now()<adultUntil)adultUntil=Date.now()+120000}
@@ -84,6 +87,8 @@ document.addEventListener('visibilitychange',()=>{
  else if(!refreshDay()){draw();if(tour.open)positionTour()}
 });
 $('#close').innerHTML=icon('cross',24);
-read();draw();window.speechSynthesis?.getVoices();firstVisit();
+read();
+{const at=currentClock();day=at.day;meal=at.meal;entryMeal=meal;viewDay=day}
+draw();window.speechSynthesis?.getVoices();firstVisit();
 setInterval(()=>{if(adultUntil&&Date.now()>adultUntil)exitModal();refreshDay()},2000);
 

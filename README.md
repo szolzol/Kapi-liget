@@ -6,16 +6,16 @@ Magyar, telefonra tervezett kapibarajáték. Minden profilhoz saját napló, csi
 
 Első megnyitáskor tíz rövid, léptethető magyarázat mutatja meg a felületet. A világos keret az élő gombokat követi. A hangszóró az adott lépést olvassa fel. A **Kihagyom** gombbal vagy az X-szel kiléphetsz. A bemutató befejezése vagy átugrása után egy rövid ideig látszik a **Hogyan működik?** értesítés. Megérintve megnyílik a részletes útmutató.
 
-A 4.0 első indítását a játék böngészőnként jegyzi meg a `kapiliget.guide.v4` kulcson. Ez nem változtatja meg a profilokat, a PIN-t vagy a naplót. A **Szülői sarok** menüből az útmutató és a **Képes bemutató újra** is elérhető. A sikeres adatátvétel csendben történik. Az eseményekről szóló értesítések külön X-szel bezárhatók, rövid idő után eltűnnek, illetve lapváltáskor is bezáródnak.
+A 4.0 első indítását a játék böngészőnként jegyzi meg a `kapiliget.guide.v4` kulcson. Ez nem változtatja meg a profilokat, a PIN-t vagy a naplót. A **Szülői sarokból** az útmutató érhető el. Az értesítések külön X-szel bezárhatók, rövid idő után eltűnnek, illetve lapváltáskor is bezáródnak.
 
 ## Első öt perc
 
 1. Nyisd meg az oldalt normál böngészőablakban, lehetőleg a később is használt HTTPS-címen. Helyben a lent leírt szervert használd.
 2. Elsőként a szülő nyomja meg a jobb felső lakatot. Válassz külön 4–6 jegyű PIN-t, majd ismételd meg. Nincs gyári PIN vagy távoli visszaállítás.
-3. A **Szülői sarokban** ellenőrizd az **Én** profilt. Az új játék egy profillal indul; továbbiakat is felvehetsz. A születési évet görgethető listából választhatod ki. A törléshez megerősítés és újabb PIN kell.
+3. A **Szülői sarokban** ellenőrizd az **Én** profilt. Az új játék egy profillal indul; továbbiakat is felvehetsz. A születési évet görgethető listából választhatod ki. Profil törléséhez megerősítés és PIN kell.
 4. Balra fent a **Jelem** gombbal válthatsz játékost. A ceruzával bármikor átírhatod Kapi nevét és bundáját. A főoldali palettával is választhatsz a négy szőrszín közül.
-5. A **Tanulás** fülön minden tevékenységnek van önálló, animált előnézete, amely akkor is lejátszható, ha a főképernyőn Kapi éhes vagy alszik. A bemutató önmagában nem ad jutalmat és nem számít tanulásnak. A választáshoz válaszd például a **Gitározás** kártyát, majd az **Ezt tanulom!** gombot. A főoldali **Mai tanulás** mutatja a választást és a haladást; a sorozat 0-ról indul.
-6. Válassz egy étkezési sávot, ételt és mennyiséget. Ugyanazt az ételt egy étkezésbe csak egyszer lehet felvinni. Még aznap a korábbi étkezési sávra visszaléphetsz. A szülői sarokban a PIN-es jóváhagyás kikapcsolható; alapból bekapcsolva marad. Ha ki van kapcsolva, a naplózás megerősítő gombja **Tényleg megettem!**. A naplóban az étel és a mennyiség javítható.
+5. A **Tanulás** fülön minden tevékenységnek van animált előnézete. A **Lustálkodás** alapból megtanult. Új tanulás 0-ról indul; a mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha már a tanulás kiválasztása előtt rögzítetted. Egy megtanult mozdulatot aktiválhatsz a következő napszakváltásig.
+6. Válassz étkezési sávot, ételt és mennyiséget. Ugyanazt az ételt egy étkezésbe csak egyszer lehet felvinni. A napirendet a szülő a **Szülői sarok → Napirend** menüben állíthatja. A PIN-es jóváhagyás alapból bekapcsolt, de kikapcsolható; ilyenkor a megerősítő gomb **Tényleg megettem!**. Naplóbejegyzés törléséhez nem kell PIN; a profil törlése továbbra is szülői PIN-hez kötött.
 7. Tartsd az ujjad egy gombon vagy képes kártyán nagyjából 0,6 másodpercig. A felolvasás helyi magyar beszédhangot igényel. A hosszú nyomás elengedéskor sem indítja el a gomb műveletét. A görgetés megszakítja a gesztust. PIN-t és beírt mezőértéket a játék nem olvas fel.
 
 ## Egy nap a ligetben
@@ -24,16 +24,18 @@ Az órát Budapest ideje vezérli. A határidőpont már a következő sáv rés
 
 | Idősáv | Főgomb | Mi történik? |
 | --- | --- | --- |
-| 07:00–11:00 | Reggelizem | Reggel Kapi éhesen ébred. |
-| 11:00–16:00 | Ebédelek | Új étkezés indul, a reggeli csillag megmarad. |
-| 16:00–21:00 | Vacsorázom | A harmadik étkezéssel is szerezhető csillag. |
-| 21:00–07:00 | Jó éjszakát! | Minden háttér elsötétül, Kapi szuszog, a feje fölött ZzZ lebeg. |
+| Alapból 07:00–11:00 | Reggelizem | Reggel Kapi éhesen ébred. |
+| Alapból 11:00–16:00 | Ebédelek | Új étkezés indul, a reggeli csillag megmarad. |
+| Alapból 16:00–21:00 | Vacsorázom | A harmadik étkezéssel is szerezhető csillag. |
+| Alapból 21:00–07:00 | Jó éjszakát! | Minden háttér elsötétül, Kapi szuszog. |
+
+A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Étkezéssávokon napkelte, déli nap és napnyugta ikonja látszik.
 
 **Étkezéssáv.** A zöld mosoly azt jelzi, hogy az étkezéshez már rögzítettél valamit; a csillag és a tanulási nap csak jóváhagyott, jutalmazható étel után jár. A sárga sávban még rögzíthetsz ételt, a szürke óra későbbi étkezést jelez. Az adott napon a korábbi sávok is megnyithatók.
 
 **Csillagok.** Minden új játékos 10 csillaggal indul. A korábbi játékállások kezdőkerete és költése megmarad. Egy étkezésben legfeljebb 3 különböző, jutalmazható étel ad 1-1 csillagot; naponta így legfeljebb 9 szerezhető. Ugyanaz az étel ugyanabban az étkezésben csak egyszer rögzíthető. A mennyiség és a kcal nem növeli a jutalmat. A későbbi jóváhagyás az eredeti naphoz és étkezéshez tartozik. A naplójavítás után is megmaradnak a megvett tárgyak.
 
-**Egészséges napok.** Egy naphoz elég egy jóváhagyott, jutalmazható étel. Az egymást követő napok száma látszik felül és a **Tanulás** fülön. Minden új tanulás 0-ról indul; a kiválasztás után rögzített mai étel már beleszámíthat. A tanulásért nem kell fizetni.
+**Egészséges napok.** Egy naphoz elég egy jóváhagyott, jutalmazható étel. Az egymást követő napok száma látszik felül és a **Tanulás** fülön. Minden új tanulás 0-ról indul; a mai egészséges étel a kiválasztás előtt is beleszámít. A **Lustálkodás** alapból megtanult. A többi megtanult mozdulatot bármikor aktiválhatod; a következő napszakig tart, utána Kapi visszatér a lustálkodáshoz. A ruha, ékszer, társ és háttér a mozdulat közben is látszik.
 
 | Egymást követő egészséges napok | Választható tevékenységek |
 | ---: | --- |
@@ -78,10 +80,11 @@ A törlés minden profil listájára érvényes. A **Törölt ételek** szűrőb
 
 - A játék helyi böngészőtárat használ. A sikeres módosítás minden műveletnél mentődik. A helyi adatok nincsenek titkosítva, a PIN alkalmazáson belüli gyerekzár. A készüléket vagy a böngészőt kezelő személy hozzáférhet az adatokhoz. Az azonos domainen futó más oldalak is megoszthatják a tárat. Használj megbízható, lehetőleg külön webcímet. [A localStorage működése](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
 - A szülői mód két perc tétlenség vagy alkalmazásváltás után visszazár. Öt hibás kód után 30 másodperc a várakozás. A profilváltás szabad. Az egyik gyerek a másik naplóját is láthatja.
-- Telefoncsere vagy böngészőadat-törlés előtt válaszd a **Szülői sarok → Biztonsági mentés** menüt. Mentsd el az egyszeri hosszú kulcsot például jelszókezelőbe, majd töltsd le a hozzá tartozó `.kapi` fájlt. Minden fájl saját kulcsot kap. A két részt külön őrizd. Az állomány az összes profilt tartalmazza. A PIN nem kerül a fájlba.
-- A célkészüléken először állíts be PIN-t. A **Visszaállítás fájlból** gomb után válaszd ki a mentést, majd add meg a hosszú kulcsot. Ellenőrizd a profilok számát. Az utolsó PIN-es megerősítés lecseréli a teljes helyi állást. A helyi PIN változatlan. Az állások nem egyesülnek. Ha ott már volt játékállás, előbb arról is készíts külön másolatot.
+- Telefoncsere vagy böngészőadat-törlés előtt válaszd a **Szülői sarok → Biztonsági mentés → Mentés letöltése** menüt. Egy `.json` fájlba kerül a Kapi-liget teljes helyi állása, a PIN-beállítással és a bemutató állapotával együtt. Nincs külön kód. A fájl nem titkosított, ezért őrizd bizalmasan.
+- A célkészüléken nyisd meg a **Visszaállítás fájlból** menüt, és válaszd ki a mentést. Az utolsó PIN-es megerősítés lecseréli a Kapi-liget korábbi helyi adatait, a PIN-beállítást is. Az alkalmazás más `kapiliget.*` kulcsait is helyreállítja, de ugyanazon domain más alkalmazásainak adatait érintetlenül hagyja. A mentések nem egyesülnek.
+- A régi, kódos `.kapi` fájlok visszaállítása is támogatott; ezekhez továbbra is kell a hozzájuk tartozó külön kulcs.
 - A **Szülői sarok → App alaphelyzetbe állítása** két külön megerősítést kér, a másodikban a **TÖRLÉS** szót kell beírni. Ez eltávolítja az app saját helyi kulcsait, köztük a PIN-t és a naplót.
-- Ha ugyanazt a webhelyet és böngészőprofilt használod, a 4.0 tovább használja a 3.0 mentését (`kapiliget.family.v3`), és ennek hiányában felismeri a régebbi verziókat is. A 2.0 kulcsát és a régi prototípusét nem törli. A korábbi tételekhez hiányzó napszakot a játék ismeretlenként jelöli. A korábbi napi jutalom egyetlen jóváírásként marad meg. A játék a 2.0-ból és 3.0-ból exportált mentéseket is fogadja.
+- Ha ugyanazt a webhelyet és böngészőprofilt használod, a játék tovább használja a 3-as mentési sémát (`kapiliget.family.v3`), és ennek hiányában felismeri a régebbi verziókat is. Az új napirend és tevékenység-ablak opcionális, így a korábbi állások változatlanul betölthetők. A régi kódos `.kapi` fájlok is importálhatók.
 - Új webcímre vagy telefonra váltás előtt **a még működő korábbi példányból** készíts biztonsági mentést. A HTML feltöltése önmagában nem viszi át a telefonon tárolt adatokat.
 - Privát böngészőablak bezárásakor vagy webhelyadatok törlésekor elveszhet a helyi állás. A közvetlenül megnyitott HTML fájl tárhelykezelése böngészőfüggő. Online szinkronizálás nincs.
 

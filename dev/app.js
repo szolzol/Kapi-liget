@@ -5,6 +5,7 @@ let data=startState(),raw=null,day=today(),meal=clock().meal,entryMeal=meal,tab=
 let query='',group='',sort='gyakori',category=0,editId='',pageLimit=18;
 let busy=false,gateToken=0,adultUntil=0;
 const me=()=>data.profiles[data.who];
+const currentClock=(now=new Date())=>clock(now,scheduleOf(data));
 const state=()=>stats(me(),day,meal);
 const slot=id=>me()?.entries.find(x=>x.id===id);
 const food=id=>extract(data,id);
@@ -99,7 +100,7 @@ function preview(p=me(),awake=true,act=''){
 function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false,act='',petting=false){
  cancelAnimationFrame(animId);if(!canvas||!p)return;
  const home=canvas.closest('.scene');
- if(home&&awake)act=p.activity||'';
+ if(home&&awake)act=activeActivity(p,day,meal);
  const view=previewState(meal===-1,!!home,awake,act,!!canvas.closest('.demo'));
  const {night,mood}=view;act=view.activity;
  setScene(canvas.parentElement,p,night);

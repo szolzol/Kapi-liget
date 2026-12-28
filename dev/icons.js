@@ -52,6 +52,18 @@ function icon(type, size=32) {
  case 'dotball':oval(2,2,14,14,r);oval(2,2,12,12,p);for(let [x,z] of [[4,5],[9,3],[8,9],[12,7],[4,10],[11,12]])oval(x,z,3,3,w);break;
  case 'sleepmoon':oval(3,3,12,13,y);oval(7,3,10,9,'');rect(2,6,9,2,w);oval(3,2,7,4,t);rect(8,3,6,2,b);oval(12,4,3,3,w);dot(5,9,ink);break;
  case 'sun':for(let i=0;i<8;i++)rect(8+Math.round(6*Math.cos(i*.785)),8+Math.round(6*Math.sin(i*.785)),2,2,o);oval(4,4,10,10,y);dot(7,8,ink);dot(10,8,ink);rect(8,10,2,1,r);break;
+ case 'sunrise':{
+  for(const [x,z] of [[8,1],[3,4],[13,4]])rect(x,z,2,2,y);
+  oval(5,5,8,8,o);rect(4,9,10,5,'');rect(2,11,14,2,t);rect(4,14,10,1,b);break
+ }
+ case 'noon':{
+  for(let i=0;i<8;i++)rect(8+Math.round(7*Math.cos(i*.785)),8+Math.round(7*Math.sin(i*.785)),2,2,o);
+  oval(4,4,10,10,y);rect(8,7,2,5,o);rect(6,9,6,2,o);break
+ }
+ case 'sunset':{
+  for(const [x,z] of [[8,1],[3,4],[13,4]])rect(x,z,2,2,o);
+  oval(5,5,8,8,r);rect(4,9,10,5,'');rect(2,11,14,2,u);rect(4,14,10,1,l);break
+ }
  case 'butterfly':for(let i of [2,10]){oval(i,3,6,7,l);oval(i+1,9,5,6,p);rect(i+2,5,2,2,w)}rect(8,5,2,8,ink);dot(7,4,ink);dot(10,4,ink);break;
  case 'mush':oval(5,7,8,9,h);oval(2,2,14,9,r);rect(4,6,3,2,w);rect(8,3,2,3,w);rect(11,7,3,2,w);dot(7,12,ink);dot(10,12,ink);break;
  case 'boat':rect(2,11,14,2,b);rect(4,13,10,2,t);rect(8,2,1,10,d);for(let j=0;j<6;j++){rect(9,4+j,1+j,1,r);rect(7-j,4+j,1+j,1,w)}break;
