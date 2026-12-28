@@ -14,7 +14,7 @@ function pantry(reset=false){
    norm(f.name+' '+f.group+' '+(aliases[f.id]||'')).includes(norm(pantryQuery)))
    .sort((a,b)=>a.name.localeCompare(b.name,'hu'));
   $('#pantryRows').innerHTML=sub(list.length+' találat')+'<div class="list">'+list.map(f=>btn('custom:'+f.id,img(artCode(f),34)+
-   '<span class="grow">'+esc(f.name)+'<small>'+fmt(f.k,2)+' kcal / 100 '+f.base+' · '+(f.src==='family'?(foodById[f.id]?'Módosított':'Saját'):'Gyári')+'</small></span>'+icon('pencil',21),'frame')).join('')+'</div>';
+   '<span class="grow">'+esc(f.name)+'<small>'+fmt(f.k,2)+' kcal / 100 '+f.base+' · '+(f.src==='family'?(foodById[f.id]?'Módosított':'Saját'):'Gyári')+'</small></span>'+icon('pencil',21),'frame'+(eligible(f)?' rewardFood':''))).join('')+'</div>';
  }
  rows()
 }
@@ -38,7 +38,8 @@ function customDialog(id){
  ${label('Fehérje g / 100 g vagy ml (opcionális)','<input name="pr" type="number" inputmode="decimal" step="0.01" min="0" max="100"'+val('pr')+'>')}
  <div class="cols">${label('Egység',select('unit',['adag','db','szelet','pohár','kanál','szem','tojás']))}${label('Egység g vagy ml','<input required type="number" inputmode="decimal" name="size" step="0.1" min="0.1" max="5000"'+val('size')+'>')}</div>
  ${label('Ételcsoport',select('group',categories))}
- <label class="check"><input type="checkbox" name="reward" ${eligible(f)?'checked':''}>Kalandnapot és csillagot adhat</label>
+ <label class="check"><input type="checkbox" name="reward" ${eligible(f)?'checked':''}>Egészséges · tanulási napot és csillagot adhat</label>
+ ${sub('Ez a család által módosítható játékbeállítás, nem orvosi besorolás. A víz alapból nem ad csillagot.')}
  <h3>Ételikon</h3><div class="signs iconpicker">${palette.map(x=>radio('ico',x.id,img(x.id,38),x.id===ico,x.name)).join('')}</div>
  <p class="error" role="alert"></p>${okButton(fresh?'Jóváhagyom és mentem':'Módosítások mentése')}</form>`+
  (!fresh&&!hidden?btn('hideFood:'+id,'Étel törlése','action pink'):'')+back('foodsBack','Vissza az ételtárhoz'));

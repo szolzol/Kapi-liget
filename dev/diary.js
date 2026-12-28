@@ -5,7 +5,16 @@ const sourceUrls={
  who:'https://www.who.int/news-room/fact-sheets/detail/healthy-diet',
  energy:'https://www.fao.org/4/y5686e/y5686e06.htm',
  protein:'https://doi.org/10.1186/s13023-017-0685-2',
- okos:'https://www.okostanyer.hu/okostanyer-gyermek-husok-halak-tojas-tej-es-tejtermekek/'
+ okos:'https://www.okostanyer.hu/okostanyer-gyermek-husok-halak-tojas-tej-es-tejtermekek/',
+ 'snack-chocolate':'https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100889531',
+ 'snack-nutella':'https://www.nutella.com/hu/hu/termekek/nutella',
+ 'snack-rudi':'https://www.pottyos.hu/termek-turo-rudi-natur-51g.php',
+ 'snack-chips':'https://bevasarlas.tesco.hu/shop/hu-HU/products/209851104',
+ 'snack-cola':'https://www.coca-cola.com/hu/hu/brands/coca-cola',
+ 'snack-icecream':'https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100569942',
+ 'snack-biscuit':'https://bevasarlas.tesco.hu/shop/en-HU/products/105015756',
+ 'snack-gummy':'https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100937071',
+ 'snack-pretzel':'https://bevasarlas.tesco.hu/shop/hu-HU/products/220336185'
 };
 const link=(key,label)=>`<a href="${sourceUrls[key]}" rel="noreferrer noopener" target="_blank">${label}</a>`;
 function provenance(f){
@@ -15,6 +24,7 @@ function provenance(f){
  if(f.src==='r')return 'Saját mintarecept 100 g kész ételhez. '+f.recipe.map(([id,n])=>esc(food(id).name)+' '+n+' g').join(', ')+'. Más recepttel az érték eltérhet. '+link('ca','Alapanyagok');
  if(f.src==='mizo')return link('mizo','Mizo rögös túró');
  if(f.src==='pick')return link('pick','PICK virsli')+'. Feldolgozott hús, csak naplózásra. A pontos tömeget a címkén nézd meg.';
+ if(f.src.startsWith('snack-'))return link(f.src,'Példatermék tápértéke')+'. Más termék összetétele eltérhet. Az adag közelítés, nem ajánlás.';
  return link('ca','Health Canada · Nutrient Value of Some Common Foods')+' · '+fmt(f.ref[0])+' '+f.base+' / '+fmt(f.ref[1])+' kcal. Az adag és a darabsúly közelítés.'
 }
 const opts=(xs,v)=>xs.map(([key,name])=>`<option value="${esc(key)}" ${key===v?'selected':''}>${esc(name)}</option>`).join('');
@@ -35,7 +45,7 @@ function refreshGrid(){
  const target=slot(editId),targetDay=target?.day||day,targetMeal=target?.meal??entryMeal;
  const list=selectFoods(data,query,group,sort,me(),targetDay,targetMeal,editId);
  const repeated=!list.length&&selectFoods(data,query,group,sort,me()).length>0;
- $('#foods').innerHTML=`<div class="stack"><div class="grid">${list.slice(0,pageLimit).map(f=>btn('food:'+f.id,'<span class="icon">'+img(artCode(f),45)+'</span><span>'+tileName(f.name)+'</span>','tile foodTile'+(f.name.length>11?' smallTile':''),aria(f.name))).join('')}</div>
+ $('#foods').innerHTML=`<div class="stack"><div class="grid">${list.slice(0,pageLimit).map(f=>btn('food:'+f.id,'<span class="icon">'+img(artCode(f),45)+'</span><span>'+tileName(f.name)+'</span>','tile foodTile'+(eligible(f)?' rewardFood':'')+(f.name.length>11?' smallTile':''),aria(f.name))).join('')}</div>
  ${!list.length?`<p class="center">${repeated?'Ebben az étkezésben ezt már felvitted.':'Nincs találat. Próbálj másik szót!'}</p>`:''}
  ${list.length>pageLimit?btn('more','Több étel · '+pageLimit+' / '+list.length):sub(list.length+' találat')}</div>`
 }
@@ -133,7 +143,7 @@ function approveOne(e){
   (a.awake?btn('hobbies','Tanuljunk!','action green'):'')+btn('chest','Kincsek')+back('home','Vissza a ligetbe'))
  })
 }
-function showReference(title='Egészségügyi útmutató'){
+function showReference(title='Egészségügyi útmutató',showSources=false){
  const p=me(),s=summary(p.entries.filter(e=>e.day===viewDay),food);
  let age=ageAt(p,viewDay),ref=reference(age);
  pop(heading(title)+`<p>${esc(p.name)} · ${dateName(viewDay)}</p>
@@ -147,6 +157,6 @@ function showReference(title='Egészségügyi útmutató'){
  <b>FAO/WHO/UNU · energia</b>
  <span>Korosztályos átlag lányoknál ${fmt(ref.girls,0)}, fiúknál ${fmt(ref.boys,0)} kcal/nap.</span>
  ${sub('2004-es népességi becslés. Az egyéni igény függ a növekedéstől, a testmérettől és a mozgástól is. Nincs külön „egészséges kcal” keret vagy teljesítendő játékcél.')}</div>`:sub(p.year?'Ehhez a korhoz nincs elérhető korcsoportos adat.':'A korosztályos adatokhoz add meg a születési évet a profilban.')}
- <details><summary>Források és módszer</summary><div class="stack left">${link('who','WHO · Healthy diet')}${link('energy','FAO/WHO/UNU · 4.2 és 4.3 táblázat')}${link('protein','WHO/FAO/UNU 2007 · összefoglaló, 3. táblázat')}${link('ca','Health Canada · Tápanyagtáblázat')}${link('okos','MDOSZ · OKOSTÁNYÉR 4–17 éveseknek')}
- ${sub('A becsült zöldség-gyümölcs tömeg az önálló nem keményítős zöldségeket és gyümölcsöket, valamint a házi receptekben szereplő ilyen összetevőket tartalmazza. A darabsúly és az adag közelítés. A címke vagy a saját recept pontosabb lehet.')}</div></details>`+back('close','Bezárás'))
+ ${showSources?`<details><summary>Források és módszer</summary><div class="stack left">${link('who','WHO · Healthy diet')}${link('energy','FAO/WHO/UNU · 4.2 és 4.3 táblázat')}${link('protein','WHO/FAO/UNU 2007 · összefoglaló, 3. táblázat')}${link('ca','Health Canada · Tápanyagtáblázat')}${link('okos','MDOSZ · OKOSTÁNYÉR 4–17 éveseknek')}
+ ${sub('A becsült zöldség-gyümölcs tömeg az önálló nem keményítős zöldségeket és gyümölcsöket, valamint a házi receptekben szereplő ilyen összetevőket tartalmazza. A darabsúly és az adag közelítés. A címke vagy a saját recept pontosabb lehet.')}</div></details>`:''}`+back('close','Bezárás'))
 }

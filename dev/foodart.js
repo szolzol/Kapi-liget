@@ -112,6 +112,15 @@ function foodArt(ctx,id){
  case 'c920':case 'c942':case 'c903':case 'c852':plate();pearl(15,16,13,8,n===920?tan:n===942?sand:n===903?peach:wine,brown);for(let x=8;x<23;x+=5)l(x,18,x+4,12,brown,2);break;
  case 'c776':case 'c789':case 'c806':case 'c807':plate();q([2,11,13,17,2,24],navy);pearl(18,16,11,7,n===776?milk:n===789?peach:n===806?ice:shade,n===789?O:sky);b(23,13,2,2,D);l(11,18,15,14,navy);break;
  case 'virsli':l(5,21,20,5,D,7);l(6,21,21,6,peach,5);l(12,23,24,9,D,6);l(13,23,25,10,brown,4);break;
+ case 'snack-chocolate':k(5,8,22,17,brown,2);for(let y of [10,16])for(let x of [7,13,19])k(x,y,5,5,tan);break;
+ case 'snack-nutella':k(7,8,18,19,brown,2);k(6,5,20,4,white);b(9,14,14,7,cream);o(16,18,4,3,tan,1);break;
+ case 'snack-rudi':k(3,10,26,12,red,2);k(6,12,20,8,white);for(let x of [9,15,21])o(x,16,2,2,red);break;
+ case 'snack-chips':k(6,5,20,23,red,2);b(8,7,16,19,egg);o(16,17,7,5,O,1);b(11,10,10,2,white);break;
+ case 'snack-cola':k(11,3,10,5,red);k(9,8,14,20,wine,2);b(10,13,12,8,red);b(12,16,8,2,white);break;
+ case 'snack-icecream':q([8,15,24,15,16,30],tan);for(let i=0;i<3;i++)l(10+i*3,17,16+i,27-i*2,brown);o(16,12,9,8,cream,1);o(13,9,4,3,white);break;
+ case 'snack-biscuit':for(let x of [9,19]){o(x,17,8,8,brown,1);o(x,17,5,5,cream);o(x,17,3,3,tan)}break;
+ case 'snack-gummy':for(const [x,y,f] of [[9,11,red],[21,12,leaf],[15,21,O]]){o(x,y,5,6,f,1);o(x-1,y-2,2,2,white)}break;
+ case 'snack-pretzel':for(const [x,y] of [[10,14],[21,19]]){o(x,y,7,6,brown,1);o(x-3,y-1,2,2,cream);o(x+3,y-1,2,2,cream);b(x-1,y+2,2,1,white)}break;
  case 'c1185':case 'c1186':case 'r129':plate();k(5,8,22,16,cream);for(let j=0;j<3;j++)b(6,11+4*j,20,2,id==='r129'?sand:n===1185?brown:forest);dots([egg,O,leaf],15,9,9,2,12);break;
  case 'r131':toast(cream,brown);b(5,12,22,3,leaf);b(4,15,24,3,red);b(5,18,22,2,egg);break;
  default:{

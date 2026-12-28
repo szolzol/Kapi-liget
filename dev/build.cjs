@@ -23,11 +23,14 @@ fs.writeFileSync(path.join(out,'sw.js'),worker.replace('__BUILD_ID__',buildId));
 console.log(data.length+' étel, '+Buffer.byteLength(html)+' bájt; PWA build '+buildId+'.');
 
 // A magyar táblázatkezelőknek szánt ellenőrző kivonat a forrásból készül.
-const sources={ca:'Health Canada',pick:'PICK',mizo:'Mizo',water:'Víz',r:'Mintarecept'};
+const sources={ca:'Health Canada',pick:'PICK',mizo:'Mizo',water:'Víz',r:'Mintarecept',
+ 'snack-chocolate':'Tesco Finest tejcsokoládé','snack-nutella':'Nutella','snack-rudi':'Pöttyös',
+ 'snack-chips':'Tesco sós chips','snack-cola':'Coca-Cola Original','snack-icecream':'Tesco vaníliás jégkrém',
+ 'snack-biscuit':'Tempo kakaós keksz','snack-gummy':'Tesco gumicukor','snack-pretzel':'Csipet Ropi'};
 const cell=x=>'"'+(typeof x==='number'?String(x).replace('.',','):String(x??'')).replaceAll('"','""')+'"';
 const rows=[['Azonosító','Étel','Csoport','Egység','Egységenként','Alapegység','kcal / 100 g vagy ml','Fehérje g / 100 g vagy ml','Zöldség és gyümölcs aránya','Forrás','Eredeti mennyiség g vagy ml','Eredeti kcal','Eredeti fehérje g','Összetevők 100 g ételben','Alapból látható','Kalandnapot adhat']];
 for(const f of data){
  const parts=f.recipe?.map(([id,w])=>data.find(x=>x.id===id).name+' '+w+' g').join(' + ');
- rows.push([f.id,f.name,f.group,f.unit,f.size,f.base,f.k,f.pr,f.fv,sources[f.src],...(f.ref||[null,null,null]),parts,f.id==='virsli'?'nem':'igen',['virsli','water'].includes(f.id)?'nem':'igen'])
+ rows.push([f.id,f.name,f.group,f.unit,f.size,f.base,f.k,f.pr,f.fv,sources[f.src],...(f.ref||[null,null,null]),parts,f.id==='virsli'?'nem':'igen',f.reward===false?'nem':'igen'])
 }
 fs.writeFileSync(path.join(base,'..','Eteltar.csv'),'\uFEFF'+rows.map(r=>r.map(cell).join(';')).join('\r\n')+'\r\n');

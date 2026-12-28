@@ -50,7 +50,7 @@ document.addEventListener('click',ev=>{
   case 'changePin':gate('Először add meg a régi kódot.','Folytatás',()=>gate('Új szülői kód','Kód mentése',()=>{exitModal();msg('Új kód elmentve.')},true));break;
   case 'todo':{
    const next=state().pending[0];viewDay=next.day;move('book',false);review(next);break}
-  case 'refs':protectedView(showReference);break;
+  case 'refs':protectedView(()=>showReference('Egészségügyi útmutató',true));break;
   case 'journalGuide':showReference('Javasolt mennyiségek');break;
   case 'installApp':protectedView(showInstallInstructions);break;
   case 'food':portion(k,editId);break;

@@ -19,11 +19,12 @@ Az alapadat a `dev/foods.json`. A táblázatkezelővel megnyitható `Eteltar.csv
 | Hús, hal és tojás | 13 | Csirke, lazac, tojás, virsli (kezdetben rejtett) |
 | Hüvelyesek | 9 | Lencse, bab, csicseriborsó, humusz |
 | Készételek | 9 | Zöldségleves, lasagne, spagetti |
-| Italok | 1 | Víz |
+| Italok | 2 | Víz, Coca-Cola Original |
 | Házi receptek | 23 | Nyolcféle főzelék, rakott karfiol, túrós tészta, almás zabkása |
-| **Összesen** | **137** | **136 azonnal látható** |
+| Nasik | 8 | Csokoládé, mogyorókrém, Túró Rudi, chips, jégkrém, keksz, gumicukor, kisperec |
+| **Összesen** | **146** | **145 azonnal látható** |
 
-A válogatás a hétköznapi magyar családi ételeket és az [MDOSZ gyermekeknek szóló OKOSTÁNYÉR anyagait](https://www.okostanyer.hu/okostanyer-gyermek-husok-halak-tojas-tej-es-tejtermekek/) veszi alapul. A virsli kezdetben a Törölt ételek szűrőben található. A többi étellel azonos módon visszaállítható és szerkeszthető. A víz és a virsli alapbeállítás szerint csak a naplóban szerepelhet, egyik sem ad jutalmat. Az ételtár szerkesztése minden profilnak szól. A saját ételek összetételét a szülő ellenőrzi.
+A válogatás a hétköznapi magyar családi ételeket és az [MDOSZ gyermekeknek szóló OKOSTÁNYÉR anyagait](https://www.okostanyer.hu/okostanyer-gyermek-husok-halak-tojas-tej-es-tejtermekek/) veszi alapul. A szülő szerkesztéskor módosíthatja a játékbeli „egészséges” jelölést; ez a tanulási napot és csillagot adó ételeket jelöli, nem orvosi minősítés. Alapból a zöldségek, gyümölcsök, alapanyagok és házi mintareceptek jutalmazhatók. A nem pontosan ismert összetételű készételek, a kilenc nasi- és üdítőpélda, a kezdetben rejtett virsli és a víz nem adnak jutalmat. A víz ettől még fontos ital; külön szabálya játékmechanikai döntés. A szülő minden jelölést felülbírálhat, az ételtár minden profilra közös. A korábban naplózott tételek jutalmazása változatlan.
 
 ## Tápérték és mértékegységek
 
@@ -31,6 +32,7 @@ A válogatás a hétköznapi magyar családi ételeket és az [MDOSZ gyermekekne
 - **2 konkrét magyar termék** a [Mizo félzsíros túró](https://mizo.hu/hu/termek/mizo-felzsiros-turo-450-g) és a [PICK virsli](https://pick.hu/termek/pick-virsli-mubelben). A tárolt érték 100 grammonként 142 kcal és 16 g fehérje, illetve 245 kcal és 12 g fehérje. A virsli 50 grammos darabja szerkeszthető naplózási közelítés.
 - **1 víz** hozzáadott összetevő nélkül. A játékban 0 kcal.
 - **23 saját mintarecept** 100 g kész ételre, a megnevezett összetevők tömegarányával. Az összetevőket és arányokat az adagválasztó **Honnan tudjuk?** része mutatja. Más sűrítés, hozzáadott olaj vagy víz esetén változik az érték. A napi becslés megbízhatóságát a választott recept és adag határozza meg.
+- **9 konkrét nasi és üdítő példa:** [Tesco Finest tejcsokoládé](https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100889531) 597 kcal és 9,9 g fehérje; [Nutella](https://www.nutella.com/hu/hu/termekek/nutella) 539 és 6,3; [Óriás natúr Pöttyös Túró Rudi](https://www.pottyos.hu/termek-turo-rudi-natur-51g.php) 339 és 11; [Tesco sós chips](https://bevasarlas.tesco.hu/shop/hu-HU/products/209851104) 518 és 4; [Coca-Cola Original](https://www.coca-cola.com/hu/hu/brands/coca-cola) 45 és 0; [Tesco vaníliás jégkrém](https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100569942) 213 és 3,7; [Tempo kakaós krémes keksz](https://bevasarlas.tesco.hu/shop/hu-HU/products/105015756) 462 és 5,4; [Tesco gyümölcsízű gumicukor](https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100937071) 379 és 2; [Csipet Ropi sós kisperec](https://bevasarlas.tesco.hu/shop/hu-HU/products/220336185) 373 és 10. Az értékek 100 g-ra, az üdítőnél 100 ml-re vonatkoznak. A Tesco-oldalak tápértékei keresési találatokból voltak ellenőrizhetők; közvetlen letöltésük korlátozott. A gyártók változtathatnak az összetételen: a tényleges termék címkéje az irányadó.
 
 `k = 100 × forrásadag kcal / forrásadag g vagy ml`. A tárolt energia és fehérje két tizedesre kerekített adat. Adagos bevitelkor a mennyiség a darabszám és az egységtömeg szorzata. A tétel becsült energiája `mennyiség × k / 100`. A napi összeg a megjelenítés előtt összeadott értékekből készül. A darab vagy adag kiindulási becslés, nem javasolt mennyiség.
 

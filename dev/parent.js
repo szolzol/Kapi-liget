@@ -41,10 +41,10 @@ function adultHome(){
  '<h3>Beállítások</h3>'+
  btn('pantry',icon('basket',28)+'Ételtár kezelése','action lav')+
  btn('soundToggle',icon('sound',24)+'Hangok · '+(data.soundEnabled===false?'ki':'be'),'action lav','aria-pressed="'+(data.soundEnabled!==false)+'"')+
- btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action lav','aria-pressed="'+(data.requireApproval!==false)+'"')+
  btn('schedule',icon('clock',24)+'Napirend','action lav')+
  btn('installApp',icon('home',24)+'Offline appként telepítés','action lav')+
- '<h3>Mentés és védelem</h3>'+btn('backup','Biztonsági mentés')+btn('restore','Visszaállítás fájlból')+
+ '<h3>Mentés és védelem</h3>'+btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action lav','aria-pressed="'+(data.requireApproval!==false)+'"')+
+ btn('backup','Biztonsági mentés')+btn('restore','Visszaállítás fájlból')+
  btn('changePin',icon('lock',22)+'PIN módosítása')+
  sub('Az adatok ebben a böngészőben maradnak. A helyi PIN gyerekzár. A webhely adatainak törlése a játékállást is törli.')+
  btn('reset',icon('retry',24)+'App alaphelyzetbe állítása','action pink')+btn('close','Bezárás','action lav')+sub('Készítette: Szoleczki Zoltán'))

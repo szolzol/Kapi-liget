@@ -124,11 +124,11 @@ function draw(){
  else if(tab==='chest')shopPage();
  else if(tab==='hobbies')hobbyPage()
 }
-function preview(p=me(),awake=true,act=''){
+function preview(p=me(),awake=true,act='',once=false){
  const el=inside.querySelector('canvas');if(!el)return;
- animate(el,p,awake,act)
+ animate(el,p,awake,act,false,false,once)
 }
-function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false,act='',petting=false,petAtNight=false){
+function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false,act='',petting=false,petAtNight=false,once=false){
  cancelAnimationFrame(animId);if(!canvas||!p)return;
  const home=canvas.closest('.scene');
  if(home&&awake)act=activeActivity(p,day,meal);
@@ -139,11 +139,12 @@ function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false
  let last=-100;
  function frame(now){
   if(!canvas.isConnected||document.hidden)return;
-  if(now-last>65){
-   let t=still?1.13:(now-s)/1000;
+  const elapsed=(now-s)/1000,done=once&&elapsed>=2.4;
+  if(now-last>65||done){
+   let t=still?1.13:once?Math.min(elapsed,2.4):elapsed;
    ctx.clearRect(0,0,192,144);actor(ctx,p,mood,act,t,petting&&t<1.6&&(!night||petAtNight));last=now;
   }
-  if(!still)animId=requestAnimationFrame(frame);
+  if(!still&&!done)animId=requestAnimationFrame(frame);
  }
  frame(s)
 }

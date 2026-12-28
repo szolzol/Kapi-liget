@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const vm=require('node:vm'),pwaIcon=require('../dev/pwa-icon.cjs');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
 const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
- ';return {FOODS,foodById,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt,setScene}')();
+ ';return {FOODS,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const D='2026-12-28',p0=()=>profile('Minta','Málna','cloud',2022);
 const withSecondProfile=()=>{const d=startState();d.profiles.push(profile('Második','Kapi','flower'));return d};
@@ -86,7 +86,7 @@ test('Adagonkénti és napi becslés, hiányos és függő adatok',()=>{
  assert.ok(summary([e(0,'r135')],id=>foodById[id]).trace)
 });
 test('Egyedi ételek, név és mérték, 111 forrásadag és 23 mintarecept',()=>{
- assert.equal(FOODS.length,137);for(let field of ['id','name'])assert.equal(new Set(FOODS.map(f=>f[field])).size,FOODS.length);
+ assert.equal(FOODS.length,146);for(let field of ['id','name'])assert.equal(new Set(FOODS.map(f=>f[field])).size,FOODS.length);
  assert.equal(FOODS.filter(f=>f.src==='ca').length,111);assert.equal(FOODS.filter(f=>f.src==='r').length,23);
  for(let f of FOODS){
   assert.ok(f.size>0&&f.ico&&f.k>=0&&f.fv>=0&&f.fv<=1&&['g','ml'].includes(f.base),f.id);
@@ -98,9 +98,9 @@ test('Egyedi ételek, név és mérték, 111 forrásadag és 23 mintarecept',()=
 });
 test('Ékezetfüggetlen keresés, szűrés, gyakoriság és szülői étel',()=>{
  let d=startState(),p=d.profiles[0],find=(q,g='',s='az')=>selectFoods(d,q,g,s,p);
- assert.equal(find('').length,136);assert.equal(find('banan','Gyümölcs')[0].name,'Banán');assert.equal(find('fozelek').length,8);
+ assert.equal(find('').length,145);assert.equal(find('banan','Gyümölcs')[0].name,'Banán');assert.equal(find('fozelek').length,8);
  assert.equal(find('virsli').length,0);d.hidden=[];assert.equal(find('virsli').length,1);
- assert.equal(find('nutella').length,0);assert.equal(find('','','za')[0],find('').at(-1));
+ assert.equal(find('nutella').length,1);assert.equal(find('','','za')[0],find('').at(-1));
  p.entries.push(e());assert.equal(find('','','gyakori')[0].id,'c544');
  d.custom.push({...foodById.c544,id:'u5',name:'Teszt',src:'family',reward:true});assert.equal(find('','Saját')[0].name,'Teszt')
 });
@@ -270,19 +270,76 @@ test('Saját étel módosítása nem változtatja meg a napló mentett másolat�
  lib.editFood(d,x);p.entries=[{...e(),food:x.id,snapshot:lib.snapshot(x)}];
  lib.editFood(d,{...x,k:45});assert.equal(p.entries[0].snapshot.k,x.k);assert.ok(lib.validFamily(d));
 });
+test('Jutalmazhatóság módosítása nem írja át a régi napló csillagát és tápértékét',()=>{
+ const d=startState(),p=d.profiles[0],f=foodById.c1185;
+ assert.equal(lib.eligible(f),false);assert.equal(lib.eligible(foodById.c539),true);assert.equal(lib.eligible(foodById.water),false);
+ p.entries=[{...e(0,f.id),id:'old',rewardStars:1,snapshot:lib.snapshot(f)}];
+ const before=stats(p,D).stars,energy=summary(p.entries,id=>lib.extract(d,id)).kcal;
+ const replacement={...lib.snapshot(f),src:'family',reward:true,k:999};
+ lib.editFood(d,replacement);
+ assert.equal(lib.eligible(lib.extract(d,f.id)),true);
+ assert.equal(stats(p,D).stars,before);assert.equal(p.entries[0].noReward,false);
+ assert.equal(p.entries[0].snapshot.k,f.k);assert.equal(summary(p.entries,id=>lib.extract(d,id)).kcal,energy);
+ p.entries.push({...e(0,'snack-nutella',1,false),id:'new',noReward:!lib.eligible(foodById['snack-nutella'])});
+ assert.equal(approve(p,'new'),true);assert.equal(stats(p,D).stars,before);assert.ok(lib.validFamily(d));
+});
+test('A kilenc nasi konkrét forrásértékei és jutalmazhatósága',()=>{
+ const expected={
+  'snack-chocolate':[597,9.9],'snack-nutella':[539,6.3],'snack-rudi':[339,11],
+  'snack-chips':[518,4],'snack-cola':[45,0],'snack-icecream':[213,3.7],
+  'snack-biscuit':[462,5.4],'snack-gummy':[379,2],'snack-pretzel':[373,10]
+ };
+ for(const [id,values] of Object.entries(expected)){
+  const f=foodById[id];assert.deepEqual([f.k,f.pr],values);assert.equal(f.src,id);assert.equal(lib.eligible(f),false);
+  assert.ok(src('diary.js').includes("'"+id+"':'https://"),id)
+ }
+ assert.equal(FOODS.filter(f=>f.group==='Készételek'&&lib.eligible(f)).length,0)
+});
+test('A tanulási előnézet egyszer fut, a normál animáció és a csökkentett mozgás megmarad',()=>{
+ const animateCode='function animate('+src('app.js').split('function animate(')[1].split('function stage(')[0];
+ const run=Function('once','still',`
+ let animId,frames=[],queue=[],now=0;
+ const performance={now:()=>now},matchMedia=()=>({matches:still}),state=()=>({night:false}),previewState=()=>({mood:'happy',night:false,activity:'ball'}),meal=0,document={hidden:false};
+ const cancelAnimationFrame=()=>{},requestAnimationFrame=cb=>(queue.push(cb),queue.length);
+ const actor=(ctx,p,mood,act,t)=>frames.push(t),setScene=()=>{};
+ ${animateCode}
+ const canvas={isConnected:true,closest:()=>null,getContext:()=>({clearRect(){}})};
+ animate(canvas,{},true,'ball',false,false,once);
+ for(let i=1;i<=5&&queue.length;i++){now=i*600;queue.shift()(now)}
+ return {frames,queued:queue.length};
+ `);
+ const single=run(true,false);assert.equal(single.frames.at(-1),2.4);assert.equal(single.queued,0);
+ const normal=run(false,false);assert.equal(normal.queued,1);assert.ok(normal.frames.at(-1)>2.4);
+ const reduced=run(true,true);assert.deepEqual(reduced.frames,[1.13]);assert.equal(reduced.queued,0);
+ assert.match(src('journey.js'),/animate\(el,p,true,p\.course\.id,false,false,true\)/);
+});
+test('Az útmutató forrásai csak a szülői útvonalon jelennek meg',()=>{
+ const code='function showReference('+src('diary.js').split('function showReference(')[1];
+ const render=Function('showSources',`
+ const me=()=>({year:null,entries:[],name:'Minta'}),ageAt=()=>null,viewDay='${D}',reference=()=>null,esc=x=>x;
+ const summary=()=>({n:0}),food=()=>null,dateName=()=> 'Ma';
+ const heading=x=>x,sub=x=>x,link=(x,y)=>y,back=()=>'';
+ let output;const pop=x=>output=x;
+ ${code}
+ showReference('Javasolt mennyiségek',showSources);return output;
+ `);
+ assert.doesNotMatch(render(false),/Források és módszer|WHO · Healthy diet/);
+ assert.match(render(true),/Források és módszer/);
+ assert.match(src('events.js'),/protectedView\(\(\)=>showReference\('Egészségügyi útmutató',true\)\)/);
+});
 test('V2 állás, ovis jel, korábbi saját étel, tárgy, csillag és megtanult hobbi átvétele',()=>{
  const d=startState(),p=series(3);p.seed=3;p.wear=[1,21,null];p.owned=[1,21];p.learned={ball:D};
  d.profiles=[p];d.custom=[{...lib.snapshot(foodById.c544),ico:'banana',id:'u44',src:'family',reward:true}];d.ver=2;d.showSausage=false;
  const v=lib.upgrade(d);assert.ok(lib.validFamily(v));assert.equal(v.profiles[0].wear.length,6);assert.equal(v.custom[0].ico,'c544');
  assert.equal(stats(v.profiles[0],D).stars,12);assert.ok(v.profiles[0].learned.ball);assert.equal(v.profiles[0].entries[0].meal,-1)
 });
-test('Mind a 137 ételhez betölthető, különböző rajz, három paprikaszín',()=>{
+test('Mind a 146 ételhez betölthető, különböző rajz, három paprikaszín',()=>{
  const colors=new Map(),draws=[];
  for(const f of FOODS){
   let a=[],ctx={fillRect(...b){a.push([this.fillStyle,...b])},clearRect(){},save(){},restore(){},translate(...b){a.push(b)}};
   assert.equal(lib.artCode(f),f.id);lib.foodArt(ctx,f.id);assert.ok(a.length);draws.push(JSON.stringify(a));colors.set(f.id,a.map(t=>t[0]))
  }
- assert.equal(new Set(draws).size,137);
+ assert.equal(new Set(draws).size,146);
  assert.ok(colors.get('c471').includes('#ff4747'));assert.ok(colors.get('c469').includes('#44b947'));assert.ok(colors.get('c474').includes('#ffcc40'))
 });
 test('Hat felszerelési hely és a spórolást igénylő hat kiskedvenc',()=>{
@@ -369,7 +426,7 @@ test('Kiadási sablon és első indítás, nincs állandó migrációs sáv vagy
  assert.match(src('events.js'),/firstVisit\(\)/);
  assert.match(src('guide.js'),/localStorage.getItem\(ONBOARD\)/);
  assert.match(src('guide.js'),/setTimeout\(dismissNotice,ms\)/);
- assert.match(src('journey.js'),/preview\(p,true,id\)/);
+ assert.match(src('journey.js'),/preview\(p,true,id,true\)/);
  assert.match(src('parent.js'),/Jelem/);assert.match(src('parent.js'),/name="year"/);
  assert.doesNotMatch(src('parent.js'),/name="month"|name="date"|Ovis jel/);
  assert.match(src('parent.js'),/resetStep2/);assert.match(src('parent.js'),/ONBOARD/);assert.match(src('diary.js'),/Tényleg megettem!/);
@@ -449,9 +506,25 @@ test('A hangok alapból be vannak kapcsolva, éjjel és szülői tiltáskor mind
  for(const file of ['journey.js','diary.js','guide.js'])assert.match(src(file),/sayBtn\(/)
 });
 test('Kalandra fel felirat, tanulásikon és kért naplómagyarázat',()=>{
- assert.match(src('journey.js'),/const title=h\?h\.name:act\?act\.name:'Kalandra fel!'/);
- assert.match(src('journey.js'),/icon\(h\?\.ico\|\|act\?\.ico\|\|'learn',41\)/);
+ assert.match(src('journey.js'),/const title=h\?h\.name:'Kalandra fel!'/);
+ assert.match(src('journey.js'),/icon\(h\?\.ico\|\|'learn',41\)/);
  assert.match(src('guide.js'),/Itt tudod visszanézni miket ettél, mennyi tápértéket vittél be és módosíthatod is az egyes tételeket\./)
+});
+test('A főoldal az aktuális játék és a tanulás nevét egymástól függetlenül mutatja',()=>{
+ const code='function homePage('+src('journey.js').split('function homePage(')[1].split('function interruption(')[0];
+ const render=Function('p','progress','activeActivity','hobbies','stats',`
+ const day='${D}',meal=0,meals=[{action:'Reggelizem'}],el={};
+ const icon=(name)=>'['+name+']',aria=()=>'',esc=x=>x,sayBtn=()=>'',narration=()=>'',animate=()=>{};
+ const btn=(action,text)=>'<button data-go="'+action+'">'+text+'</button>',currentClock=()=>({late:false});
+ const rewardInfo=()=>({remaining:3}),mealStrip=()=>'',sunCount=()=>'',progressBar=()=>'',interruption=()=> '';
+ ${code}
+ homePage(p,stats(p,day,meal),el);return el.innerHTML;
+ `);
+ const p=p0();p.learned.guitar=D;lib.activateActivity(p,'guitar',D,0);
+ let html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
+ assert.match(html,/Gitározás/);assert.match(html,/<strong>Kalandra fel!<\/strong>/);
+ assert.ok(startLesson(p,'ball',D));html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
+ assert.match(html,/Gitározás/);assert.match(html,/<strong>Labdázás<\/strong>/);
 });
 test('PIN-ablak követi a mobil billentyűzet látható területét, a csillag éjjel színesen inaktív',()=>{
  assert.match(src('app.js'),/classList\.toggle\('pinGate',pinGate\)/);
@@ -521,7 +594,7 @@ test('Profilbeállítások külön blokkban, a naplóból PIN nélkül nyitható
  assert.match(parent,/btn\('installApp',icon\('home',24\)\+'Offline appként telepítés'/);
  const diary=src('diary.js').split('function journal(){')[1].split('function review')[0];
  assert.match(diary,/btn\('journalGuide',icon\('scale',23\)\+'Javasolt mennyiségek'/);
- assert.match(src('diary.js'),/function showReference\(title='Egészségügyi útmutató'\)/);
+ assert.match(src('diary.js'),/function showReference\(title='Egészségügyi útmutató',showSources=false\)/);
  assert.match(src('events.js'),/case 'journalGuide':showReference\('Javasolt mennyiségek'\);break/);
  assert.doesNotMatch(src('events.js').split("case 'journalGuide':")[1].split("case 'installApp':")[0],/protectedView|gate\(/)
  assert.match(src('events.js'),/case 'installApp':protectedView\(showInstallInstructions\)/)

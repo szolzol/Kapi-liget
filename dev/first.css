@@ -26,7 +26,8 @@
 .meals button span{display:inline;flex:none;min-height:0;padding:0;background:transparent;border-radius:0;color:inherit;font-size:.84rem;line-height:1.05}
 .meals button small{display:flex;align-items:center;gap:2px;font-size:.74rem;line-height:1.1}
 .mealPotential,.sunCount{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.mealPotential{font-size:.9rem;color:#704b20}
+.home .mealPotential{font-size:1.16rem;font-weight:900;color:#704b20}
+.home .mealPotential .pix{width:26px;height:26px}
 .sunCount .pix,.mealPotential .pix{flex:none}
 .meals .fed,.meals .fed.current{background:#d1f6b6;color:#285221}
 .meals .waiting,.meals .waiting.current{background:#ffe5a7;color:#704b20}
@@ -137,6 +138,8 @@ dialog.pinGate{position:fixed;inset-inline:0;top:calc(var(--pin-dialog-top,0px) 
 .night-mode .green,.night-mode .mealSlot.fed{background:#365b46!important;color:#efffe7}
 .night-mode .sleepLocked{filter:grayscale(1);opacity:.46}
 .night-mode .lockedActivityPreview{filter:grayscale(1)}
+.foodTile.rewardFood,#pantryRows .list button.rewardFood{background:#e2f5df}
+.night-mode .foodTile.rewardFood,.night-mode #pantryRows .list button.rewardFood{background:#365b46}
 .navLabel{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .treasureBalance{display:inline-flex;align-items:center;gap:4px;flex:none;border:2px solid var(--ink);border-radius:14px;padding:3px 8px;background:#ffed9d;font-weight:900;font-size:1.15rem}
 .night-mode .treasureBalance{background:#383957;color:var(--ink)}
