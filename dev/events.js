@@ -11,7 +11,7 @@ document.addEventListener('click',ev=>{
    break;
   case 'close':exitModal();break;
   case 'speak':speak(b.dataset.say);break;
-  case 'sleep':{const s=scheduleOf(data);pop(heading('Szép álmokat!')+sub('Most '+timeText(s.sleep)+'-tól '+timeText(s.breakfast)+'-ig alszom.')+btn('book','Napló')+back('close','Rendben'));break}
+  case 'sleep':{const s=scheduleOf(data);pop(heading('Szép álmokat!')+sub('Most '+timeText(s.sleep)+'-tól '+timeText(s.breakfast)+'-ig alszom.')+btn('schedule',icon('lock',24)+'Napirend')+back('close','Rendben'));break}
   case 'pet':animate($('.scene canvas'),me(),state().awake,'',true);break;
   case 'lake':lakeDialog();break;
   case 'guide':howItWorks();break;

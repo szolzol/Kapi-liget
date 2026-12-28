@@ -474,13 +474,23 @@ test('Az új PIN tömör mobilablakban két mezővel és elérhető megerősít�
  assert.match(gate,/class="pinClose" data-go="close"/);
  assert.doesNotMatch(gate,/Egy felnőtt válasszon saját/);
  assert.match(src('first.css'),/dialog\.pinGate\{[^}]*padding:10px 12px/);
- assert.match(src('first.css'),/\.pinGate #gate input\{min-height:40px/);
- assert.match(src('first.css'),/\.pinGate #gate>\[type=submit\]\{position:sticky[^}]*min-height:42px/);
+ assert.match(src('first.css'),/\.pinGate #gate\{gap:12px\}/);
+ assert.match(src('first.css'),/\.pinGate #gate label\{gap:4px/);
+ assert.match(src('first.css'),/\.pinGate #gate input\{min-height:44px/);
+ assert.match(src('first.css'),/\.pinGate #gate>\[type=submit\]\{position:sticky[^}]*min-height:48px/);
+ assert.doesNotMatch(src('first.css'),/box-shadow:0 -8px 10px var\(--paper\)/);
  assert.match(src('guide.js'),/Itt tudsz új tevékenységeket tanítani nekem, ehhez több napi elhivatott egészséges életmódra van szükség\./);
  assert.match(src('guide.js'),/Minden egészséges étkezés után csillagokat kapsz, amiből tudsz nekem új dolgokat vásárolni\./);
  assert.match(src('guide.js'),/msg\('Részletes kézikönyv','book',14500,true\)/);
  assert.ok(toast.includes("<strong>'+esc(message)+'</strong>"));
  assert.doesNotMatch(toast,/Hogyan működik/)
+});
+test('A Jó éjszakát ablak Napirend gombja a szülői PIN-védett útvonalat használja',()=>{
+ const events=src('events.js'),sleep=events.split("case 'sleep':")[1].split("case 'pet':")[0];
+ assert.match(sleep,/btn\('schedule',icon\('lock',24\)\+'Napirend'\)/);
+ assert.doesNotMatch(sleep,/btn\('book'/);
+ assert.match(events,/case 'schedule':protectedView\(scheduleDialog\);break/);
+ assert.match(src('parent.js'),/function protectedView\(fn\)\{[\s\S]*else gate\('Felnőtt jóváhagyása szükséges\.'/)
 });
 test('Az első bemutató képkoppintása alváskor is szíveket mutat ébresztés nélkül',()=>{
  const frame=petting=>{

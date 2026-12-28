@@ -110,14 +110,14 @@
 @media(min-height:581px) and (max-height:640px) and (max-width:499px){.home{gap:4px;padding-block:4px 6px}.scene.homeScene{height:min(22dvh,132px)}.home .big{min-height:48px}.home .adventure{min-height:58px}}
 @media(min-height:641px) and (max-height:680px) and (max-width:499px){.home{gap:5px;padding-block:6px 8px}.scene.homeScene{height:min(28dvh,190px)}.home .big{min-height:50px;padding-block:4px}.home .adventure{min-height:60px;padding-block:4px}}
 @media(prefers-reduced-motion:reduce){.beam,.beam:after,.coach>div,#toast{animation:none!important;transition:none!important}}
-dialog.pinGate{position:fixed;inset-inline:0;top:calc(var(--pin-dialog-top,0px) + 8px);bottom:auto;margin:0 auto;padding:10px 12px;max-height:calc(var(--pin-dialog-height,92dvh) - 16px);overflow-y:auto;overscroll-behavior:contain}
-.pinGate #inside{gap:4px}
+dialog.pinGate{position:fixed;inset-inline:0;top:calc(var(--pin-dialog-top,0px) + 8px);bottom:auto;margin:0 auto;padding:10px 12px;max-height:calc(var(--pin-dialog-height,92dvh) - 16px);overflow-y:auto;overscroll-behavior:contain;scroll-padding-bottom:60px}
+.pinGate #inside{gap:8px}
 .pinGate #inside h2{padding:0 36px 0 0;font-size:1.15rem;line-height:1.1}
 .pinGate #inside>p,.pinGate #inside>.note{font-size:.84rem;line-height:1.2}
-.pinGate #gate{gap:4px}
-.pinGate #gate label{gap:2px;font-size:.92rem}
-.pinGate #gate input{min-height:40px;padding:2px 8px;font-size:1.1rem}
-.pinGate #gate>[type=submit]{position:sticky;bottom:0;z-index:2;min-height:42px;box-shadow:0 -8px 10px var(--paper),0 2px var(--ink)}
+.pinGate #gate{gap:12px}
+.pinGate #gate label{gap:4px;font-size:.92rem}
+.pinGate #gate input{min-height:44px;padding:2px 8px;font-size:1.1rem}
+.pinGate #gate>[type=submit]{position:sticky;bottom:0;z-index:2;min-height:48px;box-shadow:0 2px var(--ink)}
 .pinGate .pinClose{position:absolute;right:5px;top:4px;z-index:3;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:0;background:transparent;box-shadow:none}
 .night-mode{--ink:#eee9ff;--paper:#20213b;--yellow:#74642f;--shade:#bd9277;--pink:#664655;--leaf:#365b46;--lav:#494363;--edge:3px solid var(--ink);color-scheme:dark}
 .night-mode body{background-color:#111326;background-image:linear-gradient(90deg,#20213b66 50%,transparent 50%),linear-gradient(0deg,#20213b66 50%,transparent 50%);color:var(--ink)}

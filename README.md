@@ -39,7 +39,7 @@ Az órát Budapest ideje vezérli. A határidőpont már a következő sáv rés
 | Alapból 16:00–21:00 | Vacsorázom | A harmadik étkezéssel is szerezhető csillag. |
 | Alapból 21:00–07:00 | Jó éjszakát! | Az egész felület éjszakai színpalettára vált, Kapi alszik. |
 
-A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Az **Alvás bekapcsolása** jelölőnégyzettel a szülő kikapcsolhatja az alvást; ilyenkor Kapi nem alszik, az éjszakai órákban is vacsora marad aktív. Alapból az alvás be van kapcsolva. Étkezéssávokon napkelte, déli nap és napnyugta ikonja látszik.
+A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Éjszaka a **Jó éjszakát! → Napirend** gomb is ide vezet, szülői PIN-azonosítás után. Az **Alvás bekapcsolása** jelölőnégyzettel a szülő kikapcsolhatja az alvást; ilyenkor Kapi nem alszik, az éjszakai órákban is vacsora marad aktív. Alapból az alvás be van kapcsolva. Étkezéssávokon napkelte, déli nap és napnyugta ikonja látszik.
 
 **Étkezéssáv.** A zöld mosoly azt jelzi, hogy az étkezéshez már rögzítettél valamit; a csillag és a tanulási nap csak jóváhagyott, jutalmazható étel után jár. A sárga sávban még rögzíthetsz ételt, a szürke óra későbbi étkezést jelez. Az adott napon a korábbi sávok is megnyithatók.
 
@@ -94,7 +94,7 @@ A törlés minden profil listájára érvényes. A **Törölt ételek** szűrőb
 ## Mentés, telefonváltás és adatvédelem
 
 - A játék helyi böngészőtárat használ. A sikeres módosítás minden műveletnél mentődik. A helyi adatok nincsenek titkosítva, a PIN alkalmazáson belüli gyerekzár. A készüléket vagy a böngészőt kezelő személy hozzáférhet az adatokhoz. Az azonos domainen futó más oldalak is megoszthatják a tárat. Használj megbízható, lehetőleg külön webcímet. [A localStorage működése](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
-- A PIN-kérő ablak a telefonos billentyűzet fölötti látható területhez igazodik. Új PIN beállításakor a tömörített ablakban mindkét mező és a megerősítés is elfér; szűkebb helyen a megerősítő gomb elérhető marad.
+- A PIN-kérő ablak a telefonos billentyűzet fölötti látható területhez igazodik. A mezők és fókuszjelzéseik között térköz van; szűk helyen az ablak görgethető, a megerősítő gomb elérhető marad.
 - A szülői mód két perc tétlenség vagy alkalmazásváltás után visszazár. Öt hibás kód után 30 másodperc a várakozás. A profilváltás szabad. Az egyik gyerek a másik naplóját is láthatja.
 - Telefoncsere vagy böngészőadat-törlés előtt válaszd a **Szülői sarok → Biztonsági mentés → Mentés letöltése** menüt. Egy `.json` fájlba kerül a Kapi-liget teljes helyi állása, a PIN-beállítással és a bemutató állapotával együtt. Nincs külön kód. A fájl nem titkosított, ezért őrizd bizalmasan.
 - A célkészüléken nyisd meg a **Visszaállítás fájlból** menüt, és válaszd ki a mentést. Az utolsó PIN-es megerősítés lecseréli a Kapi-liget korábbi helyi adatait, a PIN-beállítást is. Az alkalmazás más `kapiliget.*` kulcsait is helyreállítja, de ugyanazon domain más alkalmazásainak adatait érintetlenül hagyja. A mentések nem egyesülnek.
