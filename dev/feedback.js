@@ -45,7 +45,7 @@ function mealStrip(s,current,late,p){
   const detail=logged?'Rögzítve':status==='future'?'Később következik':reward.remaining+' csillag szerezhető';
   const title=v.name+' · '+detail;
   const content=`<span>${v.name}</span><small>${icon(dayparts[i],25)}</small>`;
-  return btn('meal:'+i,content,'mealSlot '+(logged?'fed':status)+' '+(i===current?'current':''),aria(title)+' aria-pressed="'+(i===current)+'"'+(status==='future'?' disabled':''))
+  return btn('meal:'+i,content,'mealSlot '+(logged?'fed':status)+' '+(i===current?'current':'')+(s.night?' sleepLocked':''),aria(title)+' aria-pressed="'+(i===current)+'"'+(status==='future'||s.night?' disabled':''))
  }).join('')+'</div>'
 }
 // A képes gombok felirata és az ikon egyetlen érintési cél.

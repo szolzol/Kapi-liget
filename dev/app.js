@@ -76,16 +76,22 @@ function move(where,reset=true){
 function draw(){
  cancelAnimationFrame(animId);
  const m=me(),screenEl=$('#screen');
+ document.documentElement.classList.toggle('night-mode',!!m&&state().night);
+ const theme=$('meta[name="theme-color"]');if(theme)theme.content=m&&state().night?'#17182e':'#fff9e9';
  if(!m){
+  document.documentElement.classList.remove('night-mode');
   $('header').innerHTML=icon('flower')+'<h2>Kapi-liget</h2>';$('nav').innerHTML='';
   screenEl.innerHTML='<div class="pad center"><h1>Új lakó a ligetben</h1><p>A kezdéshez egy felnőtt vehet fel új profilt.</p>'+btn('adult',icon('lock')+'Szülői sarok','big')+'</div>';return
  }
  const s=state();
  $('header').innerHTML='<div class="profileHead">'+btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+(tab==='home'?sayBtn(narration(m,s,progress(m,day))):'')+'</div>'+
- '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame',aria(s.stars+' csillag, kincsek'))+
+ '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame'+(s.night?' sleepLocked':''),aria(s.stars+' csillag, kincsek')+(s.night?' disabled aria-disabled="true"':''))+
  btn('streak',icon('sun',28)+s.streak,'power frame',aria(s.streak+' egymást követő egészséges nap'))+
  btn('adult',icon('lock',26)+(s.pending.length?`<span class="badge">${s.pending.length}</span>`:''),'pin frame',aria('Szülői sarok'));
- $('nav').innerHTML=[['home','home','Otthon'],['book','book','Napló'],['chest','chest','Kincsek'],['hobbies','learn','Tanulás']].map(([key,ico,title])=>btn(key,icon(ico,32)+title,'',tab===key?'aria-current="page"':'')).join('');
+ $('nav').innerHTML=[['home','home',m.pet],['book','book','Napló'],['chest','chest','Kincsek'],['hobbies','learn','Tanulás']].map(([key,ico,title])=>{
+  const locked=s.night&&(key==='chest'||key==='hobbies');
+  return btn(key,icon(ico,32)+`<span class="navLabel">${esc(title)}</span>`,locked?'sleepLocked':'',(tab===key?'aria-current="page" ':'')+(locked?'disabled aria-disabled="true"':''))
+ }).join('');
  if(tab==='home'){
   homePage(m,s,screenEl);
  }else if(tab==='menu')menuPage();
@@ -118,7 +124,7 @@ function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false
 }
 function stage(className=''){return `<div class="stage ${className}"><canvas width="192" height="144" aria-hidden="true"></canvas></div>`}
 function shopPage(){
- $('#screen').innerHTML=`<section class="pad"><div class="row"><h1 class="grow">Kincseim</h1>${icon('chest',40)}</div>
+ $('#screen').innerHTML=`<section class="pad"><div class="row"><h1 class="grow">Kincseim</h1><span class="treasureBalance" ${aria(state().stars+' csillag')}>${icon('star',32)}${state().stars}</span></div>
  <div class="tabs">${kinds.map((k,i)=>btn('category:'+i,k,'','aria-pressed="'+(i===category)+'"')).join('')}</div>
  ${sub('Kategóriánként egyet választhatsz.')}
  ${category===4?'':btn('clear:'+category, ['Ruha nélkül','Ékszer nélkül','Extra nélkül','Sapka nélkül','Vissza a tóhoz','Szemfestés nélkül'][category], 'action plain '+(me().wear[category]==null?'green':''))}

@@ -200,6 +200,32 @@ test('A szülő által beállított napirend percnyi határidőkkel és régi v3
  assert.equal(lib.validSchedule(schedule),true);assert.equal(lib.validSchedule({...schedule,lunch:470}),false);
  const old=startState();delete old.schedule;assert.ok(lib.validFamily(old));assert.deepEqual(lib.scheduleOf(old),lib.defaultSchedule)
 });
+test('Az alvás kikapcsolva hagyja a vacsorát reggelig, régi napirendnél bekapcsolt marad',()=>{
+ const schedule={...lib.defaultSchedule,sleepEnabled:false};
+ for(const [time,index] of [['06:59',2],['07:00',0],['10:59',0],['11:00',1],['15:59',1],['16:00',2],['21:00',2],['23:59',2]]){
+  const result=clock(new Date('2026-12-28T'+time+':00+01:00'),schedule);
+  assert.equal(result.meal,index,time);assert.equal(result.late,false,time)
+ }
+ assert.equal(lib.validSchedule({...schedule,sleepEnabled:'false'}),false);
+ const legacy={breakfast:420,lunch:660,dinner:960,sleep:1260};
+ assert.equal(clock(new Date('2026-12-28T22:00:00+01:00'),legacy).meal,-1);
+ assert.equal(lib.validSchedule(legacy),true)
+});
+test('Az alvás mód éjszakai témája és a kikapcsolt éjszakai kezelőszervek',()=>{
+ assert.match(src('app.js'),/classList\.toggle\('night-mode',!!m&&state\(\)\.night\)/);
+ assert.match(src('app.js'),/key==='chest'\|\|key==='hobbies'/);
+ assert.match(src('journey.js'),/const sleepLocked=s\.night\?'disabled aria-disabled="true"':''/);
+ assert.match(src('feedback.js'),/status==='future'\|\|s\.night\?' disabled':''/);
+ assert.match(src('events.js'),/state\(\)\.night&&\['meal','menu','chest','hobbies','lesson','begin','restart','break','play'/);
+ assert.match(src('parent.js'),/name="sleepEnabled"[\s\S]*Alvás bekapcsolása/);
+ assert.match(src('parent.js'),/next\.sleepEnabled=values\.sleepEnabled==='on'/);
+ assert.match(src('guide.js'),/sötét témára váltok[\s\S]*kikapcsolhatja az alvást/);
+ assert.match(src('app.js'),/navLabel[\s\S]*esc\(title\)/);
+ assert.match(src('app.js'),/\['home','home',m\.pet\],\['book','book','Napló'\]/);
+ assert.match(src('app.js'),/treasureBalance[\s\S]*icon\('star',32\)/);
+ assert.match(src('first.css'),/\.night-mode\{[^}]*color-scheme:dark/);
+ assert.match(src('first.css'),/\.night-mode \.sleepLocked\{filter:grayscale\(1\)/)
+});
 test('Étkezésenként legfeljebb 3 új csillag, naponta 9, éjjel Kapi alszik',()=>{
  const p=p0(),foods=['c539','c544','c440'];
  for(let i=0;i<3;i++){

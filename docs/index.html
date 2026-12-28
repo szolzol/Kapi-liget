@@ -428,6 +428,27 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 @media(min-height:581px) and (max-height:640px) and (max-width:499px){.home{gap:4px;padding-block:4px 6px}.scene.homeScene{height:min(22dvh,132px)}.home .big{min-height:48px}.home .adventure{min-height:58px}}
 @media(min-height:641px) and (max-height:680px) and (max-width:499px){.home{gap:5px;padding-block:6px 8px}.scene.homeScene{height:min(28dvh,190px)}.home .big{min-height:50px;padding-block:4px}.home .adventure{min-height:60px;padding-block:4px}}
 @media(prefers-reduced-motion:reduce){.beam,.beam:after,.coach>div,#toast{animation:none!important;transition:none!important}}
+.night-mode{--ink:#eee9ff;--paper:#20213b;--yellow:#74642f;--shade:#bd9277;--pink:#664655;--leaf:#365b46;--lav:#494363;--edge:3px solid var(--ink);color-scheme:dark}
+.night-mode body{background-color:#111326;background-image:linear-gradient(90deg,#20213b66 50%,transparent 50%),linear-gradient(0deg,#20213b66 50%,transparent 50%);color:var(--ink)}
+.night-mode main,.night-mode dialog{background:var(--paper);color:var(--ink)}
+.night-mode header,.night-mode nav{background:#292a49}
+.night-mode .name,.night-mode .frame,.night-mode .tile,.night-mode .action,.night-mode .list button,.night-mode .soft,.night-mode .adventure,.night-mode .studyIntro,.night-mode .helpPart,.night-mode .rewardNote,.night-mode .kcal{background:#303151;color:var(--ink)}
+.night-mode .name{background:#49334d}
+.night-mode .money,.night-mode .power,.night-mode .pin,.night-mode .pill,.night-mode .mealSlot,.night-mode .meals .fed,.night-mode .meals .waiting,.night-mode .meals .future{background:#383957;color:var(--ink)}
+.night-mode .big{background:#62572e;color:var(--ink);box-shadow:inset 0 4px #857a51,inset 0 -5px #454022,0 4px var(--ink)}
+.night-mode .big.sleepbtn{background:#494363;box-shadow:inset 0 4px #625b80,inset 0 -5px #34314c,0 4px var(--ink)}
+.night-mode nav [aria-current],.night-mode .tile[aria-pressed=true]{background:#51425d;color:var(--ink)}
+.night-mode .tabs button,.night-mode .pair button,.night-mode .days span{background:#343551;color:var(--ink)}
+.night-mode .tabs button[aria-pressed=true],.night-mode .pair button[aria-pressed=true]{background:#574d35}
+.night-mode .note,.night-mode small,.night-mode .desc,.night-mode .adventure .tag,.night-mode .earnedHint,.night-mode .rewardNote,.night-mode .kcal,.night-mode .pick small{color:#d1c7e2}
+.night-mode input,.night-mode select,.night-mode .pick,.night-mode .savedkey{background:#303151;color:var(--ink)}
+.night-mode .speak{background:#30495a}
+.night-mode .green,.night-mode .mealSlot.fed{background:#365b46!important;color:#efffe7}
+.night-mode .sleepLocked{filter:grayscale(1);opacity:.46}
+.night-mode .lockedActivityPreview{filter:grayscale(1)}
+.navLabel{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.treasureBalance{display:inline-flex;align-items:center;gap:4px;flex:none;border:2px solid var(--ink);border-radius:14px;padding:3px 8px;background:#ffed9d;font-weight:900;font-size:1.15rem}
+.night-mode .treasureBalance{background:#383957;color:var(--ink)}
 </style>
 <body>
 <main>
@@ -629,9 +650,10 @@ hobbyRows.forEach(row=>row[2]*=3);
 const hobbies=Object.fromEntries(hobbyRows.map(([id,name,need,tip,ico])=>[id,{id,name,need,tip,ico}]));
 hobbies.rest={id:'rest',name:'Lustálkodás',need:0,tip:'Pihenjünk egy kicsit!',ico:'moon'};
 const activityDuration=5*60*1000;
-const defaultSchedule=Object.freeze({breakfast:420,lunch:660,dinner:960,sleep:1260});
+const defaultSchedule=Object.freeze({breakfast:420,lunch:660,dinner:960,sleep:1260,sleepEnabled:true});
 function validSchedule(s){
- return !!s&&['breakfast','lunch','dinner','sleep'].every(k=>Number.isInteger(s[k])&&s[k]>=0&&s[k]<1440)&&s.breakfast<s.lunch&&s.lunch<s.dinner&&s.dinner<s.sleep
+ return !!s&&['breakfast','lunch','dinner','sleep'].every(k=>Number.isInteger(s[k])&&s[k]>=0&&s[k]<1440)&&
+  (s.sleepEnabled===undefined||typeof s.sleepEnabled==='boolean')&&s.breakfast<s.lunch&&s.lunch<s.dinner&&s.dinner<s.sleep
 }
 function scheduleOf(d){
  return validSchedule(d?.schedule)?d.schedule:defaultSchedule
@@ -662,7 +684,8 @@ function clock(now=new Date(),schedule=defaultSchedule){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
  const minute=Number(parts.find(p=>p.type==='hour').value)*60+Number(parts.find(p=>p.type==='minute').value);
  const s=validSchedule(schedule)?schedule:defaultSchedule;
- return {day:today(now),late:minute>=s.sleep,meal:minute<s.breakfast||minute>=s.sleep?-1:minute<s.lunch?0:minute<s.dinner?1:2}
+ const sleeping=s.sleepEnabled!==false&&minute>=s.sleep;
+ return {day:today(now),late:sleeping,meal:s.sleepEnabled===false?(minute<s.breakfast||minute>=s.dinner?2:minute<s.lunch?0:1):minute<s.breakfast||sleeping?-1:minute<s.lunch?0:minute<s.dinner?1:2}
 }
 const foodById=Object.fromEntries(FOODS.map(f=>[f.id,f]));
 const categories=[...new Set(FOODS.map(f=>f.group))];
@@ -1631,7 +1654,7 @@ function mealStrip(s,current,late,p){
   const detail=logged?'Rögzítve':status==='future'?'Később következik':reward.remaining+' csillag szerezhető';
   const title=v.name+' · '+detail;
   const content=`<span>${v.name}</span><small>${icon(dayparts[i],25)}</small>`;
-  return btn('meal:'+i,content,'mealSlot '+(logged?'fed':status)+' '+(i===current?'current':''),aria(title)+' aria-pressed="'+(i===current)+'"'+(status==='future'?' disabled':''))
+  return btn('meal:'+i,content,'mealSlot '+(logged?'fed':status)+' '+(i===current?'current':'')+(s.night?' sleepLocked':''),aria(title)+' aria-pressed="'+(i===current)+'"'+(status==='future'||s.night?' disabled':''))
  }).join('')+'</div>'
 }
 // A képes gombok felirata és az ikon egyetlen érintési cél.
@@ -1732,16 +1755,22 @@ function move(where,reset=true){
 function draw(){
  cancelAnimationFrame(animId);
  const m=me(),screenEl=$('#screen');
+ document.documentElement.classList.toggle('night-mode',!!m&&state().night);
+ const theme=$('meta[name="theme-color"]');if(theme)theme.content=m&&state().night?'#17182e':'#fff9e9';
  if(!m){
+  document.documentElement.classList.remove('night-mode');
   $('header').innerHTML=icon('flower')+'<h2>Kapi-liget</h2>';$('nav').innerHTML='';
   screenEl.innerHTML='<div class="pad center"><h1>Új lakó a ligetben</h1><p>A kezdéshez egy felnőtt vehet fel új profilt.</p>'+btn('adult',icon('lock')+'Szülői sarok','big')+'</div>';return
  }
  const s=state();
  $('header').innerHTML='<div class="profileHead">'+btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+(tab==='home'?sayBtn(narration(m,s,progress(m,day))):'')+'</div>'+
- '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame',aria(s.stars+' csillag, kincsek'))+
+ '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame'+(s.night?' sleepLocked':''),aria(s.stars+' csillag, kincsek')+(s.night?' disabled aria-disabled="true"':''))+
  btn('streak',icon('sun',28)+s.streak,'power frame',aria(s.streak+' egymást követő egészséges nap'))+
  btn('adult',icon('lock',26)+(s.pending.length?`<span class="badge">${s.pending.length}</span>`:''),'pin frame',aria('Szülői sarok'));
- $('nav').innerHTML=[['home','home','Otthon'],['book','book','Napló'],['chest','chest','Kincsek'],['hobbies','learn','Tanulás']].map(([key,ico,title])=>btn(key,icon(ico,32)+title,'',tab===key?'aria-current="page"':'')).join('');
+ $('nav').innerHTML=[['home','home',m.pet],['book','book','Napló'],['chest','chest','Kincsek'],['hobbies','learn','Tanulás']].map(([key,ico,title])=>{
+  const locked=s.night&&(key==='chest'||key==='hobbies');
+  return btn(key,icon(ico,32)+`<span class="navLabel">${esc(title)}</span>`,locked?'sleepLocked':'',(tab===key?'aria-current="page" ':'')+(locked?'disabled aria-disabled="true"':''))
+ }).join('');
  if(tab==='home'){
   homePage(m,s,screenEl);
  }else if(tab==='menu')menuPage();
@@ -1774,7 +1803,7 @@ function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false
 }
 function stage(className=''){return `<div class="stage ${className}"><canvas width="192" height="144" aria-hidden="true"></canvas></div>`}
 function shopPage(){
- $('#screen').innerHTML=`<section class="pad"><div class="row"><h1 class="grow">Kincseim</h1>${icon('chest',40)}</div>
+ $('#screen').innerHTML=`<section class="pad"><div class="row"><h1 class="grow">Kincseim</h1><span class="treasureBalance" ${aria(state().stars+' csillag')}>${icon('star',32)}${state().stars}</span></div>
  <div class="tabs">${kinds.map((k,i)=>btn('category:'+i,k,'','aria-pressed="'+(i===category)+'"')).join('')}</div>
  ${sub('Kategóriánként egyet választhatsz.')}
  ${category===4?'':btn('clear:'+category, ['Ruha nélkül','Ékszer nélkül','Extra nélkül','Sapka nélkül','Vissza a tóhoz','Szemfestés nélkül'][category], 'action plain '+(me().wear[category]==null?'green':''))}
@@ -1818,6 +1847,7 @@ const sunCount=(n,total=null)=>{
 };
 function homePage(m,s,el){
  const c=progress(m,day),active=activeActivity(m,day,meal),act=hobbies[active],h=c?.h;
+ const sleepLocked=s.night?'disabled aria-disabled="true"':'';
  const mood=s.night?'Alszik':s.awake?'Boldog':'Éhes',currentActivity=s.night?null:act||hobbies.rest;
  const caption=meal<0?'Jó éjszakát!':meals[meal].action;
  const desc=c?.broken?'Megszakadt a sorozat':h?sunCount(c.points/3,h.need/3):act?'Már tudom!':'Mit tanuljunk?';
@@ -1834,7 +1864,7 @@ function homePage(m,s,el){
  ${mealStrip(s,meal,currentClock().late,m)}
  ${pending?btn('review:'+pending.id,icon('lock',22)+'Jóváhagyásra vár · '+s.pending.length,'action lav'):''}
  ${btn(c?.broken?'break':h?'lesson:'+h.id:'hobbies',icon(h?.ico||act?.ico||'book',41)+
- `<span class="grow"><span class="tag">Tanulás</span><strong>${title}</strong>${h?progressBar(c):''}<span class="desc">${desc}</span></span>`+icon('play',22),'frame adventure')}
+ `<span class="grow"><span class="tag">Tanulás</span><strong>${title}</strong>${h?progressBar(c):''}<span class="desc">${desc}</span></span>`+icon('play',22),'frame adventure',sleepLocked)}
  ${c?.broken?interruption(s):''}</div>`;
  animate()
 }
@@ -2115,12 +2145,13 @@ function timeText(minutes){
 function scheduleDialog(){
  const s=scheduleOf(data);
  pop(heading('Napirend')+sub('Az időpontok Budapest helyi ideje szerint érvényesek.')+
- `<form id="scheduleForm">${label('Reggeli kezdete',`<input type="time" name="breakfast" required value="${timeText(s.breakfast)}">`)}${label('Ebéd kezdete',`<input type="time" name="lunch" required value="${timeText(s.lunch)}">`)}${label('Vacsora kezdete',`<input type="time" name="dinner" required value="${timeText(s.dinner)}">`)}${label('Alvás kezdete',`<input type="time" name="sleep" required value="${timeText(s.sleep)}">`)}<p class="error" role="alert"></p>${okButton('Mentés')}</form>`+back('adminBack','Vissza'));
+ `<form id="scheduleForm">${label('Reggeli kezdete',`<input type="time" name="breakfast" required value="${timeText(s.breakfast)}">`)}${label('Ebéd kezdete',`<input type="time" name="lunch" required value="${timeText(s.lunch)}">`)}${label('Vacsora kezdete',`<input type="time" name="dinner" required value="${timeText(s.dinner)}">`)}${label('Alvás kezdete',`<input type="time" name="sleep" required value="${timeText(s.sleep)}">`)}<label class="check"><input type="checkbox" name="sleepEnabled" ${s.sleepEnabled===false?'':'checked'}>Alvás bekapcsolása</label><p class="error" role="alert"></p>${okButton('Mentés')}</form>`+back('adminBack','Vissza'));
  const form=$('#scheduleForm');
  form.onsubmit=ev=>{
   ev.preventDefault();
   const values=Object.fromEntries(new FormData(form));
-  const next=Object.fromEntries(Object.entries(values).map(([key,value])=>[key,value.split(':').reduce((hour,part)=>hour*60+Number(part),0)]));
+  const next=Object.fromEntries(['breakfast','lunch','dinner','sleep'].map(key=>[key,values[key].split(':').reduce((hour,part)=>hour*60+Number(part),0)]));
+  next.sleepEnabled=values.sleepEnabled==='on';
   const error=form.querySelector('.error');
   if(!validSchedule(next)){error.textContent='Az időpontok sorrendje legyen: reggeli, ebéd, vacsora, majd alvás.';return}
   if(save((p,d)=>{d.schedule=next})){
@@ -2286,7 +2317,7 @@ function howItWorks(){
   ['basket','Étel rögzítése',`A reggeli ${timeText(s.breakfast)}-kor, az ebéd ${timeText(s.lunch)}-kor, a vacsora ${timeText(s.dinner)}-kor kezdődik. A napirendet a szülő módosíthatja. Még aznap a korábbi sávba is felvihetsz ételt; egy étel ott csak egyszer szerepelhet.`],
   ['smile','Étkezési jelzések','A zöld mosoly rögzített ételt jelez. A csillag jóváhagyás után jár; a sárga sáv még nyitott. Alváskor Kapi alszik.'],
   ['star','Csillagok','Ételenként 1, étkezésenként legfeljebb 3 csillag jár. Napi maximum 9. Az adag mérete nem számít.'],
-  ['learn','Tanulás','Válassz egy mozdulatot: a tanulás nulláról indul. A mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha a tanulás elkezdése előtt került a naplóba. A már megtanult mozdulatot bármikor bekapcsolhatod; legfeljebb 5 percig tart, utána Kapi visszatér az éhes vagy boldog állapotába. Alvás közben csak alszom.'],
+  ['learn','Tanulás','Válassz egy mozdulatot: a tanulás nulláról indul. A mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha a tanulás elkezdése előtt került a naplóba. A már megtanult mozdulatot bármikor bekapcsolhatod; legfeljebb 5 percig tart, utána Kapi visszatér az éhes vagy boldog állapotába. Alváskor sötét témára váltok, és csak alszom; a szülő a napirendben kikapcsolhatja az alvást.'],
   ['chest','Kincsek','Próbáld fel a ruhákat, és válassz kincset mind a hat kategóriából. A felszerelés a tanult mozdulatok közben is látszik.'],
   ['sound','Felolvasás','A hangszóró felolvassa az aktuális segítséget. Tartsd nyomva a gombot vagy képet a felirat felolvasásához. Magyar beszédhang szükséges.'],
   ['book','Szülőknek','Az Ételtárban állítható az ételek jutalmazhatósága. A biztonsági mentés egy nem titkosított fájl; a PIN-beállítást is tartalmazza, ezért őrizd bizalmasan.']
@@ -2415,6 +2446,7 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('button[data-go]');
  if(!b||refreshDay())return;
  const [key,k]=b.dataset.go.split(':'),i=Number(k),e=me()?slot(k):null;
+ if(state().night&&['meal','menu','chest','hobbies','lesson','begin','restart','break','play','category','item','buy','equip','clear','lake'].includes(key))return;
  if(busy&&key!=='close')return;
  switch(key){
   case 'home':case 'book':case 'menu':case 'chest':case 'hobbies':move(key);break;

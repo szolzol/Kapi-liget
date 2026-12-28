@@ -52,12 +52,13 @@ function timeText(minutes){
 function scheduleDialog(){
  const s=scheduleOf(data);
  pop(heading('Napirend')+sub('Az időpontok Budapest helyi ideje szerint érvényesek.')+
- `<form id="scheduleForm">${label('Reggeli kezdete',`<input type="time" name="breakfast" required value="${timeText(s.breakfast)}">`)}${label('Ebéd kezdete',`<input type="time" name="lunch" required value="${timeText(s.lunch)}">`)}${label('Vacsora kezdete',`<input type="time" name="dinner" required value="${timeText(s.dinner)}">`)}${label('Alvás kezdete',`<input type="time" name="sleep" required value="${timeText(s.sleep)}">`)}<p class="error" role="alert"></p>${okButton('Mentés')}</form>`+back('adminBack','Vissza'));
+ `<form id="scheduleForm">${label('Reggeli kezdete',`<input type="time" name="breakfast" required value="${timeText(s.breakfast)}">`)}${label('Ebéd kezdete',`<input type="time" name="lunch" required value="${timeText(s.lunch)}">`)}${label('Vacsora kezdete',`<input type="time" name="dinner" required value="${timeText(s.dinner)}">`)}${label('Alvás kezdete',`<input type="time" name="sleep" required value="${timeText(s.sleep)}">`)}<label class="check"><input type="checkbox" name="sleepEnabled" ${s.sleepEnabled===false?'':'checked'}>Alvás bekapcsolása</label><p class="error" role="alert"></p>${okButton('Mentés')}</form>`+back('adminBack','Vissza'));
  const form=$('#scheduleForm');
  form.onsubmit=ev=>{
   ev.preventDefault();
   const values=Object.fromEntries(new FormData(form));
-  const next=Object.fromEntries(Object.entries(values).map(([key,value])=>[key,value.split(':').reduce((hour,part)=>hour*60+Number(part),0)]));
+  const next=Object.fromEntries(['breakfast','lunch','dinner','sleep'].map(key=>[key,values[key].split(':').reduce((hour,part)=>hour*60+Number(part),0)]));
+  next.sleepEnabled=values.sleepEnabled==='on';
   const error=form.querySelector('.error');
   if(!validSchedule(next)){error.textContent='Az időpontok sorrendje legyen: reggeli, ebéd, vacsora, majd alvás.';return}
   if(save((p,d)=>{d.schedule=next})){

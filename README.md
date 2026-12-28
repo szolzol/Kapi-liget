@@ -13,7 +13,7 @@ A 4.0 első indítását a játék böngészőnként jegyzi meg a `kapiliget.gui
 1. Nyisd meg az oldalt normál böngészőablakban, lehetőleg a később is használt HTTPS-címen. Helyben a lent leírt szervert használd.
 2. Elsőként a szülő nyomja meg a jobb felső lakatot. Válassz külön 4–6 jegyű PIN-t, majd ismételd meg. Nincs gyári PIN vagy távoli visszaállítás.
 3. A **Szülői sarokban** ellenőrizd az **Én** profilt. Az új játék egy profillal indul; továbbiakat is felvehetsz. A születési évet görgethető listából választhatod ki. Profil törléséhez megerősítés és PIN kell.
-4. Balra fent a **Jelem** gombbal válthatsz játékost. A profil és Kapi neve legfeljebb 8 karakter lehet. A ceruzával bármikor átírhatod Kapi nevét és bundáját; a hangszóró a profil neve mellett olvassa fel az aktuális állapotot.
+4. Balra fent a **Jelem** gombbal válthatsz játékost. A profil és Kapi neve legfeljebb 8 karakter lehet. A ceruzával bármikor átírhatod Kapi nevét és bundáját; a hangszóró a profil neve mellett olvassa fel az aktuális állapotot. Az alsó otthon gomb Kapi nevét mutatja.
 5. A főoldali kapszulák Kapi állapotát és tevékenységét mutatják a neve mellett. A **Tanulás** fülön minden tevékenységnek van animált előnézete; a még tanult mozdulat és a folyamatban lévő tanulás szürkeárnyalatos. Az előnézet jelzi, hány egészséges nap kell a tanuláshoz. A **Lustálkodás** az alaptevékenység; egy újonnan kiválasztott, megtanult mozdulat legfeljebb 5 percig aktív, utána visszaáll a lustálkodás. Új tanulás 0-ról indul; a mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha már a tanulás kiválasztása előtt rögzítetted. Alvás közben csak alszik.
 6. Válassz étkezési sávot, ételt és mennyiséget. Ugyanazt az ételt egy étkezésbe csak egyszer lehet felvinni. A napirendet a szülő a **Szülői sarok → Napirend** menüben állíthatja. A PIN-es jóváhagyás alapból bekapcsolt, de kikapcsolható; ilyenkor a megerősítő gomb **Tényleg megettem!**. Naplóbejegyzés törléséhez nem kell PIN; a profil törlése továbbra is szülői PIN-hez kötött.
 7. Tartsd az ujjad egy gombon vagy képes kártyán nagyjából 0,6 másodpercig. A felolvasás helyi magyar beszédhangot igényel. A hosszú nyomás elengedéskor sem indítja el a gomb műveletét. A görgetés megszakítja a gesztust. PIN-t és beírt mezőértéket a játék nem olvas fel.
@@ -27,15 +27,15 @@ Az órát Budapest ideje vezérli. A határidőpont már a következő sáv rés
 | Alapból 07:00–11:00 | Reggelizem | Reggel Kapi éhesen ébred. |
 | Alapból 11:00–16:00 | Ebédelek | Új étkezés indul, a reggeli csillag megmarad. |
 | Alapból 16:00–21:00 | Vacsorázom | A harmadik étkezéssel is szerezhető csillag. |
-| Alapból 21:00–07:00 | Jó éjszakát! | Minden háttér elsötétül, Kapi szuszog. |
+| Alapból 21:00–07:00 | Jó éjszakát! | Az egész felület éjszakai színpalettára vált, Kapi alszik. |
 
-A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Étkezéssávokon napkelte, déli nap és napnyugta ikonja látszik.
+A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Az **Alvás bekapcsolása** jelölőnégyzettel a szülő kikapcsolhatja az alvást; ilyenkor Kapi nem alszik, az éjszakai órákban is vacsora marad aktív. Alapból az alvás be van kapcsolva. Étkezéssávokon napkelte, déli nap és napnyugta ikonja látszik.
 
 **Étkezéssáv.** A zöld mosoly azt jelzi, hogy az étkezéshez már rögzítettél valamit; a csillag és a tanulási nap csak jóváhagyott, jutalmazható étel után jár. A sárga sávban még rögzíthetsz ételt, a szürke óra későbbi étkezést jelez. Az adott napon a korábbi sávok is megnyithatók.
 
 **Csillagok.** Minden új játékos 10 csillaggal indul. A korábbi játékállások kezdőkerete és költése megmarad. Egy étkezésben legfeljebb 3 különböző, jutalmazható étel ad 1-1 csillagot; naponta így legfeljebb 9 szerezhető. Ugyanaz az étel ugyanabban az étkezésben csak egyszer rögzíthető. A mennyiség és a kcal nem növeli a jutalmat. A későbbi jóváhagyás az eredeti naphoz és étkezéshez tartozik. A naplójavítás után is megmaradnak a megvett tárgyak.
 
-**Egészséges napok.** Egy naphoz elég egy jóváhagyott, jutalmazható étel. Az egymást követő napok száma látszik felül és a **Tanulás** fülön. Minden új tanulás 0-ról indul; a mai egészséges étel a kiválasztás előtt is beleszámít. A **Lustálkodás** az alaptevékenység. A már megtanult mozdulat legfeljebb 5 percig aktív, utána visszaáll lustálkodásra; alvás közben más mozdulat nem indítható. A ruha, ékszer, társ és háttér a mozdulat közben is látszik.
+**Egészséges napok.** Egy naphoz elég egy jóváhagyott, jutalmazható étel. Az egymást követő napok száma látszik felül és a **Tanulás** fülön. Minden új tanulás 0-ról indul; a mai egészséges étel a kiválasztás előtt is beleszámít. A **Lustálkodás** az alaptevékenység. A már megtanult mozdulat legfeljebb 5 percig aktív, utána visszaáll lustálkodásra; alvás közben más mozdulat nem indítható. A ruha, ékszer, társ és háttér a mozdulat közben is látszik. Alváskor az alkalmazás éjszakai témára vált, és a reggeli, ebéd, vacsora, kincsek és tanulás inaktív. Az alvás kikapcsolásakor az étkezések és a tanulás éjjel is használhatók.
 
 | Egymást követő egészséges napok | Választható tevékenységek |
 | ---: | --- |

@@ -46,9 +46,10 @@ hobbyRows.forEach(row=>row[2]*=3);
 const hobbies=Object.fromEntries(hobbyRows.map(([id,name,need,tip,ico])=>[id,{id,name,need,tip,ico}]));
 hobbies.rest={id:'rest',name:'Lustálkodás',need:0,tip:'Pihenjünk egy kicsit!',ico:'moon'};
 const activityDuration=5*60*1000;
-const defaultSchedule=Object.freeze({breakfast:420,lunch:660,dinner:960,sleep:1260});
+const defaultSchedule=Object.freeze({breakfast:420,lunch:660,dinner:960,sleep:1260,sleepEnabled:true});
 function validSchedule(s){
- return !!s&&['breakfast','lunch','dinner','sleep'].every(k=>Number.isInteger(s[k])&&s[k]>=0&&s[k]<1440)&&s.breakfast<s.lunch&&s.lunch<s.dinner&&s.dinner<s.sleep
+ return !!s&&['breakfast','lunch','dinner','sleep'].every(k=>Number.isInteger(s[k])&&s[k]>=0&&s[k]<1440)&&
+  (s.sleepEnabled===undefined||typeof s.sleepEnabled==='boolean')&&s.breakfast<s.lunch&&s.lunch<s.dinner&&s.dinner<s.sleep
 }
 function scheduleOf(d){
  return validSchedule(d?.schedule)?d.schedule:defaultSchedule
@@ -79,7 +80,8 @@ function clock(now=new Date(),schedule=defaultSchedule){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
  const minute=Number(parts.find(p=>p.type==='hour').value)*60+Number(parts.find(p=>p.type==='minute').value);
  const s=validSchedule(schedule)?schedule:defaultSchedule;
- return {day:today(now),late:minute>=s.sleep,meal:minute<s.breakfast||minute>=s.sleep?-1:minute<s.lunch?0:minute<s.dinner?1:2}
+ const sleeping=s.sleepEnabled!==false&&minute>=s.sleep;
+ return {day:today(now),late:sleeping,meal:s.sleepEnabled===false?(minute<s.breakfast||minute>=s.dinner?2:minute<s.lunch?0:1):minute<s.breakfast||sleeping?-1:minute<s.lunch?0:minute<s.dinner?1:2}
 }
 const foodById=Object.fromEntries(FOODS.map(f=>[f.id,f]));
 const categories=[...new Set(FOODS.map(f=>f.group))];

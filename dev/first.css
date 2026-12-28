@@ -105,3 +105,24 @@
 @media(min-height:581px) and (max-height:640px) and (max-width:499px){.home{gap:4px;padding-block:4px 6px}.scene.homeScene{height:min(22dvh,132px)}.home .big{min-height:48px}.home .adventure{min-height:58px}}
 @media(min-height:641px) and (max-height:680px) and (max-width:499px){.home{gap:5px;padding-block:6px 8px}.scene.homeScene{height:min(28dvh,190px)}.home .big{min-height:50px;padding-block:4px}.home .adventure{min-height:60px;padding-block:4px}}
 @media(prefers-reduced-motion:reduce){.beam,.beam:after,.coach>div,#toast{animation:none!important;transition:none!important}}
+.night-mode{--ink:#eee9ff;--paper:#20213b;--yellow:#74642f;--shade:#bd9277;--pink:#664655;--leaf:#365b46;--lav:#494363;--edge:3px solid var(--ink);color-scheme:dark}
+.night-mode body{background-color:#111326;background-image:linear-gradient(90deg,#20213b66 50%,transparent 50%),linear-gradient(0deg,#20213b66 50%,transparent 50%);color:var(--ink)}
+.night-mode main,.night-mode dialog{background:var(--paper);color:var(--ink)}
+.night-mode header,.night-mode nav{background:#292a49}
+.night-mode .name,.night-mode .frame,.night-mode .tile,.night-mode .action,.night-mode .list button,.night-mode .soft,.night-mode .adventure,.night-mode .studyIntro,.night-mode .helpPart,.night-mode .rewardNote,.night-mode .kcal{background:#303151;color:var(--ink)}
+.night-mode .name{background:#49334d}
+.night-mode .money,.night-mode .power,.night-mode .pin,.night-mode .pill,.night-mode .mealSlot,.night-mode .meals .fed,.night-mode .meals .waiting,.night-mode .meals .future{background:#383957;color:var(--ink)}
+.night-mode .big{background:#62572e;color:var(--ink);box-shadow:inset 0 4px #857a51,inset 0 -5px #454022,0 4px var(--ink)}
+.night-mode .big.sleepbtn{background:#494363;box-shadow:inset 0 4px #625b80,inset 0 -5px #34314c,0 4px var(--ink)}
+.night-mode nav [aria-current],.night-mode .tile[aria-pressed=true]{background:#51425d;color:var(--ink)}
+.night-mode .tabs button,.night-mode .pair button,.night-mode .days span{background:#343551;color:var(--ink)}
+.night-mode .tabs button[aria-pressed=true],.night-mode .pair button[aria-pressed=true]{background:#574d35}
+.night-mode .note,.night-mode small,.night-mode .desc,.night-mode .adventure .tag,.night-mode .earnedHint,.night-mode .rewardNote,.night-mode .kcal,.night-mode .pick small{color:#d1c7e2}
+.night-mode input,.night-mode select,.night-mode .pick,.night-mode .savedkey{background:#303151;color:var(--ink)}
+.night-mode .speak{background:#30495a}
+.night-mode .green,.night-mode .mealSlot.fed{background:#365b46!important;color:#efffe7}
+.night-mode .sleepLocked{filter:grayscale(1);opacity:.46}
+.night-mode .lockedActivityPreview{filter:grayscale(1)}
+.navLabel{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.treasureBalance{display:inline-flex;align-items:center;gap:4px;flex:none;border:2px solid var(--ink);border-radius:14px;padding:3px 8px;background:#ffed9d;font-weight:900;font-size:1.15rem}
+.night-mode .treasureBalance{background:#383957;color:var(--ink)}

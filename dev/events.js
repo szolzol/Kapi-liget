@@ -2,6 +2,7 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('button[data-go]');
  if(!b||refreshDay())return;
  const [key,k]=b.dataset.go.split(':'),i=Number(k),e=me()?slot(k):null;
+ if(state().night&&['meal','menu','chest','hobbies','lesson','begin','restart','break','play','category','item','buy','equip','clear','lake'].includes(key))return;
  if(busy&&key!=='close')return;
  switch(key){
   case 'home':case 'book':case 'menu':case 'chest':case 'hobbies':move(key);break;
