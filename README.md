@@ -12,10 +12,10 @@ A 4.0 első indítását a játék böngészőnként jegyzi meg a `kapiliget.gui
 
 1. Nyisd meg az oldalt normál böngészőablakban, lehetőleg a később is használt HTTPS-címen. Helyben a lent leírt szervert használd.
 2. Elsőként a szülő nyomja meg a jobb felső lakatot. Válassz külön 4–6 jegyű PIN-t, majd ismételd meg. Nincs gyári PIN vagy távoli visszaállítás.
-3. A **Szülői sarokban** ellenőrizd a **Gyermek** profilt. A kezdőállásban egy profil van; további profilokat is felvehetsz. A születési év mellett a hónapot és a napot is megadhatod. A törléshez megerősítés és újabb PIN kell.
-4. Balra fent az ovis jellel válthatsz játékost. A ceruzával bármikor átírhatod a kapibara nevét. A főoldali palettával nyisd meg a négy színes kapibarafejet. Bökj egyre, és a játék azonnal elmenti a választást.
-5. A **Tanulás** fülön minden tevékenységnek van önálló, animált előnézete, amely akkor is lejátszható, ha a főképernyőn Kapi éhes vagy alszik. A bemutató önmagában nem ad jutalmat és nem számít tanulásnak. A választáshoz válaszd például a **Gitározás** kártyát, majd az **Ezt tanulom!** gombot. A főoldali **Mai kaland** már mutatja a választást és a haladást.
-6. Érintsd meg a napszaknak megfelelő étkezési gombot, válassz ételt és mennyiséget. A darabszám tört is lehet. A szülő a tételt, az adagot és a profilt ellenőrizve PIN-nel hagyhatja jóvá. A naplóban az étel és a mennyiség is javítható. A javított tételt újra jóvá kell hagyni.
+3. A **Szülői sarokban** ellenőrizd az **Én** profilt. Az új játék egy profillal indul; továbbiakat is felvehetsz. A születési évet görgethető listából választhatod ki. A törléshez megerősítés és újabb PIN kell.
+4. Balra fent a **Jelem** gombbal válthatsz játékost. A ceruzával bármikor átírhatod Kapi nevét és bundáját. A főoldali palettával is választhatsz a négy szőrszín közül.
+5. A **Tanulás** fülön minden tevékenységnek van önálló, animált előnézete, amely akkor is lejátszható, ha a főképernyőn Kapi éhes vagy alszik. A bemutató önmagában nem ad jutalmat és nem számít tanulásnak. A választáshoz válaszd például a **Gitározás** kártyát, majd az **Ezt tanulom!** gombot. A főoldali **Mai tanulás** mutatja a választást és a haladást; a sorozat 0-ról indul.
+6. Válassz egy étkezési sávot, ételt és mennyiséget. Ugyanazt az ételt egy étkezésbe csak egyszer lehet felvinni. Még aznap a korábbi étkezési sávra visszaléphetsz. A szülői sarokban a PIN-es jóváhagyás kikapcsolható; alapból bekapcsolva marad. Ha ki van kapcsolva, a naplózás megerősítő gombja **Tényleg megettem!**. A naplóban az étel és a mennyiség javítható.
 7. Tartsd az ujjad egy gombon vagy képes kártyán nagyjából 0,6 másodpercig. A felolvasás helyi magyar beszédhangot igényel. A hosszú nyomás elengedéskor sem indítja el a gomb műveletét. A görgetés megszakítja a gesztust. PIN-t és beírt mezőértéket a játék nem olvas fel.
 
 ## Egy nap a ligetben
@@ -29,22 +29,22 @@ Az órát Budapest ideje vezérli. A határidőpont már a következő sáv rés
 | 16:00–21:00 | Vacsorázom | A harmadik étkezéssel is szerezhető csillag. |
 | 21:00–07:00 | Jó éjszakát! | Minden háttér elsötétül, Kapi szuszog, a feje fölött ZzZ lebeg. |
 
-**Étkezéssáv.** A zöld mosoly jóváhagyott kalandételt jelez. A piros arc azt mutatja, hogy az aktuális vagy korábbi étkezésben még nincs ilyen jóváhagyás. A szürke órás étkezés később következik. A sötét keret az éppen aktuális sávot jelöli. A hangszóró elmondja a gazdit, a kapibara nevét, hangulatát és az aktuális tanulás állását. A tényleges hanghoz a böngésző számára elérhető, telepített magyar beszédhang szükséges.
+**Étkezéssáv.** A zöld mosoly azt jelzi, hogy az étkezéshez már rögzítettél valamit; a csillag és a tanulási nap csak jóváhagyott, jutalmazható étel után jár. A sárga sávban még rögzíthetsz ételt, a szürke óra későbbi étkezést jelez. Az adott napon a korábbi sávok is megnyithatók.
 
-**Csillagok.** Minden új játékos 10 csillaggal indul. A korábbi játékállások kezdőkerete és költése megmarad. A szürke csillag és a **Megvan** jelzés mellett továbbra is lehet ételt rögzíteni. Az idősáv első jóváhagyott, jutalmazható étele 3 csillagot ér. Ilyenkor Kapi felvidul és bemutatja a kiválasztott, már ismert tevékenységet. Napi maximum 9 új csillag gyűjthető. Újabb adag, nagyobb mennyiség vagy több kcal nem növeli a jutalmat. A későbbi jóváhagyás az eredeti naphoz és étkezéshez tartozik. A naplójavítás után is megmaradnak a megvett tárgyak. A játék szükség esetén megtartja a már elköltött csillagok jóváírását.
+**Csillagok.** Minden új játékos 10 csillaggal indul. A korábbi játékállások kezdőkerete és költése megmarad. Egy étkezésben legfeljebb 3 különböző, jutalmazható étel ad 1-1 csillagot; naponta így legfeljebb 9 szerezhető. Ugyanaz az étel ugyanabban az étkezésben csak egyszer rögzíthető. A mennyiség és a kcal nem növeli a jutalmat. A későbbi jóváhagyás az eredeti naphoz és étkezéshez tartozik. A naplójavítás után is megmaradnak a megvett tárgyak.
 
-**Energia.** Egy naphoz elég egy jóváhagyott kalandétel. Minden egymást követő ilyen nap 3 energiát ér. A villám a teljes aktuális sorozatot jelzi. A tegnapig megszerzett energia ma még megmarad. A **Mai kaland** csak a tevékenység kiválasztásának napjától számol. A mai jóváhagyás akkor is számít, ha a választás előtt történt. A tanulásért nem kell fizetni.
+**Egészséges napok.** Egy naphoz elég egy jóváhagyott, jutalmazható étel. Az egymást követő napok száma látszik felül és a **Tanulás** fülön. Minden új tanulás 0-ról indul; a kiválasztás után rögzített mai étel már beleszámíthat. A tanulásért nem kell fizetni.
 
-| Energia | Egymást követő napok | Választható tevékenységek |
-| --- | ---: | --- |
-| 6 | 2 | Labdázás, kertészkedés, buborékfújás, horgászat, papírrepülőzés, virágkötés |
-| 9 | 3 | Hulahoppozás, festés, tánc, gitározás, palacsintasütés, lufin repülés |
-| 12 | 4 | Dobolás, trambulin, úszás, zongorázás, korcsolyázás |
-| 15 | 5 | Zsonglőrködés, gördeszkázás, síelés, varázslás, űrséta |
+| Egymást követő egészséges napok | Választható tevékenységek |
+| ---: | --- |
+| 2 | Labdázás, kertészkedés, buborékfújás, horgászat, papírrepülőzés, virágkötés |
+| 3 | Hulahoppozás, festés, tánc, gitározás, palacsintasütés, lufin repülés |
+| 4 | Dobolás, trambulin, úszás, zongorázás, korcsolyázás |
+| 5 | Zsonglőrködés, gördeszkázás, síelés, varázslás, űrséta |
 
-Például hétfőn reggeli után 3/9, kedden az ebéddel 6/9, szerdán a vacsorával 9/9 a gitározás. A többi étkezés ezeken a napokon csillagot adhat. Az utolsó jóváhagyáskor Kapi megtanulja a tevékenységet. A **Már tudom** részből később újra kiválasztható, és a következő tanulás alatt is játszható.
+Például hétfőn reggeli után 1/3, kedden az ebéddel 2/3, szerdán a vacsorával 3/3 egészséges nap a gitározás. A többi étkezés ezeken a napokon csillagot adhat. Az utolsó jóváhagyáskor Kapi megtanulja a tevékenységet. A **Már tudom** részből később újra kiválasztható, és a következő tanulás alatt is játszható.
 
-Ha egy teljes nap kimarad, a főoldalon újrakezdheted az aktuális tanulást vagy választhatsz másikat. A megtanult tevékenységek megmaradnak. Az adott napon befejezett kaland után a következő másnap indul. Ugyanez történik, ha 21 óra után aznap még nincs jóváhagyott kalandétel. A különböző nehézségű leckék egyik ötletforrása a [TeveClub Trükktár](https://www.teveclub.hu/trukktar.pet). Az animációkat a játék saját rajzolókódja készíti.
+Ha egy teljes nap kimarad, a főoldalon újrakezdheted az aktuális tanulást vagy választhatsz másikat. A megtanult tevékenységek megmaradnak. Az adott napon befejezett tanulás után a következő másnap indul. Ugyanez történik, ha 21 óra után aznap még nincs jóváhagyott jutalmazható étel. A különböző nehézségű leckék egyik ötletforrása a [TeveClub Trükktár](https://www.teveclub.hu/trukktar.pet). Az animációkat a játék saját rajzolókódja készíti.
 
 ## Kincsek
 
@@ -80,6 +80,7 @@ A törlés minden profil listájára érvényes. A **Törölt ételek** szűrőb
 - A szülői mód két perc tétlenség vagy alkalmazásváltás után visszazár. Öt hibás kód után 30 másodperc a várakozás. A profilváltás szabad. Az egyik gyerek a másik naplóját is láthatja.
 - Telefoncsere vagy böngészőadat-törlés előtt válaszd a **Szülői sarok → Biztonsági mentés** menüt. Mentsd el az egyszeri hosszú kulcsot például jelszókezelőbe, majd töltsd le a hozzá tartozó `.kapi` fájlt. Minden fájl saját kulcsot kap. A két részt külön őrizd. Az állomány az összes profilt tartalmazza. A PIN nem kerül a fájlba.
 - A célkészüléken először állíts be PIN-t. A **Visszaállítás fájlból** gomb után válaszd ki a mentést, majd add meg a hosszú kulcsot. Ellenőrizd a profilok számát. Az utolsó PIN-es megerősítés lecseréli a teljes helyi állást. A helyi PIN változatlan. Az állások nem egyesülnek. Ha ott már volt játékállás, előbb arról is készíts külön másolatot.
+- A **Szülői sarok → App alaphelyzetbe állítása** két külön megerősítést kér, a másodikban a **TÖRLÉS** szót kell beírni. Ez eltávolítja az app saját helyi kulcsait, köztük a PIN-t és a naplót.
 - Ha ugyanazt a webhelyet és böngészőprofilt használod, a 4.0 tovább használja a 3.0 mentését (`kapiliget.family.v3`), és ennek hiányában felismeri a régebbi verziókat is. A 2.0 kulcsát és a régi prototípusét nem törli. A korábbi tételekhez hiányzó napszakot a játék ismeretlenként jelöli. A korábbi napi jutalom egyetlen jóváírásként marad meg. A játék a 2.0-ból és 3.0-ból exportált mentéseket is fogadja.
 - Új webcímre vagy telefonra váltás előtt **a még működő korábbi példányból** készíts biztonsági mentést. A HTML feltöltése önmagában nem viszi át a telefonon tárolt adatokat.
 - Privát böngészőablak bezárásakor vagy webhelyadatok törlésekor elveszhet a helyi állás. A közvetlenül megnyitott HTML fájl tárhelykezelése böngészőfüggő. Online szinkronizálás nincs.

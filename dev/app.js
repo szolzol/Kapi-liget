@@ -1,7 +1,7 @@
 const $=q=>document.querySelector(q);
 const KEY='kapiliget.family.v3', V2='kapiliget.family.v2', PREV='kapiliget.prototype.v1';
 const modal=$('dialog'),inside=$('#inside');
-let data=startState(),raw=null,day=today(),meal=clock().meal,tab='home',toastTimer,animId,reading=false,viewDay=day;
+let data=startState(),raw=null,day=today(),meal=clock().meal,entryMeal=meal,tab='home',toastTimer,animId,reading=false,viewDay=day;
 let query='',group='',sort='gyakori',category=0,editId='',pageLimit=18;
 let busy=false,gateToken=0,adultUntil=0;
 const me=()=>data.profiles[data.who];
@@ -69,7 +69,7 @@ function save(change){
 function move(where,reset=true){
  dismissNotice();
  tab=me()?where:'empty';adultUntil=0;exitModal();
- if(reset){editId='';viewDay=day;query='';group='';pageLimit=18}
+ if(reset){editId='';entryMeal=meal;viewDay=day;query='';group='';pageLimit=18}
  draw();window.scrollTo(0,0);
 }
 function draw(){
@@ -82,7 +82,7 @@ function draw(){
  const s=state();
  $('header').innerHTML=btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+
  '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame',aria(s.stars+' csillag, kincsek'))+
- btn('energy',icon('bolt',28)+s.energy,'power frame',aria(s.energy+' energia · '+s.streak+' nap'))+
+ btn('streak',icon('sun',28)+s.streak,'power frame',aria(s.streak+' egymást követő egészséges nap'))+
  btn('adult',icon('lock',26)+(s.pending.length?`<span class="badge">${s.pending.length}</span>`:''),'pin frame',aria('Szülői sarok'));
  $('nav').innerHTML=[['home','home','Otthon'],['book','book','Napló'],['chest','chest','Kincsek'],['hobbies','learn','Tanulás']].map(([key,ico,title])=>btn(key,icon(ico,32)+title,'',tab===key?'aria-current="page"':'')).join('');
  if(tab==='home'){

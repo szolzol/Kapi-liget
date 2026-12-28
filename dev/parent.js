@@ -39,10 +39,30 @@ function adultHome(){
  '<h3>Profilok</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
  btn('addProfile','Új profil','action green')+
  '<h3>Ételek</h3>'+btn('pantry',icon('basket',28)+'Ételtár kezelése','action green')+
+ '<h3>Jóváhagyás</h3>'+btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action '+(data.requireApproval===false?'lav':'green'),'aria-pressed="'+(data.requireApproval!==false)+'"')+
  '<h3>Felolvasás</h3>'+sub('Tartsd az ujjad a gombon vagy képen egy kicsit! A felolvasáshoz a készülékre telepített magyar beszédhang szükséges.')+
  '<h3>Mentés és védelem</h3>'+btn('backup','Biztonsági mentés')+btn('restore','Visszaállítás fájlból')+
  btn('changePin',icon('lock',22)+'PIN módosítása')+
- sub('Az adatok ebben a böngészőben maradnak. A helyi PIN gyerekzár. A webhely adatainak törlése a játékállást is törli.')+btn('close','Bezárás','action lav')+sub('Készítette: Szoleczki Zoltán'))
+ sub('Az adatok ebben a böngészőben maradnak. A helyi PIN gyerekzár. A webhely adatainak törlése a játékállást is törli.')+
+ btn('reset',icon('retry',24)+'App alaphelyzetbe állítása','action pink')+btn('close','Bezárás','action lav')+sub('Készítette: Szoleczki Zoltán'))
+}
+function confirmReset(){
+ pop(heading('Minden helyi adat törlése?')+icon('bin',54)+
+ '<p>A profilok, naplók, PIN, beállítások és a bemutató állapota törlődik erről a böngészőről.</p>'+
+ btn('resetStep2','Tovább a második megerősítéshez','action pink')+back('adminBack','Mégse'))
+}
+function confirmResetWord(){
+ pop(heading('Végleges törlés')+'<p>A folytatáshoz írd be pontosan: <strong>TÖRLÉS</strong></p>'+
+ `<form id="resetForm">${label('Megerősítő szó','<input name="confirm" autocomplete="off" maxlength="6" required>')}<p class="error" role="alert"></p>${okButton('Mindent törlök')}</form>`+back('adminBack','Mégse'));
+ $('#resetForm').onsubmit=ev=>{
+  ev.preventDefault();
+  const form=ev.currentTarget,input=form.elements.confirm,error=form.querySelector('.error');
+  if(input.value!=='TÖRLÉS'){error.textContent='A törléshez írd be pontosan: TÖRLÉS';input.focus();return}
+  try{
+   for(const key of [KEY,V2,PREV,ONBOARD])localStorage.removeItem(key);
+   location.reload()
+  }catch(e){error.textContent='Nem sikerült törölni az adatokat. A böngésző tárhelye nem változott teljesen.'}
+ }
 }
 function protectedView(fn){
  if(modal.open&&Date.now()<adultUntil){adultUntil=Date.now()+120000;fn()}
@@ -53,14 +73,12 @@ function radio(name,k,text,active,caption){
 }
 function editProfile(i,petOnly=false){
  const existing=data.profiles[i],p=existing||profile('','',icons[data.profiles.length%icons.length]);
- const date=p.birthday?.split('-')||[];
+ const currentYear=Number(day.slice(0,4)),years=Array.from({length:currentYear-1900+1},(_,j)=>currentYear-j);
  pop(heading(petOnly?'A kapibarám':existing?'Profil szerkesztése':'Új profil')+
  (petOnly?stage():'')+
  `<form id="profileForm">${petOnly?'':label('Gyermek neve',`<input name="name" maxlength="24" required value="${esc(p.name)}">`)+
- label('Születési év',`<input name="year" type="number" min="1900" max="${day.slice(0,4)}" required inputmode="numeric" value="${p.year||''}">`)+
- sub('A pontos korhoz a hónap és a nap is megadható.')+
- `<div class="cols">${label('Hónap',`<input type="number" name="month" inputmode="numeric" min="1" max="12" value="${date[0]||''}">`)}${label('Nap',`<input type="number" name="date" inputmode="numeric" min="1" max="31" value="${date[1]||''}">`)}</div>
- <h3>Ovis jel</h3><div class="signs">${icons.map((ic,i)=>radio('icon',ic,icon(ic,33),ic===p.icon,signNames[i])).join('')}</div>`}
+ label('Születési év',`<select name="year" required><option value="">Válassz évet</option>${years.map(year=>`<option value="${year}" ${year===p.year?'selected':''}>${year}</option>`).join('')}</select>`)+
+ '<h3>Jelem</h3><div class="signs">'+icons.map((ic,i)=>radio('icon',ic,icon(ic,33),ic===p.icon,signNames[i])).join('')+'</div>'}
  ${label('Kapibara beceneve',`<input name="pet" required maxlength="20" value="${esc(p.pet)}">`)}
  <h3>Szőrszín</h3><div class="colors">${furs.map((s,k)=>radio('fur',k,`<i class="oval" style="background:${coats[k][0]}"></i><small>${s}</small>`,k===p.fur,s)).join('')}</div>
  <p class="error" role="alert"></p>${okButton('Mentés')}</form>`+
@@ -78,15 +96,9 @@ function editProfile(i,petOnly=false){
   if(!changes.pet){error.textContent='Adj nevet a kapibarának!';return}
   if(!petOnly){
    const year=Number(v.year),name=v.name.trim();
-   if(!name||!Number.isInteger(year)){error.textContent='Ellenőrizd a nevet és az évet!';return}
+   if(!name||!Number.isInteger(year)||year<1900||year>currentYear){error.textContent='Ellenőrizd a nevet és az évet!';return}
    if(data.profiles.some((other,j)=>i!==j&&norm(other.name)===norm(name))){error.textContent='Ilyen név már van. Válassz másikat!';return}
-   let birthday=null;
-   if(v.date||v.month){
-    birthday=[v.month,v.date].map(n=>n.padStart(2,'0')).join('-');
-    const full=year+'-'+birthday,d=new Date(full+'T12:00Z');
-    if(!v.date||!v.month||!Number.isFinite(+d)||d.toISOString().slice(0,10)!==full||full>day){error.textContent='Ellenőrizd a születésnapot!';return}
-   }
-   Object.assign(changes,{name,year,birthday,icon:v.icon})
+   Object.assign(changes,{name,year,birthday:null,icon:v.icon})
   }
   if(save((active,d)=>{
     if(existing)Object.assign(d.profiles[i],changes);

@@ -7,7 +7,7 @@ function validFamily(d){
  const unique=a=>new Set(a).size===a.length;
  const items=xs=>Array.isArray(xs)&&xs.every(k=>Number.isInteger(k)&&inRange(k,0,shop.length-1))&&unique(xs);
  const nat=n=>Number.isSafeInteger(n)&&n>=0;
- if(!d||d.ver!==3||!Array.isArray(d.profiles)||!Array.isArray(d.custom)||!nat(d.who)||d.who>=Math.max(1,d.profiles.length)||!Array.isArray(d.hidden)||!unique(d.hidden))return false;
+ if(!d||d.ver!==3||!Array.isArray(d.profiles)||!Array.isArray(d.custom)||!nat(d.who)||d.who>=Math.max(1,d.profiles.length)||!Array.isArray(d.hidden)||!unique(d.hidden)||d.requireApproval!==undefined&&typeof d.requireApproval!=='boolean')return false;
  const seen=new Set([...Object.keys(foodById),'legacy']);
  const validRecord=f=>txt(f.name,40)&&Object.hasOwn(foodById,f.ico)&&categories.includes(f.group)&&['db','adag','szelet','pohár','kanál','szem','tojás'].includes(f.unit)&&['g','ml'].includes(f.base)&&inRange(f.size,.1,5000)&&inRange(f.k,0,1000)&&(f.pr===null||inRange(f.pr,0,100))&&inRange(f.fv,0,1)&&f.recipe==null;
  if(!unique(d.custom.map(f=>f.id)))return false;
@@ -22,12 +22,12 @@ function validFamily(d){
   if(p.year!==null&&(!Number.isInteger(p.year)||!inRange(p.year,1900,9999))||p.birthday!==null&&(!txt(p.birthday,5)||!date(p.year+'-'+p.birthday)))return false;
   if(!nat(p.seed)||!nat(p.spent)||!items(p.owned)||!Array.isArray(p.wear)||p.wear.length!==kinds.length||!p.wear.every((v,i)=>v===null||p.owned.includes(v)&&shop[v].group===i))return false;
   if(!p.learned||typeof p.learned!=='object'||Array.isArray(p.learned)||!Object.entries(p.learned).every(([k,v])=>Object.hasOwn(hobbies,k)&&date(v)))return false;
-  if(!Array.isArray(p.credit)||!p.credit.every(k=>txt(k,12)&&date(k.slice(0,10))&&/^#[012]$/.test(k.slice(10)))||!Array.isArray(p.entries)||!unique(p.entries.map(e=>e?.id)))return false;
+  if(!Array.isArray(p.credit)||!p.credit.every(k=>txt(k,12)&&date(k.slice(0,10))&&/^#[012]$/.test(k.slice(10)))||p.creditStars!==undefined&&!nat(p.creditStars)||!Array.isArray(p.entries)||!unique(p.entries.map(e=>e?.id)))return false;
   if(p.activity!==null&&(!Object.hasOwn(p.learned,p.activity)||typeof p.activity!=='string'))return false;
-  if(p.course!==null&&(!date(p.course.start)||typeof p.course.id!=='string'||!Object.hasOwn(hobbies,p.course.id)||p.learned[p.course.id]))return false;
+  if(p.course!==null&&(!date(p.course.start)||typeof p.course.id!=='string'||!Object.hasOwn(hobbies,p.course.id)||p.learned[p.course.id]||p.course.startedAt!==undefined&&(!Number.isSafeInteger(p.course.startedAt)||p.course.startedAt<0)))return false;
   for(const e of p.entries){
    if(![-1,0,1,2].includes(e.meal)||e.snapshot&&(!validRecord(e.snapshot)||e.food!==e.snapshot.id))return false;
-   if(!e||!id(e.id)||!seen.has(e.food)||!date(e.day)||typeof e.approved!=='boolean'||typeof e.noReward!=='boolean'||!['count','base'].includes(e.mode))return false;
+   if(!e||!id(e.id)||!seen.has(e.food)||!date(e.day)||typeof e.approved!=='boolean'||typeof e.noReward!=='boolean'||!['count','base'].includes(e.mode)||e.rewardStars!==undefined&&![0,1,3].includes(e.rewardStars)||e.createdAt!==undefined&&(!Number.isSafeInteger(e.createdAt)||e.createdAt<0))return false;
    if(e.amount!==null&&(!inRange(e.amount,.0001,100000)||e.food==='legacy'))return false;
   }
  }
@@ -44,7 +44,7 @@ async function archiveKey(code,use){
  return crypto.subtle.importKey('raw',bytes,'AES-GCM',false,[use])
 }
 async function exportFamily(d,code){
- const {ver,profiles,who,custom,hidden}=d,model={ver,profiles,who,custom,hidden};
+ const {ver,profiles,who,custom,hidden}=d,model={ver,profiles,who,custom,hidden,requireApproval:d.requireApproval!==false};
  if(!validFamily(model))throw Error();
  const key=await archiveKey(code,'encrypt'),iv=crypto.getRandomValues(new Uint8Array(12));
  const body=new TextEncoder().encode(JSON.stringify(model));
@@ -57,7 +57,7 @@ async function importFamily(bytes,code){
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(4,16)},key,bytes.slice(16));
  const d=upgrade(JSON.parse(new TextDecoder().decode(raw)));if(!validFamily(d))throw Error();
  const {ver,profiles,who,custom,hidden}=d;
- return {ver,profiles,who,custom,hidden}
+ return {ver,profiles,who,custom,hidden,requireApproval:d.requireApproval!==false}
 }
 function backupPanel(){
  const code=makeKey();

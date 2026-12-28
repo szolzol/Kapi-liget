@@ -1,19 +1,25 @@
 /* A szereplő, az étkezések és a tanulás */
 .home .row{gap:7px}.home .petname{flex:1;max-width:none;min-width:0}.home .row .speak{margin-left:0}
+.scene.homeScene{height:min(33dvh,250px);max-height:none;min-height:0;aspect-ratio:auto;flex:none}
+.scene.homeScene canvas{width:auto;height:100%;aspect-ratio:4/3;left:50%;right:auto;transform:translateX(-50%)}
 .furPick{border:2px solid var(--ink);box-shadow:0 2px var(--ink);background:#f5e1ff;flex:none}
 .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .coat{flex-direction:column;gap:3px;background:#fff2d6;padding:6px 0;border:2px solid #d5bdad;position:relative;font-size:.94rem}
 .coat canvas{width:100%;image-rendering:pixelated}.coat[aria-pressed=true]{background:#bcf3a5;border-color:var(--ink);box-shadow:0 2px var(--ink)}
 .home .big{gap:9px;min-height:62px;font-size:1.39rem;letter-spacing:-.02em}
+.home .big.green{background:var(--leaf);box-shadow:inset 0 4px #d8f8c5,inset 0 -5px #83cb64,0 4px var(--ink)}
 .feed{display:grid;gap:10px}
 .prize,.stepIndex{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#fff4c2;border:2px solid var(--ink);border-radius:11px;padding:4px 7px;font-size:.98rem;letter-spacing:0;font-weight:800;-webkit-text-stroke:0}
 .prize.paid{font-size:.87rem;background:#efedef;color:#584f59;border-color:#716576;padding-inline:5px}
 .earnedHint,.rewardNote{font-size:.9rem;line-height:1.24;text-align:center;color:#665360}
 .rewardNote{display:flex;align-items:center;gap:9px;border-radius:12px;padding:10px 12px;color:#613a2a;background:#ffedb9;text-align:left}
 .rewardNote.paid{background:#e8e5e5;color:#514553}
-.meals span{font-size:.9rem;gap:4px;padding-block:5px}
+.meals button{flex:1;min-width:0;min-height:48px;flex-direction:column;gap:0;padding:3px 1px;border-radius:12px}
+.meals button span{display:inline;flex:none;min-height:0;padding:0;background:transparent;border-radius:0;color:inherit;font-size:.84rem;line-height:1.05}
+.meals button small{display:flex;align-items:center;gap:2px;font-size:.74rem;line-height:1.1}
+.mealPotential{font-size:.9rem;color:#704b20;white-space:nowrap}
 .meals .fed,.meals .fed.current{background:#d1f6b6;color:#285221}
-.meals .waiting,.meals .waiting.current{background:#ffd4d4;color:#86273b}
+.meals .waiting,.meals .waiting.current{background:#ffe5a7;color:#704b20}
 .meals .future{background:#eae7e4;color:#6b6469}
 .meals .current{box-shadow:inset 0 0 0 2px var(--ink)}
 .studyIntro{display:flex;align-items:center;gap:11px;padding:13px;background:#ffe4eb;border-radius:16px}
@@ -73,11 +79,11 @@
  .home{gap:9px;padding-block:9px 12px}
  .home .big{min-height:53px;padding-block:5px}
  .home .adventure{padding-block:6px;min-height:65px}
- .scene{max-height:34dvh}
- .scene canvas{width:auto;max-width:100%;margin-inline:auto}
- .meals span{min-height:31px;padding-block:4px}
+ .scene.homeScene{height:min(31dvh,210px)}
+ .scene.homeScene canvas{max-width:100%}
  .earnedHint{font-size:.8rem}
  .coach h2{margin-block:6px}.coach p{margin-bottom:10px}
 }
 @media(max-height:580px){.coach{padding:6px 12px 10px}.tourHead{padding-bottom:4px}.coach h2{font-size:1.1rem}.coach p{font-size:.92rem}}
+@media(max-width:365px){.meals button span{font-size:.75rem}.meals button small{font-size:.68rem}.mealPotential{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.beam,.beam:after,.coach>div,#toast{animation:none!important;transition:none!important}}

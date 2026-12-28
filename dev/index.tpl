@@ -3,7 +3,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff9e9">
-<title>Kapi-liget • Kalandok a tónál</title>
+<title>Kapi-liget • Tanulás a tónál</title>
 <!-- Nunito Bold | __OFL__ -->
 <style>__STYLE__</style>
 <body>

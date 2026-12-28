@@ -77,8 +77,9 @@ function editFood(o,f){
  for(const p of o.profiles)for(const e of p.entries)if(e.food===f.id&&!e.snapshot)e.snapshot=snapshot(extract(o,f.id));
  o.custom=o.custom.filter(x=>x.id!==f.id);o.custom.push(f);
 }
-function selectFoods(o,query,group,sort,p){
+function selectFoods(o,query,group,sort,p,day=null,meal=null,except=''){
  const q=norm(query),freq=new Map(),latest=new Map();
+ const used=day===null||meal===null?null:new Set(p.entries.filter(e=>e.day===day&&e.meal===meal&&e.id!==except).map(e=>e.food));
  // Az entries elején van a legfrissebb bevitel. Azonos sávban ez dönt.
  for(const e of p.entries){
   if(!e.approved)continue;
@@ -89,21 +90,24 @@ function selectFoods(o,query,group,sort,p){
  const recency=new Map([...latest].sort((a,b)=>b[1]-a[1]).map(([id],i)=>[id,i]));
  const recent=f=>recency.get(f.id)??Infinity;
  const delta=(a,b)=>sort==='recent'?recent(a)-recent(b):sort==='gyakori'?(freq.get(b.id)||0)-(freq.get(a.id)||0):0;
- return catalog(o).filter(f=>!o.hidden.includes(f.id)&&(!group||group===f.group||group==='Saját'&&f.src==='family')&&norm(f.name+' '+(aliases[f.id]||'')+' '+f.group).includes(q))
+ return catalog(o).filter(f=>!o.hidden.includes(f.id)&&(!used||!used.has(f.id))&&(!group||group===f.group||group==='Saját'&&f.src==='family')&&norm(f.name+' '+(aliases[f.id]||'')+' '+f.group).includes(q))
  .sort((a,b)=>delta(a,b)||(sort==='za'?-1:1)*a.name.localeCompare(b.name,'hu'));
 }
+function hasMealFood(p,id,day,meal,except=''){
+ return p.entries.some(e=>e.id!==except&&e.food===id&&e.day===day&&e.meal===meal)
+}
 function profile(name,pet,icon,year=null,fur=0){
- return {name,pet,icon,year,fur,entries:[],learned:{},owned:[],course:null,activity:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],birthday:null}
+ return {name,pet,icon,year,fur,entries:[],learned:{},owned:[],course:null,activity:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],creditStars:0,birthday:null}
 }
 function startState(){
- return {ver:3,rev:0,who:0,profiles:[profile('Gyermek','Kapi','berry')],pin:null,custom:[],hidden:['virsli'],attempts:0,wait:0}
+ return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,custom:[],hidden:['virsli'],attempts:0,wait:0}
 }
 function migrate(old){
  const d=startState();d.who=old.who;d.pin=old.pin||null;
  const map={cucumber:'c440',apple:'c539',drop:'water',carrot:'c432',bread:'c149',egg:'c753',berry:'c593',yogurt:'c674',jar:'legacy'};
  const gifts=[40,32,1,16,34],giftNames=['ball','bow','apple','paint','flower'];
  d.profiles=old.profiles.map((prev,j)=>{
-  let p=profile('Gyermek','Kapi',j===0?'berry':'flower');p.seed=3;
+  let p=profile('Én','Kapi',j===0?'berry':'flower');p.seed=3;
   p.entries=prev.entries.map(e=>({...e,food:map[e.food]||'legacy',noReward:!['cucumber','apple','drop','carrot','berry'].includes(e.food),amount:null,mode:'base',meal:-1}));
   p.owned=gifts.slice(0,prev.best);p.learned={...prev.learned};
   let active=gifts[giftNames.indexOf(prev.show)];if(p.owned.includes(active))p.wear[shop[active].group]=active;
@@ -114,28 +118,41 @@ function migrate(old){
 function upgrade(d){
  if(d.ver===3)return d;
  if(d.ver!==2)throw Error('Ismeretlen mentés');
- const v={...d,ver:3,hidden:d.showSausage?[]:['virsli']};delete v.showSausage;
+ const v={...d,ver:3,requireApproval:d.requireApproval!==false,hidden:d.showSausage?[]:['virsli']};delete v.showSausage;
  v.custom=d.custom.map(f=>({...f,ico:FOODS.find(item=>item.previousIcon===f.ico)?.id||'c1185'}));
  v.profiles=d.profiles.map(p=>({...p,course:null,activity:null,wear:[...p.wear,null,null,null],credit:p.credit.map(s=>s+'#0'),entries:p.entries.map(e=>({...e,meal:-1}))}));
  return v
 }
 const rewardKey=e=>e.day+'#'+Math.max(e.meal,0);
+function mealStars(p,key){
+ if(p.credit.includes(key))return 3;
+ const paid=p.entries.filter(e=>rewardKey(e)===key);
+ if(paid.some(e=>e.approved&&!e.noReward&&e.rewardStars===undefined))return 3;
+ const byFood=new Map();
+ for(const e of paid)if(Number.isInteger(e.rewardStars))byFood.set(e.food,Math.max(byFood.get(e.food)||0,e.rewardStars));
+ return Math.min(3,[...byFood.values()].reduce((total,stars)=>total+stars,0))
+}
+function earnedStars(p){
+ const keys=new Set([...p.credit,...p.entries.filter(e=>e.approved&&!e.noReward||e.rewardStars>0).map(rewardKey)]);
+ return (p.creditStars||0)+[...keys].reduce((total,key)=>total+mealStars(p,key),0)
+}
 function stats(p,day,meal=0){
  const days=new Set(p.entries.filter(e=>e.approved&&!e.noReward&&e.day<=day).map(e=>e.day));
  const periods=new Set(p.entries.filter(e=>e.approved&&!e.noReward&&e.day===day&&e.meal>=0).map(e=>e.meal));
+ const recorded=new Set(p.entries.filter(e=>e.day===day&&e.meal>=0).map(e=>e.meal));
  const awake=periods.has(meal);
  let cursor=days.has(day)?day:shift(day,-1),energy=0;
  while(days.has(cursor)){energy++;cursor=shift(cursor,-1)}
- const earned=new Set([...p.entries.filter(e=>e.approved&&!e.noReward&&e.day<=day).map(rewardKey),...p.credit]);
- const stars=p.seed+earned.size*3-p.spent;
+ const stars=p.seed+earnedStars(p)-p.spent;
  const learned=Object.keys(p.learned),lesson=learned.find(k=>p.learned[k]===day);
- return {days,awake,periods,night:meal<0,energy:energy*3,streak:energy,stars,lesson,learned,pending:p.entries.filter(e=>!e.approved)};
+ return {days,awake,periods,recorded,night:meal<0,energy:energy*3,streak:energy,stars,lesson,learned,pending:p.entries.filter(e=>!e.approved)};
 }
 function progress(p,day){
  if(!p.course)return null;
  const h=hobbies[p.course.id],{days}=stats(p,day);
  let next=p.course.start,points=0;
- while(next<=day&&days.has(next)&&points<h.need){next=shift(next,1);points+=3}
+ const qualifies=d=>days.has(d)&&!(d===p.course.start&&Number.isFinite(p.course.startedAt)&&!p.entries.some(e=>e.day===d&&e.approved&&!e.noReward&&Number.isFinite(e.createdAt)&&e.createdAt>=p.course.startedAt));
+ while(next<=day&&qualifies(next)&&points<h.need){next=shift(next,1);points+=3}
  return {h,points,next,broken:next<day&&points<h.need,done:points>=h.need}
 }
 function advance(p,day){
@@ -144,29 +161,32 @@ function advance(p,day){
  p.learned[c.h.id]=day;p.activity=c.h.id;p.course=null;
  return true
 }
-function startLesson(p,id,day,late=false){
+function startLesson(p,id,day,late=false,startedAt=Date.now()){
  if(!Object.hasOwn(hobbies,id)||p.learned[id])return false;
  if(p.course?.id===id&&!progress(p,day).broken)return false;
  const s=stats(p,day);
- p.course={id,start:s.lesson||(late&&!s.days.has(day))?shift(day,1):day};
+ p.course={id,start:s.lesson||(late&&!s.days.has(day))?shift(day,1):day,startedAt};
  return true
 }
 function approve(p,id,day=today()){
  const e=p.entries.find(x=>x.id===id);
  if(!e||e.approved)return false;
+ if(e.rewardStars===undefined)e.rewardStars=e.noReward?0:1;
  e.approved=true;advance(p,day);return true;
 }
-function preserveSpent(p,day){
- // Az étkezéssel szerzett, már elköltött csillagokat megőrizzük egyszer.
- const paid=new Set([...p.credit,...p.entries.filter(e=>e.approved&&!e.noReward).map(rewardKey)]);
- if(p.seed+3*paid.size<p.spent&&!paid.has(day))p.credit.push(day);
+function preserveSpent(p){
+ const balance=p.seed+earnedStars(p)-p.spent;
+ if(balance<0)p.creditStars=(p.creditStars||0)-balance;
 }
 function revise(p,id,changes){
  const e=p.entries.find(e=>e.id===id);if(!e)return false;
- const old=rewardKey(e), protect=e.approved&&!e.noReward;
+ if(changes&&hasMealFood(p,changes.food||e.food,e.day,e.meal,id))return false;
+ const protect=e.approved&&!e.noReward;
+ if(changes&&e.approved&&e.noReward&&changes.noReward===false)delete e.rewardStars;
+ if(changes&&e.approved&&e.rewardStars===undefined)e.rewardStars=protect?3:0;
  if(!changes)p.entries=p.entries.filter(a=>a.id!==id);
  else Object.assign(e,changes,{approved:false});
- if(protect)preserveSpent(p,old);
+ if(protect)preserveSpent(p);
  return true
 }
 function buy(p,id,day){

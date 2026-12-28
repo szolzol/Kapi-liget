@@ -11,7 +11,9 @@ function icon(type, size=32) {
  switch(type){
  case 'smile':case 'sad':{
   const happy=type==='smile';oval(2,2,14,14,happy?a:p);oval(3,2,12,11,happy?'#bcf681':'#ffb3af');
-  rect(5,6,2,3,ink);rect(11,6,2,3,ink);rect(4,9,2,1,happy?v:r);rect(12,9,2,1,happy?v:r);
+  if(happy){rect(4,7,1,1,ink);rect(5,6,2,1,ink);rect(7,7,1,1,ink);rect(10,7,1,1,ink);rect(11,6,2,1,ink);rect(13,7,1,1,ink)}
+  else{rect(5,6,2,3,ink);rect(11,6,2,3,ink)}
+  rect(4,9,2,1,happy?v:r);rect(12,9,2,1,happy?v:r);
   rect(7,happy?12:10,4,1,ink);rect(6,11,1,1,ink);rect(11,11,1,1,ink);break}
  case 'clock':oval(2,2,14,14,'#928e98');oval(3,3,12,12,'#fcfaf3');rect(8,5,2,5,ink);rect(10,9,3,2,ink);break;
  case 'paid':{

@@ -17,15 +17,16 @@ function msg(message,pic='check',ms=4800,help=false){
 function howItWorks(){
  const parent=modal.open&&adultUntil>Date.now();
  const sections=[
-  ['lock','Egy felnőtt kezdi','A lakatnál állítsatok be egy 4–6 jegyű szülői PIN-t. Itt vehettek fel új profilt is. A bal felső ovis jellel válasszátok ki, ki játszik.'],
-  ['basket','Mit ettél?','Reggel 7-től 11-ig a reggelit, 11-től 16-ig az ebédet, 16-tól 21-ig a vacsorát írhatod be. Válassz ételt és mennyiséget, majd mutasd meg egy szülőnek! A naplóban később javíthatjátok is.'],
-  ['smile','Mit jelentenek az arcok?','A zöld mosoly azt jelzi, hogy van jóváhagyott kalandétel. A piros arc azt, hogy még nincs. A szürke óra egy későbbi étkezést jelez. Este kilenctől reggel hétig Kapi alszik.'],
-  ['star','Mikor jár csillag?','Egy új játékos 10 csillaggal indul. A szülő által jóváhagyott első kalandétel reggel, délben és este is 3 csillagot érhet. A szürke csillag azt jelenti, hogy az étkezésért már járt jutalom. További ételeket is beírhatsz.'],
-  ['bolt','Hogyan tanul Kapi?','A Tanulás fülön nézz meg egy bemutatót, majd válaszd az „Ezt tanulom!” gombot. Minden egymást követő napon egy jóváhagyott kalandétel 3 energiát ér. A gitározás 9 energia, vagyis három ilyen nap. A mai nap már beleszámíthat.'],
-  ['learn','Mi lesz, ha kimarad egy nap?','A Mai kaland mutatja, hol tartasz. Egy teljes nap kihagyása után újrakezdheted, vagy másik kalandot választhatsz. Amit Kapi már tud, azt megőrzi. A Már tudom részből válaszd ki, mit mutasson étkezés után.'],
-  ['chest','Hogyan öltöztethetem fel?','A palettával válassz bundát. A Kincsekben próbáld fel a ruhákat, és válassz egy-egy kedvencet mind a hat kategóriából! A Tavacska kezdettől a tiéd.'],
+  ['lock','Egy felnőtt kezdi','A Szülői sarokban állítsatok be 4–6 jegyű PIN-t. A jóváhagyás alapból PIN-es, és itt lehet kikapcsolni vagy visszakapcsolni. Ugyanitt található az app kétszeres megerősítést kérő törlése.'],
+  ['home','Főképernyő','A rövidebb főképernyőn együtt látszik az étkezés, a napi tanulás és a sorozat. Az alsó menüből eléred a naplót, a kincseket és a Tanulást.'],
+  ['profiles','Profil és Kapi','Új játékban az alapnév „Én”, Kapi neve pedig „Kapi”. A profilban csak a születési évet kell kiválasztani; a jeled neve „Jelem”. A főképernyő ceruzájával Kapi nevét és bundáját is szerkesztheted.'],
+  ['basket','Étel rögzítése','Reggel 7-től 11-ig a reggelit, 11-től 16-ig az ebédet, 16-tól 21-ig a vacsorát rögzítheted. Még aznap a korábbi étkezési sávra koppintva oda is felvihetsz ételt. Ugyanazt az ételt ugyanahhoz az étkezéshez csak egyszer lehet hozzáadni.'],
+  ['smile','Mit jelentenek a jelzések?','A zöld mosoly azt jelzi, hogy az étkezéshez már rögzítettél valamit; a csillag csak jóváhagyás után jár. A sárga sávban még rögzíthetsz ételt, a szürke óra későbbi étkezést jelez. Este 9 és reggel 7 között Kapi alszik.'],
+  ['star','Mikor jár csillag?','Egy új játékos 10 csillaggal indul. Minden étkezésben legfeljebb 3 különböző, jutalmazható étel adhat 1-1 csillagot. Így naponta legfeljebb 9 csillag szerezhető; az adag mennyisége nem változtat a jutalmon.'],
+  ['learn','Hogyan tanul Kapi?','A Tanulás fülön válassz egy mozdulatot: a haladás 0-ról indul. Egy jóváhagyott, jutalmazható étel egy egymást követő egészséges napot ad. A szükséges napok száma a tevékenység kártyáján látszik; ha kimarad egy nap, újrakezdheted vagy válthatsz.'],
+  ['chest','Hogyan válasszak bundát?','A palettával azonnal választhatsz bundaszínt, a ceruzával pedig Kapi nevét és bundáját is szerkesztheted. A Kincsekben próbáld fel a ruhákat, és válassz kedvencet mind a hat kategóriából!'],
   ['sound','Olvasd fel nekem!','A hangszóró elmeséli, hogy van Kapi. Ha rajta tartod az ujjad egy gombon, hallhatod a nevét is. Ehhez a készüléken magyar beszédhang kell.'],
-  ['book','Szülőknek','Az Ételtárban állítható be, mely ételek adhatnak jutalmat. Az adag és a becsült kalória nem befolyásolja a jutalmat. A napló a böngészőben marad. Telefonváltás előtt készítsetek biztonsági mentést a Szülői sarokban.']
+  ['book','Szülőknek','Az Ételtárban állítható be, mely ételek adhatnak jutalmat. A napló a böngészőben marad; telefonváltás előtt készítsetek biztonsági mentést. Az app alaphelyzetbe állítása a profilokat, naplót és PIN-t is törli.']
  ];
  pop(heading('Hogyan működik?')+(me()?btn('tour','Képes bemutató','action gold'):'')+sections.map(([key,title,copy])=>
  '<section class="helpPart"><h3>'+icon(key,27)+title+'</h3><p>'+copy+'</p></section>').join('')+back(parent?'adminBack':'close',parent?'Vissza a szülői sarokba':'Bezárás'))
@@ -38,18 +39,18 @@ function firstVisit(){
 function beginTour(first=false){
  if(!me())return;
  dismissNotice();move('home');firstTour=first;stepNo=0;
- const p=me();
+ const p=me(),course=p.course&&hobbies[p.course.id],backfill=meal===2?'Vacsora idején a reggelihez vagy ebédhez is felvihetsz mai ételt.':meal===1?'Ebédidőben a reggelihez is felvihetsz mai ételt.':'Még aznap a korábbi étkezési sávra koppintva oda is felvihetsz ételt.';
  tourSteps=[
-  ['.scene','heart','Szia, '+p.pet+' vagyok!','Simogass meg egy koppintással! Megmutatom, hogyan tudunk együtt játszani.'],
-  ['header .name',p.icon,'Ki játszik?','Most '+p.name+' játszik. A saját ovis jeledre bökve átválthatsz a kapibarádra.'],
-  ['.home .row','palette','Válassz bundát!','A palettán válassz színt, a ceruzával adj új nevet. A hangszóró elmeséli, hogy vagyok.'],
-  ['.feed',meal<0?'moon':'basket',meal<0?'Most szundítok':'Mit ettél?',meal<0?'Reggel hétkor felkelek. Itt tudod majd kiválasztani, mit reggeliztél.':'Bökj a sárga gombra! Válaszd ki az étel képét, és mutasd meg, mennyit ettél.'],
-  ['header .pin','lock','Most jön a szülő','Kérj meg egy felnőttet, hogy a titkos számaival hagyja jóvá az étkezést. A szülő itt állíthatja be a PIN-t.'],
-  ['.meals','smile','Három étkezés','A zöld mosoly azt jelenti, hogy megvan az étkezés. A piros arc még vár. A szürke óra későbbi étkezést mutat.'],
+  ['.scene','heart','Szia, '+p.pet+' vagyok!','A rövidebb főképernyőn együtt találod az étkezést és a tanulást. Simogass meg egy koppintással!'],
+  ['header .name',p.icon,'Ki játszik?','Most '+p.name+' játszik. A jeledre bökve válthatsz profilt.'],
+  ['.home .row','palette','Válassz bundát!','A palettán válassz színt, a ceruzával Kapi nevét és bundáját is szerkesztheted. A hangszóró elmeséli, hogy vagyok.'],
+  ['.feed',meal<0?'moon':'basket',meal<0?'Most szundítok':'Mit ettél?',meal<0?'Reggel hétkor felkelek. Napközben itt tudsz ételt rögzíteni.':'Bökj a gombra! Válaszd ki az étel képét, és mutasd meg, mennyit ettél. '+backfill],
+  ['header .pin','lock','Most jön a szülő','A szülő itt állíthat be PIN-t és kapcsolhatja ki vagy be a jóváhagyást. Ha a PIN-es jóváhagyás ki van kapcsolva, a gomb felirata „Tényleg megettem!”. Az app törléséhez két külön megerősítés kell.'],
+  ['.meals','smile','Három étkezés','A zöld mosoly jelzi, hogy valami már rögzítve van. A sárga sávban ételt adhatsz hozzá; még aznap a korábbi étkezés is megnyitható.'],
   ['nav [data-go="book"]','book','Az én naplóm','Itt látod, mit ettél. Ha valamit másképp írtál be, egy felnőttel kijavíthatod.'],
-  ['nav [data-go="hobbies"]','learn','Mit tanuljak?','Nézd meg a mozdulatokat, és válassz egy kalandot! Minden kalandnap 3 energiát ér.'],
-  ['.home .adventure','bolt','Mai kaland','Itt láthatod, hogy haladok. Például három egymást követő kalandnap alatt megtanulok gitározni.'],
-  ['nav [data-go="chest"]','chest','Kincsek várnak!','Minden étkezésért egyszer kaphatsz 3 csillagot. Itt választhatsz ruhát, sapkát, sőt egy kiskedvencet is!']
+  ['nav [data-go="hobbies"]','learn','Mit tanuljak?','A Tanulás fülön nézd meg a mozdulatokat, és válassz egyet. A haladás 0-ról indul; a kártyán látod, hány egymást követő egészséges nap kell.'],
+  ['.home .adventure','learn','Mai tanulás',course?'Most '+course.name+' van kiválasztva; '+(course.need/3)+' egymást követő egészséges nap kell hozzá.':'Itt láthatod a kiválasztott tanulást és a haladást. Még nem választottál tanulást.'],
+  ['nav [data-go="chest"]','chest','Kincsek várnak!','Itt választhatsz ruhát, sapkát és kiskedvencet. Egy étkezésben legfeljebb három különböző jutalmazható étel ad csillagot.']
  ];
  tour.showModal();document.documentElement.classList.add('touring');showStep()
 }
@@ -99,7 +100,7 @@ function finishTour(completed=true){
  if(!completed)return;
  try{localStorage.setItem(ONBOARD,'seen')}catch{}
  if(firstTour)msg('Étkezés, tanulás és kincsek egy helyen.','book',14500,true);
- else msg('Indulhat a kaland!','star')
+ else msg('Indulhat a tanulás!','star')
 }
 tour.addEventListener('cancel',e=>{e.preventDefault();finishTour()});
 tour.addEventListener('click',ev=>{

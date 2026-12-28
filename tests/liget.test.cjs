@@ -2,11 +2,11 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
 const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback'].map(s=>src(s+'.js')).join('\n')+
- ';return {FOODS,foodById,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,profile,startState,norm,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,makeKey,exportFamily,importFamily,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt}')();
+ ';return {FOODS,foodById,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,makeKey,exportFamily,importFamily,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const D='2026-12-28',p0=()=>profile('Minta','Málna','cloud',2022);
 const withSecondProfile=()=>{const d=startState();d.profiles.push(profile('Második','Kapi','flower'));return d};
-const e=(n=0,c='c544',amount=1,approved=true)=>({id:'s'+n,day:shift(D,-n),meal:0,food:c,amount,mode:'count',noReward:c==='water'||c==='virsli',approved});
+const e=(n=0,c='c544',amount=1,approved=true)=>({id:'s'+n,day:shift(D,-n),meal:0,food:c,amount,mode:'count',noReward:c==='water'||c==='virsli',approved,createdAt:100});
 function series(n){let p=p0();for(let i=0;i<n;i++)p.entries.push(e(i));return p}
 test('Budapest, éjfél, szökőnap, óraátállítás',()=>{
  assert.equal(today(new Date('2026-12-27T23:10:00Z')),D);
@@ -16,10 +16,12 @@ test('Budapest, éjfél, szökőnap, óraátállítás',()=>{
 test('Nincs profilok közti átjárás',()=>{
  const d=withSecondProfile(),[p,q]=d.profiles;p.entries.push(e());p.owned.push(0);assert.equal(stats(q,D).stars,10);assert.deepEqual(q.owned,[]);assert.ok(lib.validFamily(d));
 });
-test('Csak jóváhagyás után és étkezésenként egyszer jár 3 csillag',()=>{
+test('Csak jóváhagyás után jár csillag, az új jutalom ételenként egy',()=>{
  const p=p0();p.entries=[e(0,'water'),e(0,'virsli'),e(0,'c544',1,false)].map((a,i)=>({...a,id:'e'+i}));
  assert.deepEqual([stats(p,D).energy,stats(p,D).stars],[0,10]);assert.equal(approve(p,'e2'),true);assert.equal(approve(p,'e2'),false);
- p.entries.push(e(0,'c539',2));assert.deepEqual([stats(p,D).energy,stats(p,D).stars],[3,13])
+ assert.deepEqual([stats(p,D).energy,stats(p,D).stars],[3,11]);
+ p.entries.push({...e(0,'c539',2,false),id:'e3'});assert.equal(approve(p,'e3'),true);assert.equal(stats(p,D).stars,12);
+ const legacy=p0();legacy.entries=[e(0,'c539')];assert.equal(stats(legacy,D).stars,13)
 });
 test('Folytonosság a tegnapi napig, majd újrakezdés',()=>{
  const p=series(4);const t=stats(p,shift(D,1));assert.equal(t.energy,12);assert.equal(t.awake,false);assert.equal(advance(p,D),false);
@@ -30,10 +32,16 @@ test('Mind a 22 hobbi csak a megfelelő számú napon tanulható meg',()=>{
  assert.equal(lib.hobbyRows.length,22);
  for(const [id,,need] of lib.hobbyRows){
   const n=need/3,p=series(n),before=stats(p,D).stars;assert.equal(advance(p,D),false);
-  assert.ok(startLesson(p,id,shift(D,1-n)));assert.equal(advance(p,shift(D,-1)),false);
+  assert.ok(startLesson(p,id,shift(D,1-n),false,0));assert.equal(advance(p,shift(D,-1)),false);
   assert.equal(advance(p,D),true);assert.equal(startLesson(p,id,D),false);assert.equal(p.activity,id);
   assert.equal(stats(p,D).stars,before);assert.ok(stats(p,shift(D,6)).learned.includes(id))
  }
+});
+test('Az új tanulás 0-ról indul, a kiválasztása után rögzített mai étel már beleszámít',()=>{
+ const p=p0();p.entries=[{...e(),id:'before',createdAt:100}];
+ assert.ok(startLesson(p,'guitar',D,false,101));assert.equal(progress(p,D).points,0);
+ p.entries.push({...e(0,'c539',1,false),id:'after',createdAt:102});
+ assert.equal(approve(p,'after',D),true);assert.equal(progress(p,D).points,3)
 });
 test('Vásárlás, kategóriánként egy tárgy, ismételt költés kizárva',()=>{
  assert.equal(new Set(lib.shop.map(i=>i.name)).size,86);
@@ -75,6 +83,15 @@ test('Ékezetfüggetlen keresés, szűrés, gyakoriság és szülői étel',()=>
  p.entries.push(e());assert.equal(find('','','gyakori')[0].id,'c544');
  d.custom.push({...foodById.c544,id:'u5',name:'Teszt',src:'family',reward:true});assert.equal(find('','Saját')[0].name,'Teszt')
 });
+test('Egy étel étkezésenként egyszer vehető fel, más étkezésben újra választható',()=>{
+ const d=startState(),p=d.profiles[0];
+ p.entries=[{...e(0,'c539',1,false),id:'fruit',meal:1},{...e(0,'c544',1,false),id:'banana',meal:1}];
+ const lunch=selectFoods(d,'','','az',p,D,1),breakfast=selectFoods(d,'','','az',p,D,0);
+ assert.ok(!lunch.some(f=>f.id==='c539'||f.id==='c544'));
+ assert.ok(breakfast.some(f=>f.id==='c539'));assert.ok(breakfast.some(f=>f.id==='c544'));
+ assert.equal(lib.hasMealFood(p,'c539',D,1),true);assert.equal(lib.hasMealFood(p,'c539',shift(D,-1),1),false);
+ assert.equal(revise(p,'banana',{food:'c539'}),false);assert.equal(p.entries[1].food,'c544')
+});
 test('Születésnap és korosztályi határok',()=>{
  const p=p0();p.birthday='12-29';assert.equal(ageAt(p,D),3);assert.equal(ageAt(p,shift(D,1)),4);p.birthday=null;assert.equal(ageAt(p,D),4);
  assert.equal(reference(4).fv,250);assert.equal(reference(7).fv,350);assert.equal(reference(10).fv,400);
@@ -103,6 +120,11 @@ test('Mentés-visszaállítás, helyi PIN nélkül, hibás kulcs és sérült f�
  assert.deepEqual(r.profiles,d.profiles);assert.ok(!('pin' in r));await assert.rejects(lib.importFamily(bytes,lib.makeKey()));
  bytes[40]^=1;await assert.rejects(lib.importFamily(bytes,code));d.profiles[0].wear[0]=51;assert.equal(lib.validFamily(d),false)
 });
+test('Régi v3 mentésnél a PIN-jóváhagyás alapértelmezésben bekapcsolva marad',async()=>{
+ const d=startState();delete d.requireApproval;assert.ok(lib.validFamily(d));
+ const key=lib.makeKey(),restored=await lib.importFamily(await lib.exportFamily(d,key),key);
+ assert.equal(restored.requireApproval,true)
+});
 test('A három étkezés minden időhatára télen és nyáron budapesti idő szerint',()=>{
  for(const [month,offset] of [['12','+01:00'],['07','+02:00']]){
   for(const [time,index] of Object.entries({'00:00':-1,'06:59':-1,'07:00':0,'10:59':0,'11:00':1,'15:59':1,'16:00':2,'20:59':2,'21:00':-1,'23:59':-1})){
@@ -111,17 +133,20 @@ test('A három étkezés minden időhatára télen és nyáron budapesti idő sz
   }
  }
 });
-test('Napi három jutalom, étkezésváltáskor új hangulat, éjjel alvás',()=>{
- const p=p0();for(let i=0;i<3;i++){
+test('Étkezésenként legfeljebb 3 új csillag, naponta 9, éjjel Kapi alszik',()=>{
+ const p=p0(),foods=['c539','c544','c440'];
+ for(let i=0;i<3;i++){
   assert.equal(stats(p,D,i).awake,false);
-  for(let n=0;n<2;n++){const id='meal'+i+n;p.entries.push({...e(),meal:i,id,approved:false});assert.ok(approve(p,id,D))}
+  for(let n=0;n<3;n++){const id='meal'+i+n;p.entries.push({...e(0,foods[n],1,false),meal:i,id});assert.ok(approve(p,id,D))}
   const s=stats(p,D,i);assert.ok(s.awake);assert.equal(s.stars,10+3*(i+1));assert.equal(s.energy,3)
  }
+ p.entries.push({...e(0,'c471',1,false),meal:0,id:'over-cap'});assert.ok(approve(p,'over-cap',D));assert.equal(stats(p,D).stars,19);
+ assert.ok(lib.hasMealFood(p,'c539',D,0));assert.equal(lib.hasMealFood(p,'c539',shift(D,1),1),false);
  assert.equal(stats(p,D,-1).awake,false);assert.equal(stats(p,D,-1).night,true);
  assert.equal(stats(p,shift(D,1),0).awake,false)
 });
 test('Gitározás 9 energiával és 3 külön napon, a korábbi sorozattól függetlenül',()=>{
- const p=series(6);assert.ok(startLesson(p,'guitar',D));assert.equal(progress(p,D).points,3);
+ const p=series(6);assert.ok(startLesson(p,'guitar',D,false,0));assert.equal(progress(p,D).points,3);
  for(let i=1;i<=2;i++){const day=shift(D,i);p.entries.push(e(-i,'c544',1,false));assert.ok(approve(p,'s-'+i,day));if(i===1)assert.equal(progress(p,day).points,6)}
  assert.equal(p.learned.guitar,shift(D,2));assert.equal(p.course,null);assert.equal(p.activity,'guitar');
  startLesson(p,'garden',shift(D,2));assert.equal(progress(p,shift(D,2)).points,0)
@@ -136,7 +161,7 @@ test('Este 9 után indított tanulásnál étkezés hiányában a következő na
 });
 test('Késői jóváhagyás az eredeti étkezéshez tartozik',()=>{
  const p=p0();p.entries.push(e(0,'c539',1,false));approve(p,'s0',D);
- assert.equal(stats(p,D,1).awake,false);assert.equal(stats(p,D,0).awake,true);assert.equal(stats(p,D,2).stars,13)
+ assert.equal(stats(p,D,1).awake,false);assert.equal(stats(p,D,0).awake,true);assert.equal(stats(p,D,2).stars,11)
 });
 test('A gyári adat módosítása és törlése nem változtatja meg a történeti tápértéket',()=>{
  const d=withSecondProfile(),[p,q]=d.profiles;p.entries=[e()];q.entries=[e()];
@@ -175,7 +200,7 @@ test('Hat felszerelési hely és a spórolást igénylő hat kiskedvenc',()=>{
 });
 test('Új játékos 10 csillaggal indul, régi 3.0-s és 1.0-s állás kezdőkerete érintetlen marad',()=>{
  const d=startState(),fresh=p0();
- assert.equal(d.profiles.length,1);assert.equal(d.profiles[0].name,'Gyermek');assert.equal(d.profiles[0].pet,'Kapi');
+ assert.equal(d.profiles.length,1);assert.equal(d.profiles[0].name,'Én');assert.equal(d.profiles[0].pet,'Kapi');assert.equal(d.requireApproval,true);
  assert.equal(stats(fresh,D).stars,10);
  assert.equal(stats(d.profiles[0],D).stars,10);assert.equal(d.profiles[0].wear[4],null);
  assert.ok(buy(fresh,60,D));assert.equal(stats(fresh,D).stars,0);
@@ -183,7 +208,7 @@ test('Új játékos 10 csillaggal indul, régi 3.0-s és 1.0-s állás kezdőker
  const oldLoaded=lib.upgrade(old);assert.equal(oldLoaded.profiles[0].name,'Mentett');assert.equal(oldLoaded.profiles[0].pet,'Pihe');
  assert.equal(stats(oldLoaded.profiles[0],D).stars,3);
  const v1=lib.migrate({who:0,profiles:[{entries:[],best:0,learned:{}},{entries:[],best:0,learned:{}}]});
- assert.equal(v1.profiles.length,2);assert.equal(v1.profiles[0].name,'Gyermek');assert.equal(v1.profiles[1].name,'Gyermek');
+ assert.equal(v1.profiles.length,2);assert.equal(v1.profiles[0].name,'Én');assert.equal(v1.profiles[1].name,'Én');
  assert.equal(stats(v1.profiles[0],D).stars,3)
 });
 test('Étkezéssáv éjfél előtt és után, nappal függő és jóváhagyott étellel',()=>{
@@ -191,7 +216,7 @@ test('Étkezéssáv éjfél előtt és után, nappal függő és jóváhagyott �
  assert.deepEqual(strip(-1),['future','future','future']);
  assert.deepEqual(strip(0),['waiting','future','future']);
  p.entries.push(e(0,'water'),e(0,'c544',2,false));
- assert.deepEqual(strip(1),['waiting','waiting','future']);
+ assert.deepEqual(strip(1),['fed','waiting','future']);
  p.entries[1].approved=true;
  assert.deepEqual(strip(1),['fed','waiting','future']);
  assert.deepEqual(strip(-1,true),['fed','waiting','waiting']);
@@ -201,8 +226,8 @@ test('Az étkezés kiszürkített csillaga azonos a jutalomkönyvvel',()=>{
  const p=p0();p.entries=[e(0,'c539',1,false),{...e(),id:'e3',approved:false}];
  let r=lib.rewardInfo(p,D,0);assert.equal(r.earned,false);assert.equal(r.pending,true);
  approve(p,'s0',D);r=lib.rewardInfo(p,D,0);
- assert.equal(r.earned,true);assert.match(r.text,/már megkaptad/);
- approve(p,'e3',D);assert.equal(stats(p,D).stars,13);
+ assert.equal(r.earned,true);assert.equal(r.awarded,1);assert.equal(r.remaining,2);
+ approve(p,'e3',D);assert.equal(stats(p,D).stars,12);
  assert.equal(lib.rewardInfo(p,D,1).earned,false);
  p.credit.push(D+'#2');assert.equal(lib.rewardInfo(p,D,2).earned,true)
 });
@@ -219,10 +244,10 @@ test('Ételrendezés a saját jóváhagyott napló szerint, a későbbi étkezé
  d.hidden.push('c440');assert.equal(ids('recent')[0],'c471')
 });
 test('Felolvasás névvel, hangulattal, aktuális tanulással és hátralévő napokkal',()=>{
- const p=series(2);startLesson(p,'guitar',shift(D,-1));
+ const p=series(2);startLesson(p,'guitar',shift(D,-1),false,0);
  for(const [meal,word] of [[0,'boldog'],[1,'éhes'],[-1,'alszik']]){
   const copy=lib.narration(p,stats(p,D,meal),progress(p,D));
-  for(const wordOrName of [p.name,p.pet,word,'Gitározás','9 energiából 6','Még 1 kalandnap'])assert.ok(copy.includes(wordOrName),copy);
+  for(const wordOrName of [p.name,p.pet,word,'Gitározás','3 egészséges napból 2','Még 1 egymást követő egészséges nap'])assert.ok(copy.includes(wordOrName),copy);
   assert.ok(copy.endsWith('Egyél valami egészségeset ma is!'))
  }
  assert.match(lib.narration(p,stats(p,D),null),/választhatsz/)
@@ -248,5 +273,10 @@ test('Kiadási sablon és első indítás, nincs állandó migrációs sáv vagy
  assert.match(src('events.js'),/firstVisit\(\)/);
  assert.match(src('guide.js'),/localStorage.getItem\(ONBOARD\)/);
  assert.match(src('guide.js'),/setTimeout\(dismissNotice,ms\)/);
- assert.match(src('journey.js'),/preview\(p,true,id\)/)
+ assert.match(src('journey.js'),/preview\(p,true,id\)/);
+ assert.match(src('parent.js'),/Jelem/);assert.match(src('parent.js'),/name="year"/);
+ assert.doesNotMatch(src('parent.js'),/name="month"|name="date"|Ovis jel/);
+ assert.match(src('parent.js'),/resetStep2/);assert.match(src('parent.js'),/ONBOARD/);assert.match(src('diary.js'),/Tényleg megettem!/);
+ assert.match(src('guide.js'),/Mai tanulás/);assert.doesNotMatch(src('guide.js'),/Mai kaland|Gitározás 9 energia/)
+ assert.doesNotMatch(src('journey.js'),/Már kaptál 3 csillagot/)
 });

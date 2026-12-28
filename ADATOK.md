@@ -4,7 +4,7 @@
 
 A kijelzett kcal a jóváhagyott és ismert mennyiségű ételek becsült energiatartalma. A kihagyott ételek és az ismeretlen korábbi adagok nincsenek benne. A katalógus tudatosan válogatott, így a napló akár csak a nap egy részéről ad képet. A számokból nem érdemes eldönteni, hogy egy gyerek eleget evett-e.
 
-A WHO a teljes étrend összetételéről és változatosságáról ad ajánlást. Külön „egészséges kalória” kategóriát nem használunk. A játékban a választott ételkör és az adott nap szülői megerősítése számít. Azonos adag több vagy kevesebb energiával ugyanúgy egy kalandnapot érhet. A csillag és a villám sosem a kcal arányában jár.
+A WHO a teljes étrend összetételéről és változatosságáról ad ajánlást. Külön „egészséges kalória” kategóriát nem használunk. A játékban a választott ételkör és az adott nap szülői megerősítése számít. Azonos adag több vagy kevesebb energiával ugyanúgy egy egészséges napot érhet. Egy étkezésben legfeljebb három különböző, jutalmazható étel ad 1-1 csillagot; naponta legfeljebb kilenc szerezhető. A jutalom sosem a kcal arányában jár.
 
 ## Mi van a katalógusban?
 
@@ -40,7 +40,7 @@ A `pr` mező hiányos lehet, amikor csak nyomnyi vagy ismeretlen fehérjéről v
 
 ## Szülői korosztályi útmutató
 
-A születési év alapján a program a választott évben betöltött kort veszi. Hónappal és nappal a kiválasztott napig betöltött korra vált. A két mintaprofil életkora szándékosan nincs kitöltve. Az energiához 2–17, a fehérjéhez 2–10 éves kor között van hivatkozott táblázat. Az adatok tájékoztatóak, az alkalmazás nem ír elő étrendet.
+A profilűrlap csak a születési évet kérdezi. A program a kiválasztott évben betöltött kort veszi, nem gyűjt új születési hónapot vagy napot. Egy régi mentésben korábban megadott pontos születési dátum a régi profilban megmaradhat, amíg a profilt el nem mentik. Az új profilban az életkor szándékosan nincs kitöltve. Az energiához 2–17, a fehérjéhez 2–10 éves kor között van hivatkozott táblázat. Az adatok tájékoztatóak, az alkalmazás nem ír elő étrendet.
 
 | Életkor | Zöldség és gyümölcs együtt | Fehérje viszonyítási érték | Energia, lányok korcsoportos átlaga | Energia, fiúk korcsoportos átlaga |
 | --- | --- | --- | --- | --- |

@@ -5,6 +5,9 @@ document.addEventListener('click',ev=>{
  if(busy&&key!=='close')return;
  switch(key){
   case 'home':case 'book':case 'menu':case 'chest':case 'hobbies':move(key);break;
+  case 'meal':
+   if(Number.isInteger(i)&&i>=0&&i<meals.length&&i<=meal){entryMeal=i;editId='';move('menu',false)}
+   break;
   case 'close':exitModal();break;
   case 'speak':speak(b.dataset.say);break;
   case 'sleep':pop(heading('Szép álmokat!')+sub('Este kilenctől reggel hétig alszom.')+btn('book','Napló')+back('close','Rendben'));break;
@@ -21,6 +24,11 @@ document.addEventListener('click',ev=>{
    reading=false;window.speechSynthesis?.cancel();
    if(save((p,d)=>{d.who=i})){category=0;move('home')}break;
   case 'adult':gate('Profilok, ételtár és szülői beállítások.','Megnyitás',adultHome);break;
+  case 'approval':protectedView(()=>{
+   if(save((p,d)=>{d.requireApproval=d.requireApproval===false}))adultHome()
+  });break;
+  case 'reset':protectedView(confirmReset);break;
+  case 'resetStep2':protectedView(confirmResetWord);break;
   case 'adminBack':protectedView(adultHome);break;
   case 'addProfile':protectedView(()=>editProfile(-1));break;
   case 'profile':protectedView(()=>editProfile(i));break;
@@ -58,7 +66,7 @@ document.addEventListener('click',ev=>{
   case 'item':itemDialog(i);break;
   case 'buy':if(save(p=>buy(p,i,day))){move('home');msg('A tiéd! '+shop[i].name)}break;
   case 'equip':if(save(p=>toggle(p,i))){move('home');msg((me().wear[shop[i].group]===i?'Kiválasztva · ':'Elraktam · ')+shop[i].name,'chest')}break;
-  case 'energy':showEnergy();break;
+  case 'streak':showStreak();break;
   case 'lesson':lesson(k);break;
   case 'break':pop(heading('Folytassuk?')+interruption(state())+back());break;
   case 'restart':case 'begin':if(save(p=>startLesson(p,key==='restart'?p.course.id:k,day,clock().late))){move('home');msg('Ezt tanulom · '+hobbies[me().course.id].name)}break;

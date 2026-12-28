@@ -20,8 +20,8 @@ function provenance(f){
 const opts=(xs,v)=>xs.map(([key,name])=>`<option value="${esc(key)}" ${key===v?'selected':''}>${esc(name)}</option>`).join('');
 function menuPage(){
  $('#screen').innerHTML=`<section class="pad">
- <div class="row"><h1 class="grow">${editId?'Javítás':meals[meal]?.name||'Ételek'}</h1>${sayBtn('Válassz egy képet, majd mutasd meg, mennyit ettél.')}</div>
- ${editId||meal<0?'':rewardNote(rewardInfo(me(),day,meal))}
+ <div class="row"><h1 class="grow">${editId?'Javítás':meals[entryMeal]?.name||'Ételek'}</h1>${sayBtn('Válassz egy képet, majd mutasd meg, mennyit ettél.')}</div>
+ ${editId||entryMeal<0?'':rewardNote(rewardInfo(me(),day,entryMeal))}
  <input id="query" type="search" autocomplete="off" placeholder="Keresés az ételek között" aria-label="Ételkeresés" value="${esc(query)}">
  <div class="cols"><select id="group" aria-label="Ételcsoport">${opts([['','Minden étel'],...categories.map(g=>[g,g]),['Saját','Saját ételek']],group)}</select>
  <select id="sort" aria-label="Rendezés">${opts([['az','Betűrend'],['recent','Utoljára ettem'],['gyakori','Népszerűség']],sort)}</select></div>
@@ -32,14 +32,16 @@ function menuPage(){
  refreshGrid()
 }
 function refreshGrid(){
- const list=selectFoods(data,query,group,sort,me());
+ const target=slot(editId),targetDay=target?.day||day,targetMeal=target?.meal??entryMeal;
+ const list=selectFoods(data,query,group,sort,me(),targetDay,targetMeal,editId);
+ const repeated=!list.length&&selectFoods(data,query,group,sort,me()).length>0;
  $('#foods').innerHTML=`<div class="stack"><div class="grid">${list.slice(0,pageLimit).map(f=>btn('food:'+f.id,'<span class="icon">'+img(artCode(f),45)+'</span><span>'+tileName(f.name)+'</span>','tile foodTile'+(f.name.length>11?' smallTile':''),aria(f.name))).join('')}</div>
- ${!list.length?'<p class="center">Nincs találat. Próbálj másik szót!</p>':''}
+ ${!list.length?`<p class="center">${repeated?'Ebben az étkezésben ezt már felvitted.':'Nincs találat. Próbálj másik szót!'}</p>`:''}
  ${list.length>pageLimit?btn('more','Több étel · '+pageLimit+' / '+list.length):sub(list.length+' találat')}</div>`
 }
 const parseNum=v=>Number(String(v).trim().replace(',','.'));
 function portion(id,forEdit='',amountOnly=false){
- const old=slot(forEdit),f=amountOnly&&old?recorded(old):food(id);if(!f||(!old&&meal<0))return;
+ const old=slot(forEdit),f=amountOnly&&old?recorded(old):food(id),targetDay=old?.day||day,targetMeal=old?.meal??entryMeal;if(!f||(!old&&targetMeal<0))return;
  if(reading)speak(f.name,true);
  const same=old?.food===id&&old.amount!=null;
  let mode=same?old.mode:'count';
@@ -48,9 +50,9 @@ function portion(id,forEdit='',amountOnly=false){
  <form id="quantity"><div class="number">${btn('less','','action',aria('Kevesebb'))}<input inputmode="decimal" type="text" aria-label="Mennyiség" maxlength="8" value="${fmt(value,3).replaceAll(' ','')}">${btn('plus','','action',aria('Több'))}</div>
  <div class="soft" id="portionTotal" aria-live="polite"></div>
  ${sub('1 '+esc(f.unit)+' ≈ '+fmt(f.size)+' '+f.base+' · '+fmt(f.k)+' kcal / 100 '+f.base)}
- ${old?'':eligible(f)?rewardNote(rewardInfo(me(),day,meal),true):sub('Ezt beírhatod a naplóba. Ezért nem jár csillag.')}
+ ${old?'':eligible(f)?rewardNote(rewardInfo(me(),targetDay,targetMeal)):sub('Ezt beírhatod a naplóba. Ezért nem jár csillag.')}
  <details><summary>Honnan tudjuk?</summary>${sub(provenance(f))}</details>
- ${okButton(forEdit?'Javítom':f.base==='ml'?'Ezt ittam!':'Ezt ettem!')}</form>`+back('close','Vissza'));
+ ${okButton(data.requireApproval===false?'Tényleg megettem!':forEdit?'Javítom':f.base==='ml'?'Ezt ittam!':'Ezt ettem!')}</form>`+back('close','Vissza'));
  const form=$('#quantity'),input=form.querySelector('input');
  const update=()=>{
   const entry={mode,amount:parseNum(input.value)},a=qty(entry,f);
@@ -77,13 +79,20 @@ function portion(id,forEdit='',amountOnly=false){
  input.oninput=update;update();
  form.onsubmit=ev=>{
   ev.preventDefault();if(!update()||refreshDay())return;
-  const entry={food:f.id,mode,amount:parseNum(input.value),snapshot:amountOnly&&old?.snapshot?old.snapshot:snapshot(f),noReward:amountOnly?old.noReward:!eligible(f),approved:false};
+  if(hasMealFood(me(),f.id,targetDay,targetMeal,forEdit)){warn('Ebben az étkezésben ezt az ételt már felvitted.');return}
+  const entry={food:f.id,mode,amount:parseNum(input.value),snapshot:amountOnly&&old?.snapshot?old.snapshot:snapshot(f),noReward:amountOnly?old.noReward:!eligible(f),approved:false,createdAt:old?.createdAt??Date.now()};
   const key=forEdit||uid();
   const finish=()=>{
-   if(!save(p=>forEdit?revise(p,key,entry):p.entries.unshift({...entry,id:key,day,meal})))return;
-   viewDay=slot(key).day;editId='';move('book',false);review(slot(key))
+   const autoApproved=data.requireApproval===false;
+   if(!save(p=>{
+    if(forEdit){if(!revise(p,key,entry))return false}
+    else p.entries.unshift({...entry,id:key,day:targetDay,meal:targetMeal});
+    return !autoApproved||approve(p,key,day)
+   }))return;
+   viewDay=slot(key).day;editId='';move('book',false);
+   if(autoApproved)msg('Bekerült a naplóba.','check');else review(slot(key))
   };
-  if(old?.approved)gate('A javított tétel ismét jóváhagyásra vár.','Javítom',finish);else finish()
+  if(old?.approved&&data.requireApproval)gate('A javított tétel ismét jóváhagyásra vár.','Javítom',finish);else finish()
  }
 }
 function amountText(e){
@@ -113,14 +122,14 @@ function review(e){
 }
 function approveOne(e){
  if(!e||e.approved)return;
- const s=state(),f=recorded(e),windowName=meals[e.meal]?.name||'Korábbi tétel',reward=rewardInfo(me(),e.day,e.meal),gains=!e.noReward&&!reward.earned;
- gate(esc(me().name)+' · '+esc(f?.name||'Régi étel')+' · '+e.day+' · '+windowName+'<br>'+amountText(e)+'<br>'+ (gains?'Jutalom · 3 csillag':e.noReward?'Csak a naplóba kerül.':'Erre az étkezésre már járt 3 csillag.'),'Jóváhagyom',()=>{
+ const s=state(),f=recorded(e),windowName=meals[e.meal]?.name||'Korábbi tétel',reward=rewardInfo(me(),e.day,e.meal),gains=!e.noReward&&reward.remaining>0;
+ gate(esc(me().name)+' · '+esc(f?.name||'Régi étel')+' · '+e.day+' · '+windowName+'<br>'+amountText(e)+'<br>'+ (gains?'Jutalom · 1 csillag':e.noReward?'Csak a naplóba kerül.':'Erre az étkezésre már nem jár több csillag.'),'Jóváhagyom',()=>{
   if(!save(p=>approve(p,e.id,day)))return;
   move('home');const a=state(),delta=a.stars-s.stars;
   pop(heading(delta>0?'Megvan a jutalom!':'Bekerült a naplóba!')+icon(delta>0?'star':'book',68)+
-  (delta>0?`<h3>+${delta} csillag</h3>`:reward.earned?rewardNote(reward,true):'')+
+  (delta>0?`<h3>+${delta} csillag</h3>`:reward.earned?rewardNote(reward):'')+
   (a.learned.length>s.learned.length?'<h3>Megtanultam! '+hobbies[me().activity].name+'</h3>':'')+
-  (gains&&e.day===day&&e.meal===meal&&a.awake?`<p>${esc(me().pet)} most vidám!<br>${a.energy} energia · ${a.streak} nap</p>`:'<p>Köszönöm, hogy megmutattad!</p>')+
+  (gains&&e.day===day&&e.meal===meal&&a.awake?`<p>${esc(me().pet)} most vidám!<br>${a.streak} egymást követő egészséges nap</p>`:'<p>Köszönöm, hogy megmutattad!</p>')+
   (a.awake?btn('hobbies','Tanuljunk!','action green'):'')+btn('chest','Kincsek')+back('home','Vissza a ligetbe'))
  })
 }
@@ -132,7 +141,7 @@ function showReference(){
  ${s.n?`<div>${fmt(s.kcal)} kcal · ${fmt(s.fv)} g zöldség és gyümölcs együtt</div><div>Fehérje · ${fmt(s.pr)} g ${s.trace?'(részadat)':''}</div>`:'Még nincs ismert, jóváhagyott adag.'}
  ${sub('A számok csak az ismert, jóváhagyott adagokra vonatkoznak. Egy hiányos naplóból nem állapítható meg a teljes napi bevitel. A nyomnyi vagy ismeretlen fehérje nincs összeadva. A kevert ételekben csak az ismert növényi arány szerepel.')}</div>
  ${ref?`<h3>${age} éves kor ${p.birthday?'':'(becslés)'}</h3>
- ${!p.birthday?sub('Csak születési év van megadva. Születésnap előtt egy évvel fiatalabb lehet. A profilban a hónap és a nap is beállítható.') :''}
+ ${!p.birthday?sub('Csak születési év van megadva. A betöltött kor év közben egy évvel eltérhet.') :''}
  <div class="soft left"><b>WHO · zöldség és gyümölcs</b><span>Együtt legalább ${ref.fv} g naponta.</span>
  ${ref.protein?`<b>WHO/FAO/UNU · fehérje</b><span>${fmt(ref.protein,2)} g / testtömegkilogramm naponta. Életkorból önmagában nem következik személyes grammérték.</span>`:sub('A fehérjetáblázat itt 2–10 éves korra érhető el.')}
  <b>FAO/WHO/UNU · energia</b>

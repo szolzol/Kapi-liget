@@ -4,8 +4,8 @@ A család a játékot telefonon, magyarul használja. Az óvodás képről vála
 
 - A dev könyvtár a forrás. A docs/index.html előállított fájl. A kiadás egyetlen önálló HTML, nincs szerveroldali kód, távoli adatlekérés vagy betöltött külső betűtípus.
 - A menü, az adatmezők és a visszajelzések maradjanak magyarul. Tartsd meg a nagy érintési célokat és a csökkentett mozgás támogatását.
-- A napi első jóváhagyott kalandétel 3 tanulási energiát ad. A sorozat egymást követő napokra épül. A három nappali étkezési sávban külön-külön 3 csillag szerezhető. 21 és 7 óra között Kapi mindig alszik. Ne vezess be kalóriacélhoz, mennyiséghez vagy testsúlyhoz kötött jutalmat, büntetést vagy rangsort.
-- Profiladatokhoz, törléshez, ételdefinícióhoz és jóváhagyáshoz maradjon meg a szülői ellenőrzés. Becenév és bunda bármikor változhat.
+- A tanulás a kiválasztásakor 0-ról indul, a haladás egymást követő napokra épül. Egy naphoz elég egy jóváhagyott, jutalmazható étel. Egy étkezésben legfeljebb 3 különböző jutalmazható étel ad 1-1 csillagot, naponta legfeljebb 9. A PIN-es étel-jóváhagyás alapból bekapcsolt, a szülői menüből kikapcsolható. 21 és 7 óra között Kapi mindig alszik. Ne vezess be kalóriacélhoz, mennyiséghez vagy testsúlyhoz kötött jutalmat, büntetést vagy rangsort.
+- Profiladatokhoz, törléshez és ételdefinícióhoz maradjon meg a szülői ellenőrzés. Becenév és bunda bármikor változhat.
 - Ne változtasd meg egy létező étel vagy tárgy azonosítóját. Ételtár módosításakor őrizd meg a naplózási időpontban érvényes adatokat. Mentésformátum-váltás előtt írj migrációs tesztet.
 - Saját étel és profilnév soha ne kerüljön nyers HTML-be. Valós családi napló, kulcs, PIN és biztonsági másolat ne kerüljön a projektbe vagy a tesztekbe.
 - A napi határ Europe/Budapest szerinti. Csak az ismert mennyiségű, jóváhagyott étel számít az összegbe. Az ismeretlen adatot jelöld külön.
