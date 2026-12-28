@@ -37,9 +37,11 @@ function speak(str,quiet=false){
  reading=true;let u=new SpeechSynthesisUtterance(str);u.lang='hu-HU';u.voice=v;u.rate=.88;speechSynthesis.cancel();speechSynthesis.speak(u)
 }
 function pop(content){
+ if(toast.parentElement===modal)document.body.append(toast);
  dismissNotice();
  const pinGate=content.includes('<form id="gate">');
  modal.classList.toggle('pinGate',pinGate);
+ modal.classList.toggle('pantryDialog',content.includes('id="pantryRows"')||content.includes('id="customForm"'));
  inside.innerHTML=content+'<span role="status" id="speechNote"></span>';if(!modal.open)modal.showModal();modal.scrollTop=0;
  if(pinGate)syncPinViewport();
  const focus=$('#inside input[type=password]')||$('#close');
@@ -61,7 +63,7 @@ function syncPinViewport(){
 window.visualViewport?.addEventListener('resize',syncPinViewport);
 window.visualViewport?.addEventListener('scroll',syncPinViewport);
 window.addEventListener('resize',syncPinViewport);
-function closePop(){gateToken++;modal.classList.remove('pinGate');modal.close();inside.replaceChildren();if(tab==='home'&&me())animate();else if(tab==='hobbies'&&me())resumeStudy()}
+function closePop(){gateToken++;modal.classList.remove('pinGate','pantryDialog');if(toast.parentElement===modal){document.body.append(toast);dismissNotice()}modal.close();inside.replaceChildren();if(tab==='home'&&me())animate();else if(tab==='hobbies'&&me())resumeStudy()}
 function exitModal(){adultUntil=0;closePop()}
 modal.addEventListener('cancel',e=>{e.preventDefault();exitModal()});
 function read(){

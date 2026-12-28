@@ -239,12 +239,15 @@ function toggle(p,id){
 }
 const qty=(e,f)=>e.amount==null?null:e.amount*(e.mode==='count'?f.size:1);
 const kcal=(e,f)=>e.amount==null?null:qty(e,f)*f.k/100;
+const unknownPlantFoods=new Set(['c1185','c1186','c1190','c1181','c1204','c1222','c1227','c1234','x-hotdog','x-burger','x-ketchup','x-veg-soup','x-chicken-soup','x-fruit-soup']);
+const unknownPlant=f=>f.fv===0&&f.group==='Készételek'&&(unknownPlantFoods.has(f.id)||f.id.startsWith('u'));
 function summary(entries,lookup){
- const a={n:0,missing:0,kcal:0,pr:0,trace:false,fv:0};
+ const a={n:0,missing:0,kcal:0,pr:0,trace:false,fv:0,fvMissing:0};
  for(const e of entries){
   if(!e.approved)continue;
   const f=e.snapshot||lookup(e.food);if(!f||e.amount==null){a.missing++;continue}
   const x=qty(e,f);a.n++;a.kcal+=kcal(e,f);a.fv+=x*f.fv;
+  if(unknownPlant(f))a.fvMissing++;
   if(f.pr==null||f.partial||f.recipe?.some(([id])=>foodById[id]?.pr==null))a.trace=true;
   if(f.pr!=null)a.pr+=x*f.pr/100;
  }
@@ -262,4 +265,4 @@ function reference(age){
  const prot=[.97,.90,.86,.85,.89,.91,.92,.92,.91];
  return {fv:age<6?250:age<10?350:400,protein:prot[age-2]||null,girls:girls[age-2],boys:boys[age-2]};
 }
-const eligible=f=>f.reward??!['water','virsli'].includes(f.id);
+const eligible=f=>f.reward??f.id!=='virsli';

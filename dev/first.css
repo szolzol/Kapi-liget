@@ -148,6 +148,7 @@ dialog.pinGate{position:fixed;inset-inline:0;top:calc(var(--pin-dialog-top,0px) 
 .night-mode .lockedActivityPreview{filter:grayscale(1)}
 .foodTile.rewardFood,#pantryRows .list button.rewardFood{background:#e2f5df}
 .night-mode .foodTile.rewardFood,.night-mode #pantryRows .list button.rewardFood{background:#365b46}
+dialog.pantryDialog #close{position:sticky;float:right;top:0;right:0;z-index:3;margin:-16px -10px -32px 0;background:var(--paper)}
 .navLabel{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .treasureBalance{display:inline-flex;align-items:center;gap:4px;flex:none;border:2px solid var(--ink);border-radius:14px;padding:3px 8px;background:#ffed9d;font-weight:900;font-size:1.15rem}
 .night-mode .treasureBalance{background:#383957;color:var(--ink)}

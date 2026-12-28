@@ -14,6 +14,7 @@ function msg(message,pic='check',ms=4800,help=false){
  if(help)toast.querySelector('.openGuide').onclick=()=>{dismissNotice();howItWorks()};
  toastTimer=setTimeout(dismissNotice,ms)
 }
+function modalNotice(message){modal.append(toast);msg(message)}
 function howItWorks(){
  const parent=modal.open&&adultUntil>Date.now();
  const s=scheduleOf(data);

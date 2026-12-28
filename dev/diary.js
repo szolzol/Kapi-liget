@@ -21,6 +21,7 @@ function provenance(f){
  if(f.src==='history')return 'A rögzítéskor használt értékek.';
  if(f.src==='water')return 'Ivóvíz, hozzáadott összetevő nélkül.';
  if(f.src==='family')return 'A család által megadott adat.';
+ if(f.src==='example')return esc(f.example)+'. <a href="'+esc(f.url)+'" rel="noreferrer noopener" target="_blank">Példa forrása</a>'+(f.url2?' · <a href="'+esc(f.url2)+'" rel="noreferrer noopener" target="_blank">Másik összetevő</a>':'')+'. Más recept vagy termék eltérhet. Az adag közelítés, nem ajánlás.';
  if(f.src==='r')return 'Saját mintarecept 100 g kész ételhez. '+f.recipe.map(([id,n])=>esc(food(id).name)+' '+n+' g').join(', ')+'. Más recepttel az érték eltérhet. '+link('ca','Alapanyagok');
  if(f.src==='mizo')return link('mizo','Mizo rögös túró');
  if(f.src==='pick')return link('pick','PICK virsli')+'. Feldolgozott hús, csak naplózásra. A pontos tömeget a címkén nézd meg.';
@@ -50,20 +51,30 @@ function refreshGrid(){
  ${list.length>pageLimit?btn('more','Több étel · '+pageLimit+' / '+list.length):sub(list.length+' találat')}</div>`
 }
 const parseNum=v=>Number(String(v).trim().replace(',','.'));
-function portion(id,forEdit='',amountOnly=false){
+function portion(id,forEdit='',amountOnly=false,draft=null){
  const old=slot(forEdit),f=amountOnly&&old?recorded(old):food(id),targetDay=old?.day||day,targetMeal=old?.meal??entryMeal;if(!f||(!old&&targetMeal<0))return;
  if(reading)speak(f.name,true);
  const same=old?.food===id&&old.amount!=null;
- let mode=same?old.mode:'count';
- const value=same?old.amount:1;
+ let mode=draft?.mode||(same?old.mode:'count');
+ const value=draft?.value??(same?old.amount:1);
  pop(heading(f.name)+img(artCode(f),63)+`<div class="pair">${btn('mode:count',esc(f.unit),'')}${btn('mode:base',f.base,'')}</div>
- <form id="quantity"><div class="number">${btn('less','','action',aria('Kevesebb'))}<input inputmode="decimal" type="text" aria-label="Mennyiség" maxlength="8" value="${fmt(value,3).replaceAll(' ','')}">${btn('plus','','action',aria('Több'))}</div>
+ <form id="quantity"><div class="number">${btn('less','','action',aria('Kevesebb'))}<input inputmode="decimal" type="text" aria-label="Mennyiség" maxlength="8" value="${esc(draft?value:fmt(value,3).replaceAll(' ',''))}">${btn('plus','','action',aria('Több'))}</div>
  <div class="soft" id="portionTotal" aria-live="polite"></div>
  ${sub('1 '+esc(f.unit)+' ≈ '+fmt(f.size)+' '+f.base+' · '+fmt(f.k)+' kcal / 100 '+f.base)}
  ${old?'':eligible(f)?rewardNote(rewardInfo(me(),targetDay,targetMeal)):sub('Ezt beírhatod a naplóba. Ezért nem jár csillag.')}
+ ${unknownPlant(f)?sub('A zöldség és gyümölcs aránya ennél az ételnél nem ismert.'):''}
  <details><summary>Honnan tudjuk?</summary>${sub(provenance(f))}</details>
- ${okButton(data.requireApproval===false?'Tényleg megettem!':forEdit?'Javítom':f.base==='ml'?'Ezt ittam!':'Ezt ettem!')}</form>`+back('close','Vissza'));
+ ${okButton(data.requireApproval===false?'Tényleg megettem!':forEdit?'Javítom':f.base==='ml'?'Ezt ittam!':'Ezt ettem!')}</form>`+
+ (food(id)?btn('portionCatalog',icon('lock',22)+'Étel szerkesztése','action lav'):'')+back('close','Vissza'));
  const form=$('#quantity'),input=form.querySelector('input');
+ const editButton=inside.querySelector('[data-go="portionCatalog"]');
+ if(editButton)editButton.onclick=()=>{
+  const saved={mode,value:input.value};
+  gate('Az étel meghatározásának módosításához szülői PIN szükséges.','Szerkesztés',()=>{
+   adultUntil=Date.now()+120000;
+   customDialog(id,()=>portion(id,forEdit,amountOnly,saved))
+  })
+ };
  const update=()=>{
   const entry={mode,amount:parseNum(input.value)},a=qty(entry,f);
   const valid=Number.isFinite(a)&&a>0&&a<=10000&&/^\d{1,5}([.,]\d{1,3})?$/.test(input.value.trim());
@@ -148,7 +159,7 @@ function showReference(title='Egészségügyi útmutató',showSources=false){
  let age=ageAt(p,viewDay),ref=reference(age);
  pop(heading(title)+`<p>${esc(p.name)} · ${dateName(viewDay)}</p>
  <div class="soft left"><h3>A naplózott adagok becslése</h3>
- ${s.n?`<div>${fmt(s.kcal)} kcal · ${fmt(s.fv)} g zöldség és gyümölcs együtt</div><div>Fehérje · ${fmt(s.pr)} g ${s.trace?'(részadat)':''}</div>`:'Még nincs ismert, jóváhagyott adag.'}
+ ${s.n?`<div>${fmt(s.kcal)} kcal · ${fmt(s.fv)} g zöldség és gyümölcs együtt${s.fvMissing?' (részadat; '+s.fvMissing+' tétel aránya ismeretlen)':''}</div><div>Fehérje · ${fmt(s.pr)} g ${s.trace?'(részadat)':''}</div>`:'Még nincs ismert, jóváhagyott adag.'}
  ${sub('A számok csak az ismert, jóváhagyott adagokra vonatkoznak. Egy hiányos naplóból nem állapítható meg a teljes napi bevitel. A nyomnyi vagy ismeretlen fehérje nincs összeadva. A kevert ételekben csak az ismert növényi arány szerepel.')}</div>
  ${ref?`<h3>${age} éves kor ${p.birthday?'':'(becslés)'}</h3>
  ${!p.birthday?sub('Csak születési év van megadva. A betöltött kor év közben egy évvel eltérhet.') :''}

@@ -14,17 +14,21 @@ Az alapadat a `dev/foods.json`. A táblázatkezelővel megnyitható `Eteltar.csv
 | --- | ---: | --- |
 | Zöldség | 28 | Uborka, retek, paprika, paradicsom, brokkoli |
 | Gyümölcs | 24 | Alma, banán, eper, mandarin |
-| Gabonák és köretek | 20 | Kenyér, zabkása, rizs, bulgur, burgonya |
-| Tejtermék | 10 | Kefir, joghurt, túró, mozzarella |
-| Hús, hal és tojás | 13 | Csirke, lazac, tojás, virsli (kezdetben rejtett) |
+| Gabonák és köretek | 21 | Kenyér, zabkása, rizs, bulgur, burgonya |
+| Tejtermék | 11 | Kefir, joghurt, túró, mozzarella, rántott sajt |
+| Hús, hal és tojás | 15 | Csirke, lazac, tojás, bacon, virsli (kezdetben rejtett) |
 | Hüvelyesek | 9 | Lencse, bab, csicseriborsó, humusz |
-| Készételek | 9 | Zöldségleves, lasagne, spagetti |
-| Italok | 2 | Víz, Coca-Cola Original |
+| Készételek | 18 | Zöldségleves, lasagne, hamburger |
+| Italok | 5 | Víz, kakaó, natúr ivójoghurt, Coca-Cola Original |
 | Házi receptek | 23 | Nyolcféle főzelék, rakott karfiol, túrós tészta, almás zabkása |
-| Nasik | 8 | Csokoládé, mogyorókrém, Túró Rudi, chips, jégkrém, keksz, gumicukor, kisperec |
-| **Összesen** | **146** | **145 azonnal látható** |
+| Nasik | 17 | Csokoládé, mogyorókrém, Túró Rudi, péksütemények |
+| **Összesen** | **171** | **170 azonnal látható** |
 
-A válogatás a hétköznapi magyar családi ételeket és az [MDOSZ gyermekeknek szóló OKOSTÁNYÉR anyagait](https://www.okostanyer.hu/okostanyer-gyermek-husok-halak-tojas-tej-es-tejtermekek/) veszi alapul. A szülő szerkesztéskor módosíthatja a játékbeli „egészséges” jelölést; ez a tanulási napot és csillagot adó ételeket jelöli, nem orvosi minősítés. Alapból a zöldségek, gyümölcsök, alapanyagok és házi mintareceptek jutalmazhatók. A nem pontosan ismert összetételű készételek, a kilenc nasi- és üdítőpélda, a kezdetben rejtett virsli és a víz nem adnak jutalmat. A víz ettől még fontos ital; külön szabálya játékmechanikai döntés. A szülő minden jelölést felülbírálhat, az ételtár minden profilra közös. A korábban naplózott tételek jutalmazása változatlan.
+A válogatás a hétköznapi magyar családi ételeket és az [MDOSZ gyermekeknek szóló OKOSTÁNYÉR anyagait](https://www.okostanyer.hu/okostanyer-gyermek-husok-halak-tojas-tej-es-tejtermekek/) veszi alapul. A szülő szerkesztéskor módosíthatja a játékbeli „egészséges” jelölést; ez a tanulási napot és csillagot adó ételeket jelöli, nem orvosi minősítés. A zöldségek, gyümölcsök, natúr tejtermékek, húsok és a víz alapból jutalmazhatók. A víz is legfeljebb egy csillagot adhat egy étkezésben, és az aznap jóváhagyott víz a tanulási napba is beleszámít. A korábbi vízbejegyzések saját jutalomjelzése változatlan.
+
+A megjelölés **összetételfüggő játékbeli alapérték**, nem ítélet egy ételről vagy a család étrendjéről. A hozzáadott cukor és a finomított gabonás minták alapján a fehér rizs, fehér tészta, kuszkusz, kukoricatortilla, édességek és édes italok alapból nem jutalmazhatók; a barna rizs, teljes kiőrlésű és magvas termékek igen. A keményítő összetett szénhidrát, nem egyszerű cukor. A tej és gyümölcs természetes cukra nem azonos a hozzáadott cukorral. A tartósítószer jelenléte önmagában nem bizonyítja, hogy egy étel egészségtelen.
+
+Határesetek: a panírozott hús, rántott sajt és sütőben sült burgonya alapból jutalmazható a hús-, tejtermék- és zöldségválasztás miatt; az elkészítés és az étrend egésze is számít. A bacon és virsli feldolgozott húsként, a hamburger és hot-dog vegyes készételként alapból nem; a zöldséges csirke és a zöldséglevesek igen. Az édesített kakaó, tejshake és gyümölcsleves nem, a natúr ivójoghurt igen; más recept vagy cukor nélküli változat esetén a szülő átállíthatja. A paradicsomleves és a szűrt húsleves előre nem ismert kész változatként marad nem jutalmazható. A családi felülírások és a korábban naplózott tételek jutalmazása változatlan.
 
 ## Tápérték és mértékegységek
 
@@ -33,12 +37,13 @@ A válogatás a hétköznapi magyar családi ételeket és az [MDOSZ gyermekekne
 - **1 víz** hozzáadott összetevő nélkül. A játékban 0 kcal.
 - **23 saját mintarecept** 100 g kész ételre, a megnevezett összetevők tömegarányával. Az összetevőket és arányokat az adagválasztó **Honnan tudjuk?** része mutatja. Más sűrítés, hozzáadott olaj vagy víz esetén változik az érték. A napi becslés megbízhatóságát a választott recept és adag határozza meg.
 - **9 konkrét nasi és üdítő példa:** [Tesco Finest tejcsokoládé](https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100889531) 597 kcal és 9,9 g fehérje; [Nutella](https://www.nutella.com/hu/hu/termekek/nutella) 539 és 6,3; [Óriás natúr Pöttyös Túró Rudi](https://www.pottyos.hu/termek-turo-rudi-natur-51g.php) 339 és 11; [Tesco sós chips](https://bevasarlas.tesco.hu/shop/hu-HU/products/209851104) 518 és 4; [Coca-Cola Original](https://www.coca-cola.com/hu/hu/brands/coca-cola) 45 és 0; [Tesco vaníliás jégkrém](https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100569942) 213 és 3,7; [Tempo kakaós krémes keksz](https://bevasarlas.tesco.hu/shop/hu-HU/products/105015756) 462 és 5,4; [Tesco gyümölcsízű gumicukor](https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100937071) 379 és 2; [Csipet Ropi sós kisperec](https://bevasarlas.tesco.hu/shop/hu-HU/products/220336185) 373 és 10. Az értékek 100 g-ra, az üdítőnél 100 ml-re vonatkoznak. A Tesco-oldalak tápértékei keresési találatokból voltak ellenőrizhetők; közvetlen letöltésük korlátozott. A gyártók változtathatnak az összetételen: a tényleges termék címkéje az irányadó.
+- **25 további étel és ital** konkrét termék vagy nyilvános mintarecept adatait használja; a pontos példát és forrást az adagválasztó **Honnan tudjuk?** része és az `Eteltar.csv` minden sorban mutatja. A mézes kenyér példája 80 g fehér kenyér és 20 g méz súlyozott összetétele. A kakaós csiga fagyasztott termék címkeadata, a grízes tészta lekváros készétel, az ivójoghurt natúr, a rántott hús csirkemell, a torta csokoládés példa. A gyümölcs- és zöldségkeverékek ismeretlen arányához nem találunk ki `fv` értéket. A kész és sütés előtti termék között is lehet eltérés; a tényleges címke vagy családi recept pontosabb.
 
 `k = 100 × forrásadag kcal / forrásadag g vagy ml`. A tárolt energia és fehérje két tizedesre kerekített adat. Adagos bevitelkor a mennyiség a darabszám és az egységtömeg szorzata. A tétel becsült energiája `mennyiség × k / 100`. A napi összeg a megjelenítés előtt összeadott értékekből készül. A darab vagy adag kiindulási becslés, nem javasolt mennyiség.
 
 Például egy referencia-banán ehető része 118 g és 105 kcal. Két ilyen banán 236 g és nagyjából 210 kcal. Ha 80 g volt az adag, a grammos mező megadása pontosabb. A főtt vagy nyers állapot, a víztartalom és a recept egyaránt számít.
 
-A `pr` mező hiányos lehet, amikor csak nyomnyi vagy ismeretlen fehérjéről van adat. Ilyenkor a program az ismert részt összesíti, és részadatot jelez. A `fv` egy helyi becslési szabály. A külön naplózott gyümölcsöt és a kijelölt nem keményítős zöldségeket számítja be. A burgonya, kukorica, zöldborsó és gomba kimarad. A mintareceptből az ismert összetevők aránya számít. Ismeretlen összetételű készételből a program nem talál ki grammokat. Saját ételnél csak a grammban rögzített, tisztán zöldség vagy gyümölcs kategóriájú tétel számít teljes tömegével. Ez a közelítés nem hivatalos WHO-besorolás.
+A `pr` mező hiányos lehet, amikor csak nyomnyi vagy ismeretlen fehérjéről van adat. Ilyenkor a program az ismert részt összesíti, és részadatot jelez. A `fv` egy helyi becslési szabály. A külön naplózott gyümölcsöt és a kijelölt nem keményítős zöldségeket számítja be. A burgonya, kukorica, zöldborsó és gomba kimarad. A mintareceptből az ismert összetevők aránya számít. Ismeretlen összetételű készételből a program nem talál ki grammokat: az adagválasztóban jelzi az ismeretlen arányt, az útmutatóban pedig részösszegként és az érintett tételek számával mutatja. Saját ételnél csak a grammban rögzített, tisztán zöldség vagy gyümölcs kategóriájú tétel számít teljes tömegével. Ez a közelítés nem hivatalos WHO-besorolás.
 
 ## Szülői korosztályi útmutató
 
