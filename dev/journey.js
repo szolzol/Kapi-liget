@@ -27,8 +27,7 @@ function homePage(m,s,el){
  ${mealStrip(s,meal,currentClock().late,m)}
  ${pending?btn('review:'+pending.id,icon('lock',22)+'Jóváhagyásra vár · '+s.pending.length,'action lav'):''}
  ${btn(c?.broken?'break':h?'lesson:'+h.id:'hobbies',icon(h?.ico||'learn',41)+
- `<span class="grow"><span class="tag">Tanulás</span><strong>${title}</strong>${h?progressBar(c):''}<span class="desc">${desc}</span></span>`+icon('play',22),'frame adventure',sleepLocked)}
- ${c?.broken?interruption(s):''}</div>`;
+ `<span class="grow"><span class="tag">Tanulás</span><strong>${title}</strong>${h?progressBar(c):''}<span class="desc">${desc}</span></span>`+icon('play',22),'frame adventure',sleepLocked)}</div>`;
  animate()
 }
 function interruption(s){

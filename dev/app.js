@@ -100,6 +100,7 @@ function move(where,reset=true){
 function draw(){
  cancelAnimationFrame(animId);
  const m=me(),screenEl=$('#screen');
+ screenEl.parentElement.classList.toggle('homeView',!!m&&tab==='home');
  document.documentElement.classList.toggle('night-mode',!!m&&state().night);
  const theme=$('meta[name="theme-color"]');if(theme)theme.content=m&&state().night?'#17182e':'#fff9e9';
  if(!m){

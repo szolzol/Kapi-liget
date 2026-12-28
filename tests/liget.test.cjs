@@ -516,7 +516,7 @@ test('A főoldal az aktuális játék és a tanulás nevét egymástól függetl
  const day='${D}',meal=0,meals=[{action:'Reggelizem'}],el={};
  const icon=(name)=>'['+name+']',aria=()=>'',esc=x=>x,sayBtn=()=>'',narration=()=>'',animate=()=>{};
  const btn=(action,text)=>'<button data-go="'+action+'">'+text+'</button>',currentClock=()=>({late:false});
- const rewardInfo=()=>({remaining:3}),mealStrip=()=>'',sunCount=()=>'',progressBar=()=>'',interruption=()=> '';
+ const rewardInfo=()=>({remaining:3}),mealStrip=()=>'',sunCount=()=>'',progressBar=()=>'',interruption=()=> 'RESTART_INLINE';
  ${code}
  homePage(p,stats(p,day,meal),el);return el.innerHTML;
  `);
@@ -525,6 +525,9 @@ test('A főoldal az aktuális játék és a tanulás nevét egymástól függetl
  assert.match(html,/Gitározás/);assert.match(html,/<strong>Kalandra fel!<\/strong>/);
  assert.ok(startLesson(p,'ball',D));html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
  assert.match(html,/Gitározás/);assert.match(html,/<strong>Labdázás<\/strong>/);
+ p.course.start=shift(D,-2);html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
+ assert.match(html,/data-go="break"/);assert.match(html,/Megszakadt a sorozat/);assert.doesNotMatch(html,/RESTART_INLINE/);
+ assert.match(src('events.js'),/case 'break':pop\(heading\('Folytassuk\?'\)\+interruption\(state\(\)\)/);
 });
 test('PIN-ablak követi a mobil billentyűzet látható területét, a csillag éjjel színesen inaktív',()=>{
  assert.match(src('app.js'),/classList\.toggle\('pinGate',pinGate\)/);

@@ -28,6 +28,8 @@ Az SVG és PNG ikonok saját, pixel-art almás kapibara grafikák; a külön `ap
 6. Válassz étkezési sávot, ételt és mennyiséget. Ugyanazt az ételt egy étkezésbe csak egyszer lehet felvinni. A napirendet a szülő a **Szülői sarok → Napirend** menüben állíthatja. A PIN-es jóváhagyás alapból bekapcsolt, de a **Mentés és védelem** résznél kikapcsolható; ilyenkor a megerősítő gomb **Tényleg megettem!**. Naplóbejegyzés törléséhez nem kell PIN; a profil törlése továbbra is szülői PIN-hez kötött.
 7. Tartsd az ujjad egy gombon vagy képes kártyán nagyjából 0,6 másodpercig. A felolvasás helyi magyar beszédhangot igényel; a hangokat a **Szülői sarokban** ki- és bekapcsolhatod. Éjszaka automatikusan elnémul, a hangszórók ilyenkor szürkék és inaktívak. A hosszú nyomás elengedéskor sem indítja el a gomb műveletét. A görgetés megszakítja a gesztust. PIN-t és beírt mezőértéket a játék nem olvas fel.
 
+A főoldali kép a rendelkezésre álló helyhez igazodik, így a jóváhagyásra váró étel és a tanulás gombja is elfér. Megszakadt tanulásnál a Tanulás kártyát megnyitva lehet újrakezdeni vagy mást választani. Nagyon alacsony ablakban vagy nagyított szövegnél a tartalom továbbra is görgethető marad.
+
 ## Egy nap a ligetben
 
 Az órát Budapest ideje vezérli. A határidőpont már a következő sáv része. A háttérből visszatérő játék is ellenőrzi az időt.
@@ -116,8 +118,11 @@ Node.js 22 vagy frissebb szükséges a fejlesztői parancsokhoz. Nincs telepíte
 ```sh
 node --test tests/liget.test.cjs
 node dev/build.cjs
+node --test tests/home-layout.test.cjs
 node dev/preview.cjs
 ```
+
+A főoldal elrendezési tesztje telepített Chrome-ot vagy Chromiumot használ; eltérő hely esetén a `CHROME_BIN` környezeti változóval adható meg. Böngésző hiányában a teszt kimarad. A build után futtatva különböző méreteken a függő jóváhagyást és a megszakadt tanulást is ellenőrzi.
 
 | Fájl | Feladat |
 | --- | --- |
@@ -137,6 +142,7 @@ node dev/preview.cjs
 | dev/voice.js | A hosszú lenyomás felismerése, a normál kattintás elnyomása |
 | dev/liget.webp, dev/scenes.webp, dev/font.woff, dev/Nunito-OFL.txt | Háttér, magyar betűkészlet, licenc |
 | tests/liget.test.cjs | Automatizált szabály-, adatsor- és grafikai tesztek |
+| tests/home-layout.test.cjs | Böngészős főoldali elrendezési és érintési tesztek |
 
 ## GitHub Pages
 
