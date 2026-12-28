@@ -94,8 +94,8 @@
 @media(max-width:430px){
  header{padding-left:8px;padding-right:8px;gap:3px}
  .profileHead{gap:2px}
- .profileHead .name{width:104px;max-width:104px;flex:0 0 104px;font-size:.94rem;padding-inline:4px;gap:3px}
- .profileHead .name>.pix{width:22px;height:22px}
+ .profileHead .name{width:104px;max-width:104px;flex:0 0 104px;font-size:.94rem;padding-inline:4px;gap:2px}
+ .profileHead .name>.pix{display:none}
  .money,.power{gap:2px;padding-inline:4px;font-size:.9rem}
  .money>.pix,.power>.pix{width:22px;height:22px}
 }

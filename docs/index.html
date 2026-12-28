@@ -417,8 +417,8 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 @media(max-width:430px){
  header{padding-left:8px;padding-right:8px;gap:3px}
  .profileHead{gap:2px}
- .profileHead .name{width:104px;max-width:104px;flex:0 0 104px;font-size:.94rem;padding-inline:4px;gap:3px}
- .profileHead .name>.pix{width:22px;height:22px}
+ .profileHead .name{width:104px;max-width:104px;flex:0 0 104px;font-size:.94rem;padding-inline:4px;gap:2px}
+ .profileHead .name>.pix{display:none}
  .money,.power{gap:2px;padding-inline:4px;font-size:.9rem}
  .money>.pix,.power>.pix{width:22px;height:22px}
 }
@@ -649,7 +649,7 @@ stock(2,'Pihe, a nyuszi|Morzsi, a kutyus|Cirmos, a cica|Bubi, a béka|Csipi, a c
 stock(3,'Alma|Tengerészsapka|Békasapka|Bojtos sapka|Szalmakalap|Varázslósüveg|Nyuszisapka|Málnasapka|Gombakalap|Cicafül',[1,3,5,4,4,6,6,3,4,5]);
 stock(4,'Virágváros|Havas hegy|Sivatag|Gyerekszoba',[7,8,7,9]);
 stock(5,'Pillangó|Levendula|Égszínkék|Rózsaszirom|Smaragd|Aranycsillám',[2,3,3,4,4,5]);
-stock(0,'Hetes focimez',[12],20);
+stock(0,'2-es zöld-fehér csíkos focimez',[12],20);
 stock(1,'Focilabdás nyaklánc',[7],20);
 stock(2,'Majom, az ugráló kedvenc|Repkedő kismadár|Karácsonyfa|Telefon|Laptop|Számítógép|Tablet',[10,12,8,8,10,12,9],26);
 stock(3,'Videós baseballsapka|AI-sapka',[7,8],10);
@@ -1074,7 +1074,7 @@ function pixel(ctx){
   })
  }
  const clothColors=[
- [T,B,W],[R,P,W],[O,Y,D],['#e68624',Y,W],[T,'#549df5',Y],[U,L,Y],[V,G,W],[U,P,W],[V,'#62ca99',Y],[T,W,T],[P,W,B],[R,W,G],[R,'#ff6165',W],[N,O,H],[U,L,P],[T,B,W],[V,'#98e6cd',W],['#483596',U,Y],[D,'#60516f',W],[T,'#f0eef9',B],[R,'#ffb0ac',W]];
+ [T,B,W],[R,P,W],[O,Y,D],['#e68624',Y,W],[T,'#549df5',Y],[U,L,Y],[V,G,W],[U,P,W],[V,'#62ca99',Y],[T,W,T],[P,W,B],[R,W,G],[R,'#ff6165',W],[N,O,H],[U,L,P],[T,B,W],[V,'#98e6cd',W],['#483596',U,Y],[D,'#60516f',W],[T,'#f0eef9',B], [V,W,G]];
  function outfit(i){
   if(i==null)return;
   const [sh,f,g]=clothColors[i];
@@ -1096,7 +1096,11 @@ function pixel(ctx){
   if(i===9||i===18){poly([23,63,49,83,74,55,59,55,47,69,32,57],i===9?T:W);bow(48,76,R);if(i===18)box(47,82,3,10,W)}
   if(i===14){for(let j=0;j<7;j++)oval(25+j*10,86,6,6,j%2?P:W);sparkle(49,72,Y)}
   if(i===17){poly([36,70,62,70,60,83,48,93,37,83],Y);poly([38,72,60,72,58,82,48,90,39,82],T);star(49,79)}
-  if(i===20){box(27,65,5,23,W);box(75,65,5,23,W);line(42,72,59,72,W,4);line(58,73,49,89,W,4);box(45,77,8,3,sh);box(47,80,5,2,sh)}
+  if(i===20){
+   poly([28,66,34,64,35,91,29,92],G);poly([40,60,46,58,45,92,39,92],G);poly([66,58,72,60,77,90,70,92],G);
+   poly([44,55,50,59,56,55,54,62,47,62],V);
+   box(49,70,10,2,V);box(56,72,2,3,V);box(49,75,10,2,V);box(49,77,2,3,V);box(49,81,10,2,V)
+  }
  }
  function jewel(i){
   if(i==null)return;
@@ -1215,9 +1219,15 @@ function sleepySky(g,t,room){
 function extraMove(g,id,t){
  const {oval:o,box:b,block:k,poly:q,line:l,star,sparkle,flower,at,ball}=g,s=Math.sin(t*5);
  if(id==='keepup'){
-  const kick=Math.abs(Math.sin(t*4.5));
-  l(83,101,104,111+kick*7,D,5);l(87,100,105,109+kick*7,O,2);
-  o(134,126,14,3,'#47713d88');ball(133,111-25*kick,8,B);sparkle(115,91+kick*4,Y)
+  const phase=t*2.6,bounce=Math.abs(Math.sin(phase)),kick=Math.pow(Math.abs(Math.cos(phase)),8);
+  const ballX=126+3*Math.sin(phase*.5),ballY=111-34*bounce;
+  const kneeX=97+8*kick,kneeY=109-2*kick,footX=110+14*kick,footY=113-13*kick;
+  l(86,99,kneeX,kneeY,D,7);l(88,100,kneeX,kneeY,O,3);
+  l(kneeX,kneeY,footX,footY,D,7);l(kneeX+1,kneeY,footX,footY,O,3);
+  o(footX+2,footY+1,5,3,D);o(footX+2,footY,3,2,O);
+  o(ballX,124,Math.round(14-7*bounce),3,'#47713d88');
+  if(kick>.9)sparkle(ballX-10,ballY+3,Y);
+  ball(ballX,ballY,8,B)
  }
  if(id==='boardgame'){
   k(12,111,168,7,N,2);k(21,91,150,22,H,2);
@@ -1309,6 +1319,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  if(is('tramp')){y-=Math.abs(sin(t*3))*21;lift=y-23;other=lift}
  if(is('dance')){x+=beat*10;lift=-10+beat*10;other=-10-beat*10;tilt=beat*.12}
  if(is('ball')){lift=-Math.max(0,cos(t*4))*12}
+ if(is('keepup')){lift=-2+Math.max(0,sin(t*2.6))*2;other=lift;tilt=.028*sin(t*2.6)}
  if(is('juggle')){lift=-7+beat*6;other=-7-beat*6;y+=beat*2}
  if(is('hoop')){x+=8*sin(t*7);tilt=.075*sin(t*7);lift=-13;other=-13}
  const arc=Math.min(33,(t%4)*16);

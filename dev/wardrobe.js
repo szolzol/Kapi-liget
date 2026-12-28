@@ -91,9 +91,15 @@ function sleepySky(g,t,room){
 function extraMove(g,id,t){
  const {oval:o,box:b,block:k,poly:q,line:l,star,sparkle,flower,at,ball}=g,s=Math.sin(t*5);
  if(id==='keepup'){
-  const kick=Math.abs(Math.sin(t*4.5));
-  l(83,101,104,111+kick*7,D,5);l(87,100,105,109+kick*7,O,2);
-  o(134,126,14,3,'#47713d88');ball(133,111-25*kick,8,B);sparkle(115,91+kick*4,Y)
+  const phase=t*2.6,bounce=Math.abs(Math.sin(phase)),kick=Math.pow(Math.abs(Math.cos(phase)),8);
+  const ballX=126+3*Math.sin(phase*.5),ballY=111-34*bounce;
+  const kneeX=97+8*kick,kneeY=109-2*kick,footX=110+14*kick,footY=113-13*kick;
+  l(86,99,kneeX,kneeY,D,7);l(88,100,kneeX,kneeY,O,3);
+  l(kneeX,kneeY,footX,footY,D,7);l(kneeX+1,kneeY,footX,footY,O,3);
+  o(footX+2,footY+1,5,3,D);o(footX+2,footY,3,2,O);
+  o(ballX,124,Math.round(14-7*bounce),3,'#47713d88');
+  if(kick>.9)sparkle(ballX-10,ballY+3,Y);
+  ball(ballX,ballY,8,B)
  }
  if(id==='boardgame'){
   k(12,111,168,7,N,2);k(21,91,150,22,H,2);

@@ -76,7 +76,7 @@ function pixel(ctx){
   })
  }
  const clothColors=[
- [T,B,W],[R,P,W],[O,Y,D],['#e68624',Y,W],[T,'#549df5',Y],[U,L,Y],[V,G,W],[U,P,W],[V,'#62ca99',Y],[T,W,T],[P,W,B],[R,W,G],[R,'#ff6165',W],[N,O,H],[U,L,P],[T,B,W],[V,'#98e6cd',W],['#483596',U,Y],[D,'#60516f',W],[T,'#f0eef9',B],[R,'#ffb0ac',W]];
+ [T,B,W],[R,P,W],[O,Y,D],['#e68624',Y,W],[T,'#549df5',Y],[U,L,Y],[V,G,W],[U,P,W],[V,'#62ca99',Y],[T,W,T],[P,W,B],[R,W,G],[R,'#ff6165',W],[N,O,H],[U,L,P],[T,B,W],[V,'#98e6cd',W],['#483596',U,Y],[D,'#60516f',W],[T,'#f0eef9',B], [V,W,G]];
  function outfit(i){
   if(i==null)return;
   const [sh,f,g]=clothColors[i];
@@ -98,7 +98,11 @@ function pixel(ctx){
   if(i===9||i===18){poly([23,63,49,83,74,55,59,55,47,69,32,57],i===9?T:W);bow(48,76,R);if(i===18)box(47,82,3,10,W)}
   if(i===14){for(let j=0;j<7;j++)oval(25+j*10,86,6,6,j%2?P:W);sparkle(49,72,Y)}
   if(i===17){poly([36,70,62,70,60,83,48,93,37,83],Y);poly([38,72,60,72,58,82,48,90,39,82],T);star(49,79)}
-  if(i===20){box(27,65,5,23,W);box(75,65,5,23,W);line(42,72,59,72,W,4);line(58,73,49,89,W,4);box(45,77,8,3,sh);box(47,80,5,2,sh)}
+  if(i===20){
+   poly([28,66,34,64,35,91,29,92],G);poly([40,60,46,58,45,92,39,92],G);poly([66,58,72,60,77,90,70,92],G);
+   poly([44,55,50,59,56,55,54,62,47,62],V);
+   box(49,70,10,2,V);box(56,72,2,3,V);box(49,75,10,2,V);box(49,77,2,3,V);box(49,81,10,2,V)
+  }
  }
  function jewel(i){
   if(i==null)return;

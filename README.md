@@ -45,6 +45,7 @@ A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Étk
 | 5 | Zsonglőrködés, gördeszkázás, síelés, varázslás, űrséta |
 
 Összesen 27 különböző tevékenység tanulható meg.
+A dekázás animációjában a behajló rúgóláb és az ívben felrepülő labda együtt mozog.
 
 Például hétfőn reggeli után 1/3, kedden az ebéddel 2/3, szerdán a vacsorával 3/3 egészséges nap a gitározás. A többi étkezés ezeken a napokon csillagot adhat. Az utolsó jóváhagyáskor Kapi megtanulja a tevékenységet. A **Már tudom** részből később újra kiválasztható, és a következő tanulás alatt is játszható.
 
@@ -62,7 +63,7 @@ A 97 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet akt
 | Hátterek | A Tavacska minden profilban azonnal megvan. Megvehető még a Virágváros, a Havas hegy, a Sivatag és a Gyerekszoba. |
 | Szemfestés | 6 szín és minta szempillával. Egy érintéssel kikapcsolható. |
 
-Az új kincsek csillagára: Hetes focimez 12, Focilabdás nyaklánc 7, Videós baseballsapka 7, AI-sapka 8, ugráló majom 10, repkedő kismadár 12, karácsonyfa 8, telefon 8, laptop 10, számítógép 12 és tablet 9. Ezek játékbeli, haladáshoz igazított költségek. Az új ruhák, sapkák, háziállatok és babaházi figurák saját, márkajelzés nélküli pixelgrafikák.
+Az új kincsek csillagára: 2-es zöld-fehér csíkos focimez 12, Focilabdás nyaklánc 7, Videós baseballsapka 7, AI-sapka 8, ugráló majom 10, repkedő kismadár 12, karácsonyfa 8, telefon 8, laptop 10, számítógép 12 és tablet 9. Ezek játékbeli, haladáshoz igazított költségek. Az új ruhák, sapkák, háziállatok és babaházi figurák saját, márkajelzés nélküli pixelgrafikák.
 
 ## Az ételek sorrendje
 

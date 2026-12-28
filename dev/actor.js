@@ -25,6 +25,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  if(is('tramp')){y-=Math.abs(sin(t*3))*21;lift=y-23;other=lift}
  if(is('dance')){x+=beat*10;lift=-10+beat*10;other=-10-beat*10;tilt=beat*.12}
  if(is('ball')){lift=-Math.max(0,cos(t*4))*12}
+ if(is('keepup')){lift=-2+Math.max(0,sin(t*2.6))*2;other=lift;tilt=.028*sin(t*2.6)}
  if(is('juggle')){lift=-7+beat*6;other=-7-beat*6;y+=beat*2}
  if(is('hoop')){x+=8*sin(t*7);tilt=.075*sin(t*7);lift=-13;other=-13}
  const arc=Math.min(33,(t%4)*16);

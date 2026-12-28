@@ -373,7 +373,7 @@ test('Középre zárt állapotjelzések, alaptevékenység és új pixelgrafiká
  assert.match(src('first.css'),/\.home \.statusline\{[^}]*justify-content:flex-end/);
  assert.equal(lib.hobbyRows.length,27);
  assert.deepEqual(lib.shop.slice(86).map(i=>[i.id,i.name,i.group,i.i,i.price]),[
-  [86,'Hetes focimez',0,20,12],[87,'Focilabdás nyaklánc',1,20,7],
+  [86,'2-es zöld-fehér csíkos focimez',0,20,12],[87,'Focilabdás nyaklánc',1,20,7],
   [88,'Majom, az ugráló kedvenc',2,26,10],[89,'Repkedő kismadár',2,27,12],
   [90,'Karácsonyfa',2,28,8],[91,'Telefon',2,29,8],[92,'Laptop',2,30,10],
   [93,'Számítógép',2,31,12],[94,'Tablet',2,32,9],
@@ -395,5 +395,19 @@ test('Nyolckarakteres nevek, a főoldali hangszóró és tömör tanulási előn
  assert.doesNotMatch(src('journey.js'),/sayBtn\(narration\(m,s,c\)\)/);
  assert.match(src('journey.js'),/sunCount\(h\.need\/3\)\+' egészséges nap kell'/);
  assert.doesNotMatch(src('journey.js'),/Bemutató ·/);
- assert.match(src('first.css'),/\.studying \.stage\{filter:grayscale\(1\)\}/)
+ assert.match(src('first.css'),/\.studying \.stage\{filter:grayscale\(1\)\}/);
+ assert.match(src('first.css'),/@media\(max-width:430px\)[\s\S]*\.profileHead \.name>\.pix\{display:none\}/)
+});
+test('A 2-es focimez zöld-fehér csíkjai és a dekázás labdaíve megjelenik',()=>{
+ const pixels=render=>{const a=[],ctx={fillRect(...b){a.push([this.fillStyle,...b])},save(){},restore(){},translate(){},rotate(){},setTransform(){},scale(){}};render(ctx);return a};
+ const jersey=pixels(ctx=>lib.itemArt({getContext:()=>ctx},86));
+ assert.ok(jersey.some(([color])=>color==='#87dc72'));
+ assert.ok(jersey.some(([color])=>color==='#fffbed'));
+ assert.ok(jersey.some(([color,x,y])=>color==='#248966'&&x===49&&y===70));
+ const ballBounds=t=>{
+  const blue=pixels(ctx=>lib.actor(ctx,p0(),'happy','keepup',t)).filter(([color])=>color==='#69d9fc');
+  assert.ok(blue.length>0);
+  return [Math.min(...blue.map(([,x])=>x)),Math.min(...blue.map(([, ,y])=>y)),Math.max(...blue.map(([,x])=>x)),Math.max(...blue.map(([, ,y])=>y))];
+ };
+ assert.notDeepEqual(ballBounds(1),ballBounds(1.2));
 });
