@@ -1,11 +1,8 @@
 /* A szereplő, az étkezések és a tanulás */
-.home .row{gap:7px}.home .petname{flex:1;max-width:none;min-width:0}.home .row .speak{margin-left:0}
+.home .row{gap:7px}.home .petname{flex:1;max-width:none;min-width:0}
 .scene.homeScene{height:min(33dvh,250px);max-height:none;min-height:0;aspect-ratio:auto;flex:none}
 .scene.homeScene canvas{width:auto;height:100%;aspect-ratio:4/3;left:50%;right:auto;transform:translateX(-50%)}
-.furPick{border:2px solid var(--ink);box-shadow:0 2px var(--ink);background:#f5e1ff;flex:none}
-.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.coat{flex-direction:column;gap:3px;background:#fff2d6;padding:6px 0;border:2px solid #d5bdad;position:relative;font-size:.94rem}
-.coat canvas{width:100%;image-rendering:pixelated}.coat[aria-pressed=true]{background:#bcf3a5;border-color:var(--ink);box-shadow:0 2px var(--ink)}
+.lockedPreview canvas{filter:grayscale(1)}
 .home .big{gap:9px;min-height:62px;font-size:1.39rem;letter-spacing:-.02em}
 .home .big.green{background:var(--leaf);box-shadow:inset 0 4px #d8f8c5,inset 0 -5px #83cb64,0 4px var(--ink)}
 .feed{display:grid;gap:10px}
@@ -69,12 +66,12 @@
  .home .big{gap:6px;font-size:1.22rem;padding-inline:4px}
  .meals{gap:4px}.meals span{gap:2px;font-size:.78rem}
  .meals span .pix{width:18px}.pill{font-size:.78rem}
- .home .row>.furPick,.home .row>.speak{min-width:44px;min-height:44px}
+ .home .row>.speak{min-width:44px;min-height:44px}
  .home .adventure{gap:5px}.studying{gap:6px;padding:7px}
  .studying .tag{font-size:.75rem}.studying .grow{font-size:.9rem}
  .coach{padding:9px 12px 12px}.coach h2{font-size:1.16rem}
  .coach p,.tourActions button{font-size:.94rem}.dots{gap:3px}
- .home .feed .prize{font-size:.82rem}.swatches{gap:4px}.coat{font-size:.82rem}
+ .home .feed .prize{font-size:.82rem}
  #sort,#group{font-size:.91rem;padding-inline:4px}
 }
 @media(max-height:740px) and (max-width:499px){
@@ -88,5 +85,6 @@
 }
 @media(max-height:580px){.coach{padding:6px 12px 10px}.tourHead{padding-bottom:4px}.coach h2{font-size:1.1rem}.coach p{font-size:.92rem}}
 @media(max-width:365px){.meals button span{font-size:.75rem}.meals button small{font-size:.68rem}.mealPotential{font-size:.78rem}}
-@media(max-height:600px) and (max-width:499px){#screen{min-height:0}.home{min-height:0;gap:6px;padding-block:6px 9px}.scene.homeScene{height:min(27dvh,170px)}}
+@media(max-height:640px) and (max-width:499px){#screen{min-height:0}.home{min-height:0;gap:6px;padding-block:6px 9px}.scene.homeScene{height:min(27dvh,170px)}}
+@media(max-height:580px) and (max-width:499px){.home{gap:4px;padding-block:4px 5px}}
 @media(prefers-reduced-motion:reduce){.beam,.beam:after,.coach>div,#toast{animation:none!important;transition:none!important}}

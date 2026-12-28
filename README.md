@@ -13,8 +13,8 @@ A 4.0 első indítását a játék böngészőnként jegyzi meg a `kapiliget.gui
 1. Nyisd meg az oldalt normál böngészőablakban, lehetőleg a később is használt HTTPS-címen. Helyben a lent leírt szervert használd.
 2. Elsőként a szülő nyomja meg a jobb felső lakatot. Válassz külön 4–6 jegyű PIN-t, majd ismételd meg. Nincs gyári PIN vagy távoli visszaállítás.
 3. A **Szülői sarokban** ellenőrizd az **Én** profilt. Az új játék egy profillal indul; továbbiakat is felvehetsz. A születési évet görgethető listából választhatod ki. Profil törléséhez megerősítés és PIN kell.
-4. Balra fent a **Jelem** gombbal válthatsz játékost. A ceruzával bármikor átírhatod Kapi nevét és bundáját. A főoldali palettával is választhatsz a négy szőrszín közül.
-5. A **Tanulás** fülön minden tevékenységnek van animált előnézete. A **Lustálkodás** alapból megtanult. Új tanulás 0-ról indul; a mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha már a tanulás kiválasztása előtt rögzítetted. Egy megtanult mozdulatot aktiválhatsz a következő napszakváltásig.
+4. Balra fent a **Jelem** gombbal válthatsz játékost. A ceruzával bármikor átírhatod Kapi nevét és bundáját.
+5. A **Tanulás** fülön minden tevékenységnek van animált előnézete. A **Lustálkodás** alapból megtanult. Új tanulás 0-ról indul; a mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha már a tanulás kiválasztása előtt rögzítetted. A megtanult mozdulatot legfeljebb 5 percig aktiválhatod; utána Kapi visszatér az éhes vagy boldog állapotába. Alvás közben csak alszik.
 6. Válassz étkezési sávot, ételt és mennyiséget. Ugyanazt az ételt egy étkezésbe csak egyszer lehet felvinni. A napirendet a szülő a **Szülői sarok → Napirend** menüben állíthatja. A PIN-es jóváhagyás alapból bekapcsolt, de kikapcsolható; ilyenkor a megerősítő gomb **Tényleg megettem!**. Naplóbejegyzés törléséhez nem kell PIN; a profil törlése továbbra is szülői PIN-hez kötött.
 7. Tartsd az ujjad egy gombon vagy képes kártyán nagyjából 0,6 másodpercig. A felolvasás helyi magyar beszédhangot igényel. A hosszú nyomás elengedéskor sem indítja el a gomb műveletét. A görgetés megszakítja a gesztust. PIN-t és beírt mezőértéket a játék nem olvas fel.
 
@@ -35,7 +35,7 @@ A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Étk
 
 **Csillagok.** Minden új játékos 10 csillaggal indul. A korábbi játékállások kezdőkerete és költése megmarad. Egy étkezésben legfeljebb 3 különböző, jutalmazható étel ad 1-1 csillagot; naponta így legfeljebb 9 szerezhető. Ugyanaz az étel ugyanabban az étkezésben csak egyszer rögzíthető. A mennyiség és a kcal nem növeli a jutalmat. A későbbi jóváhagyás az eredeti naphoz és étkezéshez tartozik. A naplójavítás után is megmaradnak a megvett tárgyak.
 
-**Egészséges napok.** Egy naphoz elég egy jóváhagyott, jutalmazható étel. Az egymást követő napok száma látszik felül és a **Tanulás** fülön. Minden új tanulás 0-ról indul; a mai egészséges étel a kiválasztás előtt is beleszámít. A **Lustálkodás** alapból megtanult. A többi megtanult mozdulatot bármikor aktiválhatod; a következő napszakig tart, utána Kapi visszatér a lustálkodáshoz. A ruha, ékszer, társ és háttér a mozdulat közben is látszik.
+**Egészséges napok.** Egy naphoz elég egy jóváhagyott, jutalmazható étel. Az egymást követő napok száma látszik felül és a **Tanulás** fülön. Minden új tanulás 0-ról indul; a mai egészséges étel a kiválasztás előtt is beleszámít. A **Lustálkodás** alapból megtanult. A többi megtanult mozdulatot bármikor aktiválhatod; legfeljebb 5 percig tart, utána Kapi visszatér az éhes vagy boldog állapotába. Alvás közben nem indítható más mozdulat. A ruha, ékszer, társ és háttér a mozdulat közben is látszik.
 
 | Egymást követő egészséges napok | Választható tevékenységek |
 | ---: | --- |
@@ -50,7 +50,7 @@ Ha egy teljes nap kimarad, a főoldalon újrakezdheted az aktuális tanulást va
 
 ## Kincsek
 
-A 86 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet aktív. A kártya először előnézetet nyit. A **Megveszem** azonnal aktiválja a tárgyat. A már megszerzett kincsek használata ingyenes.
+A 86 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet aktív. A kártya először előnézetet nyit. A **Megveszem** azonnal aktiválja a tárgyat. A még meg nem szerzett kincsek és tanulások előnézete szürkeárnyalatos. A már megszerzett kincsek használata ingyenes.
 
 | Kategória | Kínálat |
 | --- | --- |

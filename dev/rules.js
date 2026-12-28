@@ -38,6 +38,7 @@ hobbyRows.push(
 hobbyRows.forEach(row=>row[2]*=3);
 const hobbies=Object.fromEntries(hobbyRows.map(([id,name,need,tip,ico])=>[id,{id,name,need,tip,ico}]));
 hobbies.rest={id:'rest',name:'Lustálkodás',need:0,tip:'Pihenjünk egy kicsit!',ico:'moon'};
+const activityDuration=5*60*1000;
 const defaultSchedule=Object.freeze({breakfast:420,lunch:660,dinner:960,sleep:1260});
 function validSchedule(s){
  return !!s&&['breakfast','lunch','dinner','sleep'].every(k=>Number.isInteger(s[k])&&s[k]>=0&&s[k]<1440)&&s.breakfast<s.lunch&&s.lunch<s.dinner&&s.dinner<s.sleep
@@ -157,10 +158,14 @@ function stats(p,day,meal=0){
  const learned=Object.keys(p.learned).filter(k=>k!=='rest'),lesson=learned.find(k=>p.learned[k]===day);
  return {day,meal,days,awake,periods,recorded,night:meal<0,energy:energy*3,streak:energy,stars,lesson,learned,pending:p.entries.filter(e=>!e.approved)};
 }
-function activeActivity(p,day,meal){
- if(!p.activity||p.activity==='rest')return 'rest';
+function activeActivity(p,day,meal,now=Date.now()){
+ if(meal<0||!p.activity)return '';
+ if(p.activity==='rest'&&!p.activityPeriod)return 'rest';
  const period=p.activityPeriod;
- return period?.day===day&&period.meal===meal?p.activity:'rest'
+ return period?.day===day&&period.meal===meal&&Number.isSafeInteger(period.until)&&period.until>now?p.activity:''
+}
+function activateActivity(p,id,day,meal,now=Date.now()){
+ p.activity=id;p.activityPeriod={day,meal,until:now+activityDuration}
 }
 function progress(p,day){
  if(!p.course)return null;
@@ -173,7 +178,10 @@ function progress(p,day){
 function advance(p,day,period=null){
  const c=progress(p,day);
  if(!c||!c.done)return false;
- p.learned[c.h.id]=day;p.activity=c.h.id;p.activityPeriod=period;p.course=null;
+ p.learned[c.h.id]=day;
+ if(period)activateActivity(p,c.h.id,period.day,period.meal);
+ else{p.activity=c.h.id;p.activityPeriod=null}
+ p.course=null;
  return true
 }
 function startLesson(p,id,day,late=false,startedAt=Date.now()){

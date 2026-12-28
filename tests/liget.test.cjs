@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
 const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
- ';return {FOODS,foodById,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt,setScene}')();
+ ';return {FOODS,foodById,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const D='2026-12-28',p0=()=>profile('Minta','Málna','cloud',2022);
 const withSecondProfile=()=>{const d=startState();d.profiles.push(profile('Második','Kapi','flower'));return d};
@@ -45,12 +45,17 @@ test('Mind a 22 hobbi csak a megfelelő számú napon tanulható meg',()=>{
   assert.equal(stats(p,D).stars,before);assert.ok(stats(p,shift(D,6)).learned.includes(id))
  }
 });
-test('A lustálkodás alapból ismert és egy tanult mozdulat csak a megadott napszakban aktív',()=>{
- const p=startState().profiles[0];
+test('A tanult mozdulat öt perc után lejár, alvás közben pedig nem aktív',()=>{
+ const d=startState(),p=d.profiles[0];
  assert.ok(p.learned.rest);assert.equal(p.activity,'rest');assert.equal(lib.hobbies.rest.need,0);
- p.learned.guitar=D;p.activity='guitar';p.activityPeriod={day:D,meal:1};
- assert.equal(lib.activeActivity(p,D,1),'guitar');assert.equal(lib.activeActivity(p,D,2),'rest');
- p.activity='rest';assert.equal(lib.activeActivity(p,D,2),'rest')
+ p.learned.guitar=D;lib.activateActivity(p,'guitar',D,1,1000);
+ assert.equal(lib.activityDuration,300000);assert.equal(lib.activeActivity(p,D,1,300999),'guitar');
+ assert.equal(lib.activeActivity(p,D,1,301000),'');assert.equal(lib.activeActivity(p,D,2,1000),'');
+ assert.equal(lib.activeActivity(p,D,-1,1000),'');
+ p.activityPeriod={day:D,meal:1};assert.equal(lib.validFamily(d),true);assert.equal(lib.activeActivity(p,D,1,1000),'');
+ p.activityPeriod={day:D,meal:1,until:301000};assert.equal(lib.validFamily(d),true);
+ p.activityPeriod.until='301000';assert.equal(lib.validFamily(d),false);
+ p.activity='rest';p.activityPeriod=null;assert.equal(lib.activeActivity(p,D,1),'rest')
 });
 test('A tanulás a mai egészséges ételt a kiválasztás előtti rögzítésnél is beszámítja',()=>{
  const p=p0();p.entries=[{...e(),id:'before',createdAt:100}];
@@ -306,6 +311,7 @@ test('Felolvasás névvel, hangulattal, aktuális tanulással és hátralévő n
   assert.ok(copy.endsWith('Egyél valami egészségeset ma is!'))
  }
  assert.match(lib.narration(p,stats(p,D),null),/választhatsz/)
+ p.activity=null;p.activityPeriod=null;assert.doesNotThrow(()=>lib.narration(p,stats(p,D),null))
 });
 test('A 22 tanulási bemutató éjszaka és éhesen is a választott mozdulatot mutatja',()=>{
  for(const [id] of lib.hobbyRows)for(const night of [true,false]){
@@ -332,7 +338,7 @@ test('Kiadási sablon és első indítás, nincs állandó migrációs sáv vagy
  assert.match(src('parent.js'),/Jelem/);assert.match(src('parent.js'),/name="year"/);
  assert.doesNotMatch(src('parent.js'),/name="month"|name="date"|Ovis jel/);
  assert.match(src('parent.js'),/resetStep2/);assert.match(src('parent.js'),/ONBOARD/);assert.match(src('diary.js'),/Tényleg megettem!/);
- assert.match(src('guide.js'),/Mai tanulás/);assert.doesNotMatch(src('guide.js'),/Mai kaland|Gitározás 9 energia/)
+ assert.match(src('guide.js'),/legfeljebb 5 perc/);assert.doesNotMatch(src('guide.js'),/következő napszakváltásig|Mai tanulás|Mai kaland|Gitározás 9 energia/)
  assert.doesNotMatch(src('journey.js'),/Már kaptál 3 csillagot/)
  const adult=src('parent.js').split('function adultHome(){')[1].split('function timeText')[0];
  assert.match(adult,/Egészségügyi útmutató/); assert.doesNotMatch(adult,/Képes bemutató újra|<h3>Ételek|Jóváhagyás|Felolvasás/);
@@ -343,4 +349,15 @@ test('Kiadási sablon és első indítás, nincs állandó migrációs sáv vagy
  assert.match(src('guide.js'),/state\(\)\.awake,'',true/);
  assert.doesNotMatch(src('backup.js'),/savedkey|makeKey|Visszaállítási kulcs/);
  assert.match(src('backup.js'),/exportLocalStorage\(localStorage\)/);assert.match(src('backup.js'),/restoreLocalStorage\(localStorage,entries\)/)
+});
+test('Letisztult címkék, ceruzás szerkesztés és szürke előnézetek',()=>{
+ assert.doesNotMatch(src('journey.js'),/btn\('colors'/);
+ assert.match(src('journey.js'),/<span class="tag">Tanulás<\/span>/);
+ assert.match(src('journey.js'),/<h2>Mit tanuljak\?<\/h2>/);
+ assert.doesNotMatch(src('diary.js'),/jóváhagyott ételek|Becsült (?:rész)?összeg/);
+ assert.match(src('app.js'),/stage\(own\?'':'lockedPreview'\)/);
+ assert.match(src('journey.js'),/stage\(known\?'':'lockedPreview'\)/);
+ assert.match(src('first.css'),/\.lockedPreview canvas\{filter:grayscale\(1\)\}/);
+ assert.match(src('journey.js'),/if\(known\)action=s\.night\?sub/);
+ assert.match(src('events.js'),/case 'play':\s*if\(meal<0\)/)
 });

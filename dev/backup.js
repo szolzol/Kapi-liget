@@ -24,7 +24,7 @@ function validFamily(d){
   if(!p.learned||typeof p.learned!=='object'||Array.isArray(p.learned)||!Object.entries(p.learned).every(([k,v])=>Object.hasOwn(hobbies,k)&&date(v)))return false;
   if(!Array.isArray(p.credit)||!p.credit.every(k=>txt(k,12)&&date(k.slice(0,10))&&/^#[012]$/.test(k.slice(10)))||p.creditStars!==undefined&&!nat(p.creditStars)||!Array.isArray(p.entries)||!unique(p.entries.map(e=>e?.id)))return false;
   if(p.activity!==null&&(!Object.hasOwn(p.learned,p.activity)||typeof p.activity!=='string'))return false;
-  if(p.activityPeriod!==undefined&&p.activityPeriod!==null&&(!date(p.activityPeriod.day)||![-1,0,1,2].includes(p.activityPeriod.meal)))return false;
+  if(p.activityPeriod!==undefined&&p.activityPeriod!==null&&(!date(p.activityPeriod.day)||![-1,0,1,2].includes(p.activityPeriod.meal)||p.activityPeriod.until!==undefined&&(!Number.isSafeInteger(p.activityPeriod.until)||p.activityPeriod.until<0)))return false;
   if(p.course!==null&&(!date(p.course.start)||typeof p.course.id!=='string'||!Object.hasOwn(hobbies,p.course.id)||p.learned[p.course.id]||p.course.startedAt!==undefined&&(!Number.isSafeInteger(p.course.startedAt)||p.course.startedAt<0)))return false;
   for(const e of p.entries){
    if(![-1,0,1,2].includes(e.meal)||e.snapshot&&(!validRecord(e.snapshot)||e.food!==e.snapshot.id))return false;

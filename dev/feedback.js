@@ -23,7 +23,8 @@ function narration(p,s,c){
   }
  }else{
   const active=activeActivity(p,s.day,s.meal),learned=Object.keys(p.learned).filter(id=>id!=='rest').length;
-  lines.push(active==='rest'?'Most lustálkodik.':'Ezt már tudja: '+hobbies[active].name+'.');
+  if(active==='rest')lines.push('Most lustálkodik.');
+  else if(active)lines.push('Ezt már tudja: '+hobbies[active].name+'.');
   lines.push(learned===hobbyRows.length?'Mindent megtanult!':'A Tanulás fülön választhatsz újat.')
  }
  lines.push('Egyél valami egészségeset ma is!');
