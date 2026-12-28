@@ -58,6 +58,9 @@ strong{font-weight:900}#inside{overflow-wrap:anywhere}
 .number input{font-size:1.2rem}
 .circle{border-radius:24px;padding:5px 13px;background:#ffe4e5;min-height:46px}
 .foodTile{position:relative}.foodTile span:last-child{padding-bottom:1px}
+.foodTile .foodBadge{position:absolute;top:3px;right:3px;line-height:0}
+.diaryDateValue{flex:1;min-width:0;display:grid;justify-items:center;gap:3px}
+.diaryDateValue span{font-size:.92rem;white-space:nowrap}
 .smallTile{font-size:.93rem}
 #screen{min-width:0}
 #inside h2{font-size:1.38rem}

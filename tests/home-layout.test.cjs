@@ -8,6 +8,7 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
  const html=fs.readFileSync(path.join(__dirname,'..','docs','index.html'));
  const server=http.createServer((request,response)=>{
   if(request.url==='/'||request.url.startsWith('/?')){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(html)}
+  else if(request.url==='/outside'){response.writeHead(200,{'Content-Type':'text/html'});response.end('<!doctype html><title>Másik oldal</title>')}
   else{response.writeHead(404);response.end()}
  });
  server.listen(0,'127.0.0.1');await once(server,'listening');
@@ -104,7 +105,43 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
    })()`);
    assert.deepEqual(result,{healthy:true,other:true,sticky:true,editSticky:true,filter:'all',query:width===390?'pirított':'',scrolled:width!==390,visible:true,toast:true,overflow:false},width+' px ételtár');
    await evaluate('closePop()');
+   const foodChoices=await evaluate(`(()=>{
+    data=startState();meal=0;entryMeal=0;editId='';query='';group='';sort='az';tab='menu';menuPage();
+    const filter=document.querySelector('#group');filter.value='@healthy';filter.dispatchEvent(new Event('change'));
+    const cards=[...document.querySelectorAll('.foodTile')];
+    const healthy=cards.length>0&&cards.every(b=>eligible(food(b.dataset.go.slice(5)))&&b.classList.contains('rewardFood')&&b.querySelector('.foodBadge[aria-hidden="true"]')&&b.getAttribute('aria-label').includes('egészséges'));
+    const badgeFits=cards.every(b=>{const badge=b.querySelector('.foodBadge').getBoundingClientRect(),label=b.lastElementChild.getBoundingClientRect(),image=b.querySelector('.icon').getBoundingClientRect(),tile=b.getBoundingClientRect();
+     const apart=(a,c)=>a.right<=c.left||c.right<=a.left||a.bottom<=c.top||c.bottom<=a.top;
+     return badge.left>=tile.left&&badge.right<=tile.right&&apart(badge,label)&&apart(badge,image)});
+    filter.value='@other';filter.dispatchEvent(new Event('change'));
+    const others=[...document.querySelectorAll('.foodTile')];
+    const other=others.length>0&&others.every(b=>!eligible(food(b.dataset.go.slice(5)))&&!b.querySelector('.foodBadge')&&b.getAttribute('aria-label').includes('nem egészséges'));
+    const search=document.querySelector('#query');search.value='paradicsomleves';search.dispatchEvent(new Event('input'));
+    const noResult=document.querySelector('#foods').textContent.includes('Nincs találat');
+    filter.value='@healthy';filter.dispatchEvent(new Event('change'));
+    const soup=!!document.querySelector('[data-go="food:c1234"] .foodBadge');
+    return {healthy,badgeFits,other,noResult,soup,overflow:document.documentElement.scrollWidth>innerWidth};
+   })()`);
+   assert.deepEqual(foodChoices,{healthy:true,badgeFits:true,other:true,noResult:true,soup:true,overflow:false},width+' px ételválasztó');
+   const date=await evaluate(`(()=>{
+    data=startState();day=today();meal=currentClock().meal;viewDay='2024-12-26';tab='book';journal();
+    const weekday=document.querySelector('#weekday'),picker=document.querySelector('#day');
+    const r=weekday.getBoundingClientRect(),p=picker.getBoundingClientRect(),prev=document.querySelector('[data-go="prev"]').getBoundingClientRect(),next=document.querySelector('[data-go="next"]').getBoundingClientRect();
+    const result={label:weekday.textContent,described:picker.getAttribute('aria-describedby'),fits:r.left>=prev.right&&r.right<=next.left&&p.left>=prev.right&&p.right<=next.left&&document.documentElement.scrollWidth<=innerWidth};
+    document.querySelector('[data-go="prev"]').click();result.previous=document.querySelector('#weekday').textContent;
+    document.querySelector('[data-go="next"]').click();result.next=document.querySelector('#weekday').textContent;
+    document.querySelector('#day').value='2024-12-23';document.querySelector('#day').dispatchEvent(new Event('change'));result.changed=document.querySelector('#weekday').textContent;
+    day=today();return result;
+   })()`);
+   assert.deepEqual(date,{label:'csütörtök',described:'weekday',fits:true,previous:'szerda',next:'csütörtök',changed:'hétfő'},width+' px napló dátuma');
   }
+  const homeAndShop=await evaluate(`(()=>{
+   data=startState();meal=0;entryMeal=0;tab='home';draw();
+   const star=document.querySelector('.mealPotential');
+   const starOnly=!!star?.querySelector('svg')&&!star.textContent.trim();
+   tab='chest';draw();return {starOnly,shop:document.querySelector('#screen').textContent.includes('Költsd el csillagaidat és alakíts át!')};
+  })()`);
+  assert.deepEqual(homeAndShop,{starOnly:true,shop:true});
   const direct=await evaluate(`(async()=>{
    data=startState();meal=currentClock().meal;entryMeal=0;
    const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)));
@@ -126,6 +163,51 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     amount:document.querySelector('#quantity input')?.value,notice:document.querySelector('#toast').parentElement===modal&&document.querySelector('#toast').textContent.includes('elmentettük')};
   })()`);
   assert.deepEqual(direct,{gateShown:true,wrongRejected:true,unlocked:true,returned:true,amount:'1,5',notice:true});
+  const base=`http://127.0.0.1:${server.address().port}`;
+  await call('Page.navigate',{url:base+'/outside'});
+  for(let i=0;i<100&&await evaluate('location.pathname')!=='/outside';i++)await new Promise(r=>setTimeout(r,20));
+  await call('Page.navigate',{url:base+'/'});
+  for(let i=0;i<100&&!await evaluate("location.pathname==='/' && !!history.state?.kapiligetExitGuard");i++)await new Promise(r=>setTimeout(r,20));
+  const count=await evaluate('history.length');
+  await call('Page.reload');
+  for(let i=0;i<100;i++){
+   await new Promise(r=>setTimeout(r,20));
+   if(await evaluate("performance.getEntriesByType('navigation')[0]?.type==='reload' && !!history.state?.kapiligetExitGuard"))break;
+  }
+  assert.equal(await evaluate('history.length'),count,'Az újratöltés nem halmoz őrbejegyzéseket');
+  await call('Input.dispatchMouseEvent',{type:'mousePressed',x:2,y:2,button:'left',clickCount:1});
+  await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:2,y:2,button:'left',clickCount:1});
+  await evaluate("window.realConfirm=window.confirm;window.exitPrompts=0;window.confirm=()=>{window.exitPrompts++;return false};pop('<p>Nyitott ablak</p>');history.back()");
+  await new Promise(r=>setTimeout(r,200));
+  assert.deepEqual(await evaluate("({path:location.pathname,prompts:window.exitPrompts,guard:!!history.state?.kapiligetExitGuard,modal:document.querySelector('dialog').open})"),{path:'/',prompts:1,guard:true,modal:true});
+  await evaluate("history.back()");
+  await new Promise(r=>setTimeout(r,200));
+  assert.equal(await evaluate('window.exitPrompts'),2,'Az elutasítás utáni következő visszalépés ismét megerősítést kér');
+  await evaluate("window.confirm=()=>true;history.back()");
+  for(let i=0;i<100&&await evaluate('location.pathname')!=='/outside';i++)await new Promise(r=>setTimeout(r,20));
+  assert.equal(await evaluate('location.pathname'),'/outside','A megerősített visszalépés elhagyja az alkalmazást');
+  await evaluate('history.forward()');
+  for(let i=0;i<100;i++){
+   await new Promise(r=>setTimeout(r,20));
+   if(await evaluate("location.pathname==='/' && !!history.state?.kapiligetExitGuard"))break;
+  }
+  assert.equal(await evaluate("location.pathname==='/' && !!history.state?.kapiligetExitGuard"),true,'Előrelépéskor a védelem újra aktív');
+  await call('Input.dispatchMouseEvent',{type:'mousePressed',x:2,y:2,button:'left',clickCount:1});
+  await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:2,y:2,button:'left',clickCount:1});
+  await evaluate('window.confirm=window.realConfirm||window.confirm');
+  const nativeDialog=new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(Error('Nem jelent meg a böngésző megerősítő ablaka')),3000);
+   const listener=event=>{
+    const msg=JSON.parse(event.data);
+    if(msg.method!=='Page.javascriptDialogOpening'||msg.sessionId!==sessionId)return;
+    clearTimeout(timeout);ws.removeEventListener('message',listener);
+    call('Page.handleJavaScriptDialog',{accept:false}).then(()=>resolve(msg.params.message),reject);
+   };
+   ws.addEventListener('message',listener);
+  });
+  await evaluate('history.back()');
+  assert.equal(await nativeDialog,'Biztosan kilépsz a Kapi-ligetből?');
+  assert.equal(await evaluate("location.pathname==='/' && !!history.state?.kapiligetExitGuard"),true);
  }finally{
   ws?.close();proc.kill('SIGTERM');
   if(proc.exitCode===null&&proc.signalCode===null)await once(proc,'exit');

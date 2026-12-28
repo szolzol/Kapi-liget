@@ -9,7 +9,7 @@ const currentClock=(now=new Date())=>clock(now,scheduleOf(data));
 const state=()=>stats(me(),day,meal);
 const slot=id=>me()?.entries.find(x=>x.id===id);
 const food=id=>extract(data,id);
-const recorded=e=>e.snapshot||food(e.food);
+const recorded=e=>e.snapshot||historicalFood(data,e.food);
 const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3))).map(x=>x.toString(36)).join('-');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Lágy elválasztás a keskeny kártyákhoz. A felolvasott és keresett név egyben marad.
@@ -18,6 +18,7 @@ const tileLabels=new Map(breaks.map(w=>[w.replaceAll('-',''),w.replaceAll('-','&
 const tileName=n=>esc(n).split(' ').map(w=>tileLabels.get(w)||w).join(' ');
 const fmt=(n,d=1)=>Number(n).toLocaleString('hu-HU',{maximumFractionDigits:d});
 const dateName=d=>d===day?'Ma':d===shift(day,-1)?'Tegnap':new Intl.DateTimeFormat('hu-HU',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
+const weekdayName=d=>new Intl.DateTimeFormat('hu-HU',{weekday:'long',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
 function btn(a,t,c='action',extra=''){return `<button type="button" class="${c}" data-go="${esc(a)}" ${extra}>${actionPicture(a,t)}${t}</button>`}
 const aria=s=>`aria-label="${esc(s)}"`;
 const okButton=t=>`<button type="submit" class="action green">${actionPicture('submit',t)}${t}</button>`;
@@ -155,7 +156,7 @@ function stage(className=''){return `<div class="stage ${className}"><canvas wid
 function shopPage(){
  $('#screen').innerHTML=`<section class="pad"><div class="row"><h1 class="grow">Kincseim</h1><span class="treasureBalance" ${aria(state().stars+' csillag')}>${icon('star',32)}${state().stars}</span></div>
  <div class="tabs">${kinds.map((k,i)=>btn('category:'+i,k,'','aria-pressed="'+(i===category)+'"')).join('')}</div>
- ${sub('Kategóriánként egyet választhatsz.')}
+ ${sub('Költsd el csillagaidat és alakíts át!')}
  ${category===4?'':btn('clear:'+category, ['Ruha nélkül','Ékszer nélkül','Extra nélkül','Sapka nélkül','Vissza a tóhoz','Szemfestés nélkül'][category], 'action plain '+(me().wear[category]==null?'green':''))}
  <div class="grid">${category===4?lakeTile():''}${shop.filter(it=>it.group===category).sort((a,b)=>category===2?b.id-a.id:0).map(it=>{
   const active=me().wear[category]===it.id,own=me().owned.includes(it.id);

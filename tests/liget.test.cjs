@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const vm=require('node:vm'),pwaIcon=require('../dev/pwa-icon.cjs');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
 const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
- ';return {FOODS,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt,setScene}')();
+ ';return {FOODS,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const D='2026-12-28',p0=()=>profile('Minta','Málna','cloud',2022);
 const withSecondProfile=()=>{const d=startState();d.profiles.push(profile('Második','Kapi','flower'));return d};
@@ -103,6 +103,29 @@ test('Ékezetfüggetlen keresés, szűrés, gyakoriság és szülői étel',()=>
  assert.equal(find('nutella').length,1);assert.equal(find('','','za')[0],find('').at(-1));
  p.entries.push(e());assert.equal(find('','','gyakori')[0].id,'c544');
  d.custom.push({...foodById.c544,id:'u5',name:'Teszt',src:'family',reward:true});assert.equal(find('','Saját')[0].name,'Teszt')
+});
+test('Zöldséges alapbesorolás, szülői felülírás és étkezési egészségszűrő',()=>{
+ const d=startState(),p=d.profiles[0],find=(q,g)=>selectFoods(d,q,g,'az',p,D,0);
+ for(const id of ['c1234','c1186','c1181'])assert.equal(lib.eligible(lib.extract(d,id)),true,id);
+ assert.ok(find('paradicsomleves','@healthy').some(f=>f.id==='c1234'));
+ assert.ok(!find('paradicsomleves','@other').length);
+ d.custom.push({...foodById.c1234,src:'family',reward:false});
+ assert.equal(lib.eligible(lib.extract(d,'c1234')),false);
+ assert.ok(find('paradicsomleves','@other').some(f=>f.id==='c1234'));
+ assert.ok(!find('paradicsomleves','@healthy').length);
+ p.entries.push({...e(0,'c1234'),id:'soup',noReward:true});
+ assert.ok(!find('paradicsomleves','@other').length);
+ assert.equal(p.entries[0].noReward,true);
+});
+test('A jégkrém azonosítója és a korábbi bejegyzések neve megmarad',()=>{
+ const d=startState(),p=d.profiles[0];
+ assert.equal(foodById['snack-icecream'].name,'Jégkrém');
+ p.entries.push({...e(0,'snack-icecream'),snapshot:{...lib.snapshot(foodById['snack-icecream']),name:'Vaníliás jégkrém'}},{...e(1,'snack-icecream'),id:'older'});
+ assert.equal(p.entries[0].snapshot.name,'Vaníliás jégkrém');
+ assert.equal(lib.historicalFood(d,'snack-icecream').name,'Vaníliás jégkrém');
+ lib.editFood(d,{...foodById['snack-icecream'],src:'family',name:'Családi fagyi',reward:false});
+ assert.equal(p.entries[1].snapshot.name,'Vaníliás jégkrém');
+ assert.equal(lib.historicalFood(d,'snack-icecream').name,'Családi fagyi');
 });
 test('Egy étel étkezésenként egyszer vehető fel, más étkezésben újra választható',()=>{
  const d=startState(),p=d.profiles[0];

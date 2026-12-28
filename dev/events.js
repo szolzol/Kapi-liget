@@ -93,6 +93,18 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){exitModal();window.speechSynthesis?.cancel()}
  else if(!refreshDay()){draw();if(tour.open)positionTour()}
 });
+const exitGuardKey='kapiligetExitGuard';
+let exitConfirmed=false;
+function armExitGuard(){
+ exitConfirmed=false;
+ if(!history.state?.[exitGuardKey])history.pushState({...history.state,[exitGuardKey]:true},'')
+}
+window.addEventListener('pageshow',armExitGuard);
+window.addEventListener('popstate',event=>{
+ if(exitConfirmed||event.state?.[exitGuardKey])return;
+ if(window.confirm('Biztosan kilépsz a Kapi-ligetből?')){exitConfirmed=true;history.back()}
+ else armExitGuard()
+});
 $('#close').innerHTML=icon('cross',24);
 read();
 {const at=currentClock();day=at.day;meal=at.meal;entryMeal=meal;viewDay=day}

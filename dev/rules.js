@@ -96,12 +96,16 @@ function catalog(o){
  return [...by.values()]
 }
 function extract(o,id){return o.custom.find(x=>x.id===id)||foodById[id]}
+function historicalFood(o,id){
+ const f=extract(o,id);
+ return f&&id==='snack-icecream'&&f.src!=='family'?{...f,name:'Vaníliás jégkrém'}:f
+}
 function snapshot(f){
  const {id,name,k,pr,fv,unit,base,size,group}=f,ico=f.src==='family'?f.ico:id;
  return {id,name,k,pr,fv,ico,unit,base,size,group,src:'history',partial:!!f.recipe?.some(([id])=>foodById[id].pr==null)}
 }
 function editFood(o,f){
- for(const p of o.profiles)for(const e of p.entries)if(e.food===f.id&&!e.snapshot)e.snapshot=snapshot(extract(o,f.id));
+ for(const p of o.profiles)for(const e of p.entries)if(e.food===f.id&&!e.snapshot)e.snapshot=snapshot(historicalFood(o,f.id));
  o.custom=o.custom.filter(x=>x.id!==f.id);o.custom.push(f);
 }
 function selectFoods(o,query,group,sort,p,day=null,meal=null,except=''){
@@ -117,7 +121,7 @@ function selectFoods(o,query,group,sort,p,day=null,meal=null,except=''){
  const recency=new Map([...latest].sort((a,b)=>b[1]-a[1]).map(([id],i)=>[id,i]));
  const recent=f=>recency.get(f.id)??Infinity;
  const delta=(a,b)=>sort==='recent'?recent(a)-recent(b):sort==='gyakori'?(freq.get(b.id)||0)-(freq.get(a.id)||0):0;
- return catalog(o).filter(f=>!o.hidden.includes(f.id)&&(!used||!used.has(f.id))&&(!group||group===f.group||group==='Saját'&&f.src==='family')&&norm(f.name+' '+(aliases[f.id]||'')+' '+f.group).includes(q))
+ return catalog(o).filter(f=>!o.hidden.includes(f.id)&&(!used||!used.has(f.id))&&(!group||group===f.group||group==='Saját'&&f.src==='family'||group==='@healthy'&&eligible(f)||group==='@other'&&!eligible(f))&&norm(f.name+' '+(aliases[f.id]||'')+' '+f.group).includes(q))
  .sort((a,b)=>delta(a,b)||(sort==='za'?-1:1)*a.name.localeCompare(b.name,'hu'));
 }
 function hasMealFood(p,id,day,meal,except=''){

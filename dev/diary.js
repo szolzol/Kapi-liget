@@ -34,7 +34,7 @@ function menuPage(){
  <div class="row"><h1 class="grow">${editId?'Javítás':meals[entryMeal]?.name||'Ételek'}</h1>${sayBtn('Válassz egy képet, majd mutasd meg, mennyit ettél.')}</div>
  ${editId||entryMeal<0?'':rewardNote(rewardInfo(me(),day,entryMeal))}
  <input id="query" type="search" autocomplete="off" placeholder="Keresés az ételek között" aria-label="Ételkeresés" value="${esc(query)}">
- <div class="cols"><select id="group" aria-label="Ételcsoport">${opts([['','Minden étel'],...categories.map(g=>[g,g]),['Saját','Saját ételek']],group)}</select>
+ <div class="cols"><select id="group" aria-label="Ételcsoport vagy egészségesség">${opts([['','Minden étel'],['@healthy','Egészséges'],['@other','Nem egészséges'],...categories.map(g=>[g,g]),['Saját','Saját ételek']],group)}</select>
  <select id="sort" aria-label="Rendezés">${opts([['az','Betűrend'],['recent','Utoljára ettem'],['gyakori','Népszerűség']],sort)}</select></div>
  <div id="foods"></div>${btn('pantry',icon('lock',22)+'Ételtár kezelése','action lav')}${back(editId?'book':'home','Vissza')}</section>`;
  $('#query').oninput=e=>{query=e.target.value;pageLimit=18;refreshGrid()};
@@ -46,7 +46,7 @@ function refreshGrid(){
  const target=slot(editId),targetDay=target?.day||day,targetMeal=target?.meal??entryMeal;
  const list=selectFoods(data,query,group,sort,me(),targetDay,targetMeal,editId);
  const repeated=!list.length&&selectFoods(data,query,group,sort,me()).length>0;
- $('#foods').innerHTML=`<div class="stack"><div class="grid">${list.slice(0,pageLimit).map(f=>btn('food:'+f.id,'<span class="icon">'+img(artCode(f),45)+'</span><span>'+tileName(f.name)+'</span>','tile foodTile'+(eligible(f)?' rewardFood':'')+(f.name.length>11?' smallTile':''),aria(f.name))).join('')}</div>
+ $('#foods').innerHTML=`<div class="stack"><div class="grid">${list.slice(0,pageLimit).map(f=>btn('food:'+f.id,(eligible(f)?'<span class="foodBadge" aria-hidden="true">'+icon('smile',22)+'</span>':'')+'<span class="icon">'+img(artCode(f),45)+'</span><span>'+tileName(f.name)+'</span>','tile foodTile'+(eligible(f)?' rewardFood':'')+(f.name.length>11?' smallTile':''),aria(f.name+' · '+(eligible(f)?'egészséges':'nem egészséges')))).join('')}</div>
  ${!list.length?`<p class="center">${repeated?'Ebben az étkezésben ezt már felvitted.':'Nincs találat. Próbálj másik szót!'}</p>`:''}
  ${list.length>pageLimit?btn('more','Több étel · '+pageLimit+' / '+list.length):sub(list.length+' találat')}</div>`
 }
@@ -123,7 +123,7 @@ function amountText(e){
 function journal(){
  const rows=me().entries.filter(e=>e.day===viewDay),s=summary(rows,food),pending=rows.filter(e=>!e.approved);
  $('#screen').innerHTML=`<section class="pad"><div class="row"><h1 class="grow">Naplóm</h1>${sayBtn('Itt látod, mit ettél. Bökj egy képre, ha javítani szeretnél!')}</div>
- <div class="row">${btn('prev','','action',aria('Előző nap'))}<input type="date" id="day" aria-label="Napló dátuma" max="${day}" value="${viewDay}">${btn('next','','action',aria('Következő nap')+(viewDay>=day?' disabled':''))}</div>
+ <div class="row diaryDate">${btn('prev','','action',aria('Előző nap'))}<div class="diaryDateValue"><input type="date" id="day" aria-label="Napló dátuma" aria-describedby="weekday" max="${day}" value="${viewDay}"><span id="weekday">${weekdayName(viewDay)}</span></div>${btn('next','','action',aria('Következő nap')+(viewDay>=day?' disabled':''))}</div>
  <div class="kcal"><span>${dateName(viewDay)}</span><strong>${s.n?'≈ '+fmt(s.kcal,1)+' kcal':'Még nincs összesíthető adag'}</strong>
  ${s.n?sub((s.missing||pending.length?'Részösszeg · ':'')+s.n+' tétel'):''}
  ${s.missing?sub(s.missing+' régi tétel adag nélkül.'):''}${pending.length?sub(pending.length+' jóváhagyásra vár.'):''}</div>

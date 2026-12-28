@@ -18,6 +18,8 @@ A **Szülői sarok → Beállítások → Offline appként telepítés** menüpo
 
 Az SVG és PNG ikonok saját, pixel-art almás kapibara grafikák; a külön `apple-touch-icon.png` az iOS kezdőképernyős ikonjához készül.
 
+A böngésző vagy a telefon vissza gombja lehetőség szerint megerősítést kér az alkalmazás elhagyása előtt. A párbeszédet a böngésző vezérli, és felhasználói érintéshez kötheti vagy letilthatja. A rendszeres bezárás, alkalmazásváltás, kilövés vagy újratöltés nem minden telefonon és böngészőben fogható meg; telepített alkalmazásból a kilépés sem garantálható így.
+
 ## Első öt perc
 
 1. Nyisd meg az oldalt normál böngészőablakban, lehetőleg a később is használt HTTPS-címen. Helyben a lent leírt szervert használd.
@@ -86,6 +88,8 @@ Az új kincsek csillagára: 2-es zöld-fehér csíkos focimez 12, Focilabdás ny
 | Népszerűség | Az adott gyerek jóváhagyott bejegyzéseinek darabszáma szerint. Azonos gyakoriságnál betűrend dönt. Ez a kezdőbeállítás. |
 
 A két naplóalapú sorrendben a még nem választott ételek betűrendben követik a már naplózottakat. A keresés és csoportszűrés mindhárom rendezéssel használható.
+
+Az étkezés ételválasztójában az egészségesnek jelölt kártyák halványzöldek, sarkukban mosoly látható; a bal oldali listában az egészséges és a nem egészséges ételekre is lehet szűrni. A napló dátuma alatt a hét napja is megjelenik.
 
 ## Az ételtár kezelése
 
