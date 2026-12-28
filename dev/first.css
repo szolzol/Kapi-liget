@@ -1,0 +1,83 @@
+/* A szereplő, az étkezések és a tanulás */
+.home .row{gap:7px}.home .petname{flex:1;max-width:none;min-width:0}.home .row .speak{margin-left:0}
+.furPick{border:2px solid var(--ink);box-shadow:0 2px var(--ink);background:#f5e1ff;flex:none}
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.coat{flex-direction:column;gap:3px;background:#fff2d6;padding:6px 0;border:2px solid #d5bdad;position:relative;font-size:.94rem}
+.coat canvas{width:100%;image-rendering:pixelated}.coat[aria-pressed=true]{background:#bcf3a5;border-color:var(--ink);box-shadow:0 2px var(--ink)}
+.home .big{gap:9px;min-height:62px;font-size:1.39rem;letter-spacing:-.02em}
+.feed{display:grid;gap:10px}
+.prize,.stepIndex{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#fff4c2;border:2px solid var(--ink);border-radius:11px;padding:4px 7px;font-size:.98rem;letter-spacing:0;font-weight:800;-webkit-text-stroke:0}
+.prize.paid{font-size:.87rem;background:#efedef;color:#584f59;border-color:#716576;padding-inline:5px}
+.earnedHint,.rewardNote{font-size:.9rem;line-height:1.24;text-align:center;color:#665360}
+.rewardNote{display:flex;align-items:center;gap:9px;border-radius:12px;padding:10px 12px;color:#613a2a;background:#ffedb9;text-align:left}
+.rewardNote.paid{background:#e8e5e5;color:#514553}
+.meals span{font-size:.9rem;gap:4px;padding-block:5px}
+.meals .fed,.meals .fed.current{background:#d1f6b6;color:#285221}
+.meals .waiting,.meals .waiting.current{background:#ffd4d4;color:#86273b}
+.meals .future{background:#eae7e4;color:#6b6469}
+.meals .current{box-shadow:inset 0 0 0 2px var(--ink)}
+.studyIntro{display:flex;align-items:center;gap:11px;padding:13px;background:#ffe4eb;border-radius:16px}
+.studying .demo{flex:0 0 33%;border-radius:11px;border-width:2px}
+.studying{padding:9px}.studying .tag{font-size:.8rem;letter-spacing:.03em}
+.studying .grow,.coach h2{overflow-wrap:anywhere}
+.studying .meter{margin:5px 0}
+.pair button,.tabs button{gap:5px}.tabs button{flex-direction:column;gap:3px;font-size:.9rem;min-height:62px}
+.back{color:#5d4352;min-height:46px}
+.helpPart{padding:12px;border-radius:13px;background:#ffefce;text-align:left}
+.helpPart:nth-of-type(even){background:#e1f3db}
+.helpPart h3{display:flex;align-items:center;gap:9px;font-size:1.05rem}
+.helpPart p{margin:6px 0 0;font-size:.97rem;line-height:1.4}
+/* Eltüntethető értesítések */
+#toast{position:fixed;left:50%;transform:translateX(-50%);border-radius:18px;display:flex;align-items:center;gap:10px;bottom:calc(94px + env(safe-area-inset-bottom));width:min(395px,94vw);padding:10px 8px 10px 14px;pointer-events:auto;background:#452937;color:#fff9ef;box-shadow:0 4px 0 #251623,0 6px 19px #3819254d;text-align:left;animation:notify-in .22s ease-out;z-index:6}
+#toast:empty{display:none}
+#toast button{color:inherit;text-align:left}
+#toast .dismiss{flex-shrink:0;background:#fff3dd;min-width:44px;min-height:44px;border-radius:13px}
+#toast .openGuide{flex:1;justify-content:space-between}
+.openGuide strong,.openGuide small{display:block}.openGuide small{color:#ffe7c0;margin-top:3px}
+@keyframes notify-in{from{translate:0 12px;opacity:0}}
+/* Az első séta az élő kezelőfelület fölött fut. */
+.touring,.touring body{overflow:hidden;overscroll-behavior:none}
+#tour{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100dvh;background:transparent;overflow:hidden;padding:0;border:none;border-radius:0;margin:0;box-shadow:none}
+#tour::backdrop{background:transparent}
+.beam{position:absolute;border:3px solid #fff9da;border-radius:19px;box-shadow:0 0 0 3px #ffd050,0 0 0 250vmax #29152ec4;transition:left .31s,top .31s,width .31s,height .31s;pointer-events:none}
+.beam:after{content:'';position:absolute;inset:-7px;border:3px solid #ffdc61;border-radius:22px;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{scale:1;opacity:1}90%,100%{scale:1.055;opacity:0}}
+.coach{position:absolute;background:var(--paper);width:min(91vw,388px);left:50%;transform:translateX(-50%);border:var(--edge);box-shadow:0 5px var(--ink);border-radius:22px;padding:10px 16px 15px;overflow:auto;overscroll-behavior:contain}
+.coach .tourHead,.coach h2,.coach .tourActions{display:flex;align-items:center;gap:9px}
+.coach h2{padding:0;font-size:1.32rem;letter-spacing:-.03em;line-height:1.14;margin:9px 0}
+.coach p{margin:0 0 13px;font-size:1.04rem;line-height:1.37}
+.tourHead{padding-bottom:7px;border-bottom:2px dashed #e6c6a9}
+.tourHead button{min-width:42px;min-height:42px}.tourHead .speak{border-radius:12px}
+.tourHead .stepIndex{border:none;background:#ffdf88;padding:5px 8px;font-size:.91rem;white-space:nowrap}
+.dots{display:flex;align-items:center;gap:4px;flex:1;justify-content:center}
+.dots i{flex:0 1 8px;aspect-ratio:1/1;border-radius:50%;background:#dfcfc6}
+.dots .on{background:#b44463}
+.tourActions button{flex:auto;font-size:1rem}
+.tourActions .action{padding:7px 8px}
+#tourVoice:not(:empty){display:block;color:#9e2950;margin-bottom:7px}
+.coach>div[aria-live]{animation:notify-in .3s ease-out}
+@media(max-width:365px){
+ .home .row{gap:5px}.home .petname{font-size:1.31rem;gap:3px}
+ .home .big{gap:6px;font-size:1.22rem;padding-inline:4px}
+ .meals{gap:4px}.meals span{gap:2px;font-size:.78rem}
+ .meals span .pix{width:18px}.pill{font-size:.78rem}
+ .home .row>.furPick,.home .row>.speak{min-width:44px;min-height:44px}
+ .home .adventure{gap:5px}.studying{gap:6px;padding:7px}
+ .studying .tag{font-size:.75rem}.studying .grow{font-size:.9rem}
+ .coach{padding:9px 12px 12px}.coach h2{font-size:1.16rem}
+ .coach p,.tourActions button{font-size:.94rem}.dots{gap:3px}
+ .home .feed .prize{font-size:.82rem}.swatches{gap:4px}.coat{font-size:.82rem}
+ #sort,#group{font-size:.91rem;padding-inline:4px}
+}
+@media(max-height:740px) and (max-width:499px){
+ .home{gap:9px;padding-block:9px 12px}
+ .home .big{min-height:53px;padding-block:5px}
+ .home .adventure{padding-block:6px;min-height:65px}
+ .scene{max-height:34dvh}
+ .scene canvas{width:auto;max-width:100%;margin-inline:auto}
+ .meals span{min-height:31px;padding-block:4px}
+ .earnedHint{font-size:.8rem}
+ .coach h2{margin-block:6px}.coach p{margin-bottom:10px}
+}
+@media(max-height:580px){.coach{padding:6px 12px 10px}.tourHead{padding-bottom:4px}.coach h2{font-size:1.1rem}.coach p{font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){.beam,.beam:after,.coach>div,#toast{animation:none!important;transition:none!important}}

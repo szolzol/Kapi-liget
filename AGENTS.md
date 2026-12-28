@@ -1,0 +1,13 @@
+# Kapi-liget, fejlesztési alapelvek
+
+A család a játékot telefonon, magyarul használja. Az óvodás képről választ. A szülő ellenőrzi a naplót. Először olvasd el a README.md és az ADATOK.md fájlt. A 4.0 működéséből indulj ki. A mentési séma változatlanul 3-as verziójú.
+
+- A dev könyvtár a forrás. A docs/index.html előállított fájl. A kiadás egyetlen önálló HTML, nincs szerveroldali kód, távoli adatlekérés vagy betöltött külső betűtípus.
+- A menü, az adatmezők és a visszajelzések maradjanak magyarul. Tartsd meg a nagy érintési célokat és a csökkentett mozgás támogatását.
+- A napi első jóváhagyott kalandétel 3 tanulási energiát ad. A sorozat egymást követő napokra épül. A három nappali étkezési sávban külön-külön 3 csillag szerezhető. 21 és 7 óra között Kapi mindig alszik. Ne vezess be kalóriacélhoz, mennyiséghez vagy testsúlyhoz kötött jutalmat, büntetést vagy rangsort.
+- Profiladatokhoz, törléshez, ételdefinícióhoz és jóváhagyáshoz maradjon meg a szülői ellenőrzés. Becenév és bunda bármikor változhat.
+- Ne változtasd meg egy létező étel vagy tárgy azonosítóját. Ételtár módosításakor őrizd meg a naplózási időpontban érvényes adatokat. Mentésformátum-váltás előtt írj migrációs tesztet.
+- Saját étel és profilnév soha ne kerüljön nyers HTML-be. Valós családi napló, kulcs, PIN és biztonsági másolat ne kerüljön a projektbe vagy a tesztekbe.
+- A napi határ Europe/Budapest szerinti. Csak az ismert mennyiségű, jóváhagyott étel számít az összegbe. Az ismeretlen adatot jelöld külön.
+- A módosításhoz adj regressziós tesztet. Futtasd a `node --test tests/liget.test.cjs` és a `node dev/build.cjs` parancsot. Nézetmódosításnál ellenőrizd a 320, 390 és 430 px széles elrendezést.
+- Írd le magyarul, mely fájlokat módosítottad, mit próbáltál ki és mi maradt ellenőrizetlen. Frissítsd a kész HTML-t is.

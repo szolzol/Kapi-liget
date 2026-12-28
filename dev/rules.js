@@ -1,0 +1,206 @@
+// A napkulcs mindig a budapesti naptárt követi.
+function today(now=new Date()){
+ const parts=new Intl.DateTimeFormat('hu-HU',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-');
+}
+function shift(day,n){
+ const dt=new Date(day+'T12:00:00Z');dt.setUTCDate(dt.getUTCDate()+n);return dt.toISOString().slice(0,10)
+}
+const icons=['ice','cloud','heart','dotball','sleepmoon','berry','flower','star','apple','bow','drop','butterfly','carrot','sun','mush','boat'];
+const signNames=['Fagyi','Felhő','Szív','Pöttyös labda','Sapkás hold','Eper','Virág','Csillag','Alma','Masni','Vízcsepp','Pillangó','Répa','Nap','Gomba','Vitorlás'];
+const furs=['Barna','Szürke','Fehér','Fekete'];
+const hobbyRows=[
+ ['ball','Labdázás',2,'Pattogtasd a labdát!','ball'],
+ ['garden','Kertészkedés',2,'Öntözd meg a virágokat!','flower'],
+ ['bubbles','Buborékfújás',2,'Repüljenek a buborékok!','drop'],
+ ['hoop','Hulahoppozás',3,'Pörögjön a karika!','hoop'],
+ ['paint','Festés',3,'Fess szivárványt!','paint'],
+ ['dance','Tánc',3,'Lépjünk együtt!','bow'],
+ ['drum','Dobolás',4,'Üssük a ritmust!','drum'],
+ ['tramp','Trambulin',4,'Ugorjunk magasra!','tramp'],
+ ['swim','Úszás',4,'Csobbanjunk a tóba!','swim'],
+ ['juggle','Zsonglőrködés',5,'Kapd el a labdákat!','dotball'],
+ ['skate','Gördeszkázás',5,'Guruljunk a réten!','board'],
+ ['ski','Síelés',5,'Irány a havas lejtő!','ski']
+];
+hobbyRows.push(
+ ['guitar','Gitározás',3,'Pengessünk együtt!','guitar'],
+ ['piano','Zongorázás',4,'Szaladnak a mancsok!','piano'],
+ ['fish','Horgászat',2,'Kapás van a tónál!','fish'],
+ ['magic','Varázslás',5,'Hókusz, pókusz!','wand'],
+ ['pancake','Palacsintasütés',3,'Hopp, fordul a palacsinta!','pan'],
+ ['plane','Papírrepülőzés',2,'Nézd, milyen messze repül!','plane'],
+ ['skating','Korcsolyázás',4,'Suhanjunk a jégen!','skate'],
+ ['space','Űrséta',5,'Irány a csillagok!','star'],
+ ['bouquet','Virágkötés',2,'Kössünk színes csokrot!','flower'],
+ ['balloon','Lufin repülés',3,'Felszállunk a felhők közé!','balloon']
+);
+hobbyRows.forEach(row=>row[2]*=3);
+const hobbies=Object.fromEntries(hobbyRows.map(([id,name,need,tip,ico])=>[id,{id,name,need,tip,ico}]));
+const kinds=['Ruha','Ékszer','Extrák','Sapkák','Hátterek','Szemfestés'];
+const shop=[
+ 'Matrózpóló|Szíves ruha|Méhecske|Esőkabát|Kertésznadrág|Csillagpizsama|Focimez|Pöttyös szoknya|Zöld mellény|Tengerészruha|Szivárványpóló|Cseresznyés ruha|Téli pulóver|Zsebes kabát|Tündérszoknya|Csíkos trikó|Virágos ruha|Lovagi tabard|Pingvinfrakk|Űrruha',
+ 'Szívmedál|Aranycsillag|Türkiz csepp|Holdkő|Virágmedál|Gyöngysor|Rubin nyakék|Smaragd nyaklánc|Korallgyöngy|Szivárványlánc|Epres bross|Aranymasni|Lila masni|Napsugár csat|Virágfüggő|Igazgyöngy|Tengerkék fülbevaló|Szívfüggő|Arany tiara|Jégkirálynő',
+ 'Strandlabda|Mackó|Kisvonat|Versenyautó|Kiskacsa|Rakéta|Építőkockák|Dob|Vitorlás|Pörgettyű|Sárkány|Lufi|Robot|Kisnyuszi|Repülő|Csillagpálca|Szélforgó|Homokvár|Ugró béka|Tűzoltóautó'
+].flatMap((line,group)=>line.split('|').map((name,i)=>({id:group*20+i,group,i,name,price:1+Math.floor(i/4)})));
+function stock(group,names,prices,offset=0){
+ names.split('|').forEach((name,i)=>shop.push({id:shop.length,group,i:offset+i,name,price:prices[i]}))
+}
+stock(2,'Pihe, a nyuszi|Morzsi, a kutyus|Cirmos, a cica|Bubi, a béka|Csipi, a csibe|Panda, a kispanda',[10,12,14,16,18,21],20);
+stock(3,'Alma|Tengerészsapka|Békasapka|Bojtos sapka|Szalmakalap|Varázslósüveg|Nyuszisapka|Málnasapka|Gombakalap|Cicafül',[1,3,5,4,4,6,6,3,4,5]);
+stock(4,'Virágváros|Havas hegy|Sivatag|Gyerekszoba',[7,8,7,9]);
+stock(5,'Pillangó|Levendula|Égszínkék|Rózsaszirom|Smaragd|Aranycsillám',[2,3,3,4,4,5]);
+const meals=[
+ {name:'Reggeli',action:'Reggelizem',hours:'7–11'},
+ {name:'Ebéd',action:'Ebédelek',hours:'11–16'},
+ {name:'Vacsora',action:'Vacsorázom',hours:'16–21'}
+];
+function clock(now=new Date()){
+ const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',hour:'2-digit',hourCycle:'h23'}).format(now));
+ return {day:today(now),late:hour>=21,meal:hour<7||hour>=21?-1:hour<11?0:hour<16?1:2}
+}
+const foodById=Object.fromEntries(FOODS.map(f=>[f.id,f]));
+const categories=[...new Set(FOODS.map(f=>f.group))];
+const norm=s=>s.toLocaleLowerCase('hu').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const aliases={c440:'ubi',c593:'szamóca',c432:'répa',c507:'pari',c478:'krumpli',c487:'krumplipüré',c920:'hús csirke',c753:'tojás',c544:'banan',c149:'kenyér',c674:'joghurt'};
+function catalog(o){
+ const by=new Map(FOODS.map(f=>[f.id,f]));
+ for(const f of o.custom)by.set(f.id,f);
+ return [...by.values()]
+}
+function extract(o,id){return o.custom.find(x=>x.id===id)||foodById[id]}
+function snapshot(f){
+ const {id,name,k,pr,fv,unit,base,size,group}=f,ico=f.src==='family'?f.ico:id;
+ return {id,name,k,pr,fv,ico,unit,base,size,group,src:'history',partial:!!f.recipe?.some(([id])=>foodById[id].pr==null)}
+}
+function editFood(o,f){
+ for(const p of o.profiles)for(const e of p.entries)if(e.food===f.id&&!e.snapshot)e.snapshot=snapshot(extract(o,f.id));
+ o.custom=o.custom.filter(x=>x.id!==f.id);o.custom.push(f);
+}
+function selectFoods(o,query,group,sort,p){
+ const q=norm(query),freq=new Map(),latest=new Map();
+ // Az entries elején van a legfrissebb bevitel. Azonos sávban ez dönt.
+ for(const e of p.entries){
+  if(!e.approved)continue;
+  const when=Number(e.day.replaceAll('-',''))*10+e.meal+1;
+  freq.set(e.food,(freq.get(e.food)||0)+1);
+  latest.set(e.food,Math.max(latest.get(e.food)||0,when))
+ }
+ const recency=new Map([...latest].sort((a,b)=>b[1]-a[1]).map(([id],i)=>[id,i]));
+ const recent=f=>recency.get(f.id)??Infinity;
+ const delta=(a,b)=>sort==='recent'?recent(a)-recent(b):sort==='gyakori'?(freq.get(b.id)||0)-(freq.get(a.id)||0):0;
+ return catalog(o).filter(f=>!o.hidden.includes(f.id)&&(!group||group===f.group||group==='Saját'&&f.src==='family')&&norm(f.name+' '+(aliases[f.id]||'')+' '+f.group).includes(q))
+ .sort((a,b)=>delta(a,b)||(sort==='za'?-1:1)*a.name.localeCompare(b.name,'hu'));
+}
+function profile(name,pet,icon,year=null,fur=0){
+ return {name,pet,icon,year,fur,entries:[],learned:{},owned:[],course:null,activity:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],birthday:null}
+}
+function startState(){
+ return {ver:3,rev:0,who:0,profiles:[profile('Gyermek','Kapi','berry')],pin:null,custom:[],hidden:['virsli'],attempts:0,wait:0}
+}
+function migrate(old){
+ const d=startState();d.who=old.who;d.pin=old.pin||null;
+ const map={cucumber:'c440',apple:'c539',drop:'water',carrot:'c432',bread:'c149',egg:'c753',berry:'c593',yogurt:'c674',jar:'legacy'};
+ const gifts=[40,32,1,16,34],giftNames=['ball','bow','apple','paint','flower'];
+ d.profiles=old.profiles.map((prev,j)=>{
+  let p=profile('Gyermek','Kapi',j===0?'berry':'flower');p.seed=3;
+  p.entries=prev.entries.map(e=>({...e,food:map[e.food]||'legacy',noReward:!['cucumber','apple','drop','carrot','berry'].includes(e.food),amount:null,mode:'base',meal:-1}));
+  p.owned=gifts.slice(0,prev.best);p.learned={...prev.learned};
+  let active=gifts[giftNames.indexOf(prev.show)];if(p.owned.includes(active))p.wear[shop[active].group]=active;
+  return p
+ });
+ return d;
+}
+function upgrade(d){
+ if(d.ver===3)return d;
+ if(d.ver!==2)throw Error('Ismeretlen mentés');
+ const v={...d,ver:3,hidden:d.showSausage?[]:['virsli']};delete v.showSausage;
+ v.custom=d.custom.map(f=>({...f,ico:FOODS.find(item=>item.previousIcon===f.ico)?.id||'c1185'}));
+ v.profiles=d.profiles.map(p=>({...p,course:null,activity:null,wear:[...p.wear,null,null,null],credit:p.credit.map(s=>s+'#0'),entries:p.entries.map(e=>({...e,meal:-1}))}));
+ return v
+}
+const rewardKey=e=>e.day+'#'+Math.max(e.meal,0);
+function stats(p,day,meal=0){
+ const days=new Set(p.entries.filter(e=>e.approved&&!e.noReward&&e.day<=day).map(e=>e.day));
+ const periods=new Set(p.entries.filter(e=>e.approved&&!e.noReward&&e.day===day&&e.meal>=0).map(e=>e.meal));
+ const awake=periods.has(meal);
+ let cursor=days.has(day)?day:shift(day,-1),energy=0;
+ while(days.has(cursor)){energy++;cursor=shift(cursor,-1)}
+ const earned=new Set([...p.entries.filter(e=>e.approved&&!e.noReward&&e.day<=day).map(rewardKey),...p.credit]);
+ const stars=p.seed+earned.size*3-p.spent;
+ const learned=Object.keys(p.learned),lesson=learned.find(k=>p.learned[k]===day);
+ return {days,awake,periods,night:meal<0,energy:energy*3,streak:energy,stars,lesson,learned,pending:p.entries.filter(e=>!e.approved)};
+}
+function progress(p,day){
+ if(!p.course)return null;
+ const h=hobbies[p.course.id],{days}=stats(p,day);
+ let next=p.course.start,points=0;
+ while(next<=day&&days.has(next)&&points<h.need){next=shift(next,1);points+=3}
+ return {h,points,next,broken:next<day&&points<h.need,done:points>=h.need}
+}
+function advance(p,day){
+ const c=progress(p,day);
+ if(!c||!c.done)return false;
+ p.learned[c.h.id]=day;p.activity=c.h.id;p.course=null;
+ return true
+}
+function startLesson(p,id,day,late=false){
+ if(!Object.hasOwn(hobbies,id)||p.learned[id])return false;
+ if(p.course?.id===id&&!progress(p,day).broken)return false;
+ const s=stats(p,day);
+ p.course={id,start:s.lesson||(late&&!s.days.has(day))?shift(day,1):day};
+ return true
+}
+function approve(p,id,day=today()){
+ const e=p.entries.find(x=>x.id===id);
+ if(!e||e.approved)return false;
+ e.approved=true;advance(p,day);return true;
+}
+function preserveSpent(p,day){
+ // Az étkezéssel szerzett, már elköltött csillagokat megőrizzük egyszer.
+ const paid=new Set([...p.credit,...p.entries.filter(e=>e.approved&&!e.noReward).map(rewardKey)]);
+ if(p.seed+3*paid.size<p.spent&&!paid.has(day))p.credit.push(day);
+}
+function revise(p,id,changes){
+ const e=p.entries.find(e=>e.id===id);if(!e)return false;
+ const old=rewardKey(e), protect=e.approved&&!e.noReward;
+ if(!changes)p.entries=p.entries.filter(a=>a.id!==id);
+ else Object.assign(e,changes,{approved:false});
+ if(protect)preserveSpent(p,old);
+ return true
+}
+function buy(p,id,day){
+ const item=shop[id];
+ if(!item||p.owned.includes(id)||stats(p,day).stars<item.price)return false;
+ p.spent+=item.price;p.owned.push(id);p.wear[item.group]=id;return true
+}
+function toggle(p,id){
+ if(!p.owned.includes(id))return false;
+ const group=shop[id].group;p.wear[group]=p.wear[group]===id?null:id;return true;
+}
+const qty=(e,f)=>e.amount==null?null:e.amount*(e.mode==='count'?f.size:1);
+const kcal=(e,f)=>e.amount==null?null:qty(e,f)*f.k/100;
+function summary(entries,lookup){
+ const a={n:0,missing:0,kcal:0,pr:0,trace:false,fv:0};
+ for(const e of entries){
+  if(!e.approved)continue;
+  const f=e.snapshot||lookup(e.food);if(!f||e.amount==null){a.missing++;continue}
+  const x=qty(e,f);a.n++;a.kcal+=kcal(e,f);a.fv+=x*f.fv;
+  if(f.pr==null||f.partial||f.recipe?.some(([id])=>foodById[id]?.pr==null))a.trace=true;
+  if(f.pr!=null)a.pr+=x*f.pr/100;
+ }
+ return a;
+}
+function ageAt(p,day){
+ if(!p.year)return null;
+ let age=Number(day.slice(0,4))-p.year;
+ if(p.birthday&&day.slice(5)<p.birthday)age--;return age;
+}
+function reference(age){
+ if(age==null||age<2||age>17)return null;
+ const girls=[1047,1156,1241,1330,1428,1554,1698,1854,2006,2149,2276,2379,2449,2491,2503,2503];
+ const boys=[1129,1252,1360,1467,1573,1692,1830,1978,2150,2341,2548,2770,2990,3178,3322,3410];
+ const prot=[.97,.90,.86,.85,.89,.91,.92,.92,.91];
+ return {fv:age<6?250:age<10?350:400,protein:prot[age-2]||null,girls:girls[age-2],boys:boys[age-2]};
+}
+const eligible=f=>f.reward??!['water','virsli'].includes(f.id);

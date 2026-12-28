@@ -1,0 +1,14 @@
+{
+  "name": "kapi-liget",
+  "version": "4.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/liget.test.cjs",
+    "build": "node dev/build.cjs",
+    "start": "node dev/preview.cjs",
+    "check": "npm test && npm run build"
+  }
+}
