@@ -370,7 +370,7 @@ test('Letisztult címkék, ceruzás szerkesztés és szürke előnézetek',()=>{
 test('Középre zárt állapotjelzések, alaptevékenység és új pixelgrafikás tartalmak',()=>{
  assert.match(src('journey.js'),/mood=s\.night\?'Alszik':s\.awake\?'Boldog':'Éhes'/);
  assert.match(src('journey.js'),/currentActivity=s\.night\?null:act\|\|hobbies\.rest/);
- assert.match(src('first.css'),/\.home \.statusline\{[^}]*justify-content:center/);
+ assert.match(src('first.css'),/\.home \.statusline\{[^}]*justify-content:flex-end/);
  assert.equal(lib.hobbyRows.length,27);
  assert.deepEqual(lib.shop.slice(86).map(i=>[i.id,i.name,i.group,i.i,i.price]),[
   [86,'Hetes focimez',0,20,12],[87,'Focilabdás nyaklánc',1,20,7],
@@ -385,4 +385,15 @@ test('Középre zárt állapotjelzések, alaptevékenység és új pixelgrafiká
   const frame=t=>{const a=[],ctx={fillRect(...b){a.push([this.fillStyle,...b])},save(){},restore(){},translate(...b){a.push(b)},rotate(...b){a.push(b)},setTransform(...b){a.push(b)},scale(...b){a.push(b)}};lib.actor(ctx,p0(),'happy',id,t);return JSON.stringify(a)};
   assert.notEqual(frame(1),frame(1.42),id)
  }
+});
+test('Nyolckarakteres nevek, a főoldali hangszóró és tömör tanulási előnézetek',()=>{
+ assert.match(src('parent.js'),/name="name" maxlength="8"/);
+ assert.match(src('parent.js'),/name="pet" required maxlength="8"/);
+ assert.match(src('parent.js'),/changes\.pet\.length>8/);
+ assert.match(src('parent.js'),/name\.length>8/);
+ assert.match(src('app.js'),/profileHead[\s\S]*tab==='home'\?sayBtn\(narration\(m,s,progress\(m,day\)\)\)/);
+ assert.doesNotMatch(src('journey.js'),/sayBtn\(narration\(m,s,c\)\)/);
+ assert.match(src('journey.js'),/sunCount\(h\.need\/3\)\+' egészséges nap kell'/);
+ assert.doesNotMatch(src('journey.js'),/Bemutató ·/);
+ assert.match(src('first.css'),/\.studying \.stage\{filter:grayscale\(1\)\}/)
 });

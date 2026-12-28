@@ -1,10 +1,13 @@
 /* A szereplő, az étkezések és a tanulás */
-.home .row{gap:7px}.home .petname{flex:1;max-width:none;min-width:0}
+.profileHead{display:flex;align-items:center;gap:4px;min-width:0}
+.profileHead .name{min-width:0;padding-inline:6px;gap:5px}
+.home .row{gap:5px;min-width:0}.home .petname{flex:0 1 auto;max-width:35%;min-width:0;justify-content:flex-start}
 .scene.homeScene{height:min(33dvh,250px);max-height:none;min-height:0;aspect-ratio:auto;flex:none}
 .scene.homeScene canvas{width:auto;height:100%;aspect-ratio:4/3;left:50%;right:auto;transform:translateX(-50%)}
 .lockedActivityPreview{filter:grayscale(1)}
-.home .statusline{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
-.home .statusline>.pill{min-width:0;max-width:49%;min-height:32px;justify-content:center;gap:5px;padding:4px 9px}
+.studying .stage{filter:grayscale(1)}
+.home .statusline{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:1;min-width:0}
+.home .statusline>.pill{flex:1 1 0;min-width:0;max-width:49%;min-height:32px;justify-content:center;gap:5px;padding:4px 7px}
 .home .statusline>.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home .statusline>.pill .pix{flex:none}
 .home .big{gap:9px;min-height:62px;font-size:1.39rem;letter-spacing:-.02em}
@@ -70,7 +73,6 @@
  .home .big{gap:6px;font-size:1.22rem;padding-inline:4px}
  .meals{gap:4px}.meals span{gap:2px;font-size:.78rem}
  .meals span .pix{width:18px}.pill{font-size:.78rem}
- .home .row>.speak{min-width:44px;min-height:44px}
  .home .adventure{gap:5px}.studying{gap:6px;padding:7px}
  .studying .tag{font-size:.75rem}.studying .grow{font-size:.9rem}
  .coach{padding:9px 12px 12px}.coach h2{font-size:1.16rem}
@@ -89,6 +91,15 @@
 }
 @media(max-height:580px){.coach{padding:6px 12px 10px}.tourHead{padding-bottom:4px}.coach h2{font-size:1.1rem}.coach p{font-size:.92rem}}
 @media(max-width:365px){.meals button span{font-size:.75rem}.meals button small{font-size:.68rem}.mealPotential{font-size:.78rem}}
+@media(max-width:430px){
+ header{padding-left:8px;padding-right:8px;gap:3px}
+ .profileHead{gap:2px}
+ .profileHead .name{width:104px;max-width:104px;flex:0 0 104px;font-size:.94rem;padding-inline:4px;gap:3px}
+ .profileHead .name>.pix{width:22px;height:22px}
+ .money,.power{gap:2px;padding-inline:4px;font-size:.9rem}
+ .money>.pix,.power>.pix{width:22px;height:22px}
+}
+@media(max-width:355px){header{padding-left:6px;padding-right:6px;gap:1px}.money,.power{padding-inline:2px}}
 @media(max-height:640px) and (max-width:499px){#screen{min-height:0}.home{min-height:0;gap:6px;padding-block:6px 9px}.scene.homeScene{height:min(24dvh,150px)}}
 @media(max-height:580px) and (max-width:499px){.home{gap:2px;padding-block:2px 3px}.scene.homeScene{height:min(21dvh,122px)}.home .big{min-height:48px}.home .adventure{min-height:58px}}
 @media(min-height:581px) and (max-height:640px) and (max-width:499px){.home{gap:4px;padding-block:4px 6px}.scene.homeScene{height:min(22dvh,132px)}.home .big{min-height:48px}.home .adventure{min-height:58px}}

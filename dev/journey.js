@@ -17,9 +17,9 @@ function homePage(m,s,el){
  const pending=s.pending.find(e=>e.day===day&&e.meal===meal)||s.pending[0];
  const title=h?h.name:act?act.name:'Válassz tanulást!';
  el.innerHTML=`<button class="scene homeScene" data-go="pet" ${aria(m.pet+' · '+mood+(s.awake&&act?' · '+act.name:''))}><canvas width="192" height="144"></canvas>${s.awake&&!act?'<span class="float">'+icon('heart',32)+'</span>':''}</button>
- <div class="home"><div class="row"><button class="petname" data-go="petedit" ${aria('Kapibara nevének és bundájának szerkesztése, '+m.pet)}><span class="trunc">${esc(m.pet)}</span>${icon('pencil',21)}</button>${sayBtn(narration(m,s,c))}</div>
+ <div class="home"><div class="row"><button class="petname" data-go="petedit" ${aria('Kapibara becenevének és bundájának szerkesztése, '+m.pet)}><span class="trunc">${esc(m.pet)}</span>${icon('pencil',21)}</button>
  <div class="statusline"><span class="pill stateBadge ${s.awake?'green':s.night?'':'peach'}">${icon(s.night?'moon':s.awake?'heart':'basket',20)}<span>${mood}</span></span>
- ${currentActivity?`<span class="pill activityBadge" ${aria('Aktuális tevékenység: '+currentActivity.name)}>${icon(currentActivity.ico,20)}<span>${esc(currentActivity.name)}</span></span>`:''}</div>
+ ${currentActivity?`<span class="pill activityBadge" ${aria('Aktuális tevékenység: '+currentActivity.name)}>${icon(currentActivity.ico,20)}<span>${esc(currentActivity.name)}</span></span>`:''}</div></div>
  <div class="feed">
  ${btn(s.night?'sleep':'meal:'+meal,icon(s.night?'moon':logged?'check':'basket',35)+caption+(s.night||logged?'':`<span class="mealPotential">${reward.remaining}${icon('star',18)}</span>`),'big '+(s.night?'sleepbtn':logged?'green':''),aria(caption+(s.night?'':logged?'. Étkezés rögzítve.':'. Még '+reward.remaining+' csillag szerezhető.')))}
  </div>
@@ -70,13 +70,13 @@ function resumeStudy(){
 }
 function lesson(id){
  const p=me(),h=hobbies[id],s=state(),known=id==='rest'||!!p.learned[id],c=progress(p,day),current=p.course?.id===id;
- const details=known?'Már megtanultam!':sunCount(h.need/3);
+ const details=known?'Már megtanultam!':sunCount(h.need/3)+' egészséges nap kell';
  let action='';
  if(known)action=s.night?sub('Alvás közben csak alszom.'):btn('play:'+id,id==='rest'?'Pihenek':activeActivity(p,day,meal)===id?'Pihenőt kérek':'Ezt csinálom!','action green');
  else if(current)action=progressBar(c)+sub(sunCount(c.points/3,h.need/3))+(c.broken?interruption(s):sub(c.next>day?'Holnap indul a következő nap a sorozatban.':'Ma még elindulhat az egészséges napod.'));
  else action=(c?sub('Ha váltasz, ennél a tanulásnál 0-ról kezdesz.'):sub(s.lesson||(currentClock().late&&!s.days.has(day))?'Az új tanulás holnaptól indul.':'A tanulás elkezdésekor 0-ról indulsz; a választás után rögzített mai étel már beleszámít.'))+
  btn('begin:'+id,c?'Átváltok erre':'Ezt tanulom!','action green');
- pop(heading(h.name)+stage(known?'':'lockedActivityPreview')+sub('Bemutató · '+details)+(known?sub(s.night?'A ligetben most alszom.':s.awake?h.tip:'A ligetben étkezés után játszom.'):'')+action+back('close','Vissza'));
+ pop(heading(h.name)+stage(known?'':'lockedActivityPreview')+sub(details)+(known?sub(s.night?'A ligetben most alszom.':s.awake?h.tip:'A ligetben étkezés után játszom.'):'')+action+back('close','Vissza'));
  preview(p,true,id)
 }
 function refreshDay(){

@@ -96,10 +96,10 @@ function editProfile(i,petOnly=false){
  const currentYear=Number(day.slice(0,4)),years=Array.from({length:currentYear-1900+1},(_,j)=>currentYear-j);
  pop(heading(petOnly?'A kapibarám':existing?'Profil szerkesztése':'Új profil')+
  (petOnly?stage():'')+
- `<form id="profileForm">${petOnly?'':label('Gyermek neve',`<input name="name" maxlength="24" required value="${esc(p.name)}">`)+
+ `<form id="profileForm">${petOnly?'':label('Gyermek neve',`<input name="name" maxlength="8" required value="${esc(p.name)}">`)+
  label('Születési év',`<select name="year" required><option value="">Válassz évet</option>${years.map(year=>`<option value="${year}" ${year===p.year?'selected':''}>${year}</option>`).join('')}</select>`)+
  '<h3>Jelem</h3><div class="signs">'+icons.map((ic,i)=>radio('icon',ic,icon(ic,33),ic===p.icon,signNames[i])).join('')+'</div>'}
- ${label('Kapibara beceneve',`<input name="pet" required maxlength="20" value="${esc(p.pet)}">`)}
+ ${label('Kapibara beceneve',`<input name="pet" required maxlength="8" value="${esc(p.pet)}">`)}
  <h3>Szőrszín</h3><div class="colors">${furs.map((s,k)=>radio('fur',k,`<i class="oval" style="background:${coats[k][0]}"></i><small>${s}</small>`,k===p.fur,s)).join('')}</div>
  <p class="error" role="alert"></p>${okButton('Mentés')}</form>`+
  (!petOnly&&existing?btn('deleteProfile:'+i,'Profil törlése','action pink'):'')+back(petOnly?'close':'adminBack'));
@@ -114,9 +114,11 @@ function editProfile(i,petOnly=false){
   const v=Object.fromEntries(new FormData(form)),error=form.querySelector('.error');
   const changes={pet:v.pet.trim(),fur:Number(v.fur)};
   if(!changes.pet){error.textContent='Adj nevet a kapibarának!';return}
+  if(changes.pet.length>8){error.textContent='A név legfeljebb 8 karakter lehet!';return}
   if(!petOnly){
    const year=Number(v.year),name=v.name.trim();
    if(!name||!Number.isInteger(year)||year<1900||year>currentYear){error.textContent='Ellenőrizd a nevet és az évet!';return}
+   if(name.length>8){error.textContent='A név legfeljebb 8 karakter lehet!';return}
    if(data.profiles.some((other,j)=>i!==j&&norm(other.name)===norm(name))){error.textContent='Ilyen név már van. Válassz másikat!';return}
    Object.assign(changes,{name,year,birthday:null,icon:v.icon})
   }

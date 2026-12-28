@@ -81,7 +81,7 @@ function draw(){
   screenEl.innerHTML='<div class="pad center"><h1>Új lakó a ligetben</h1><p>A kezdéshez egy felnőtt vehet fel új profilt.</p>'+btn('adult',icon('lock')+'Szülői sarok','big')+'</div>';return
  }
  const s=state();
- $('header').innerHTML=btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+
+ $('header').innerHTML='<div class="profileHead">'+btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+(tab==='home'?sayBtn(narration(m,s,progress(m,day))):'')+'</div>'+
  '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame',aria(s.stars+' csillag, kincsek'))+
  btn('streak',icon('sun',28)+s.streak,'power frame',aria(s.streak+' egymást követő egészséges nap'))+
  btn('adult',icon('lock',26)+(s.pending.length?`<span class="badge">${s.pending.length}</span>`:''),'pin frame',aria('Szülői sarok'));

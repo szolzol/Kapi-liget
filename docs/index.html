@@ -322,12 +322,15 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 @media(max-width:365px){.meals span{font-size:.79rem}.tabs button{font-size:.84rem}.poster button{font-size:.95rem}.poster small{font-size:.85rem}.home{gap:10px}}
 @media(max-height:700px){.home{gap:10px}.meals span{min-height:28px}.home .adventure{padding-block:5px}}
 /* A szereplő, az étkezések és a tanulás */
-.home .row{gap:7px}.home .petname{flex:1;max-width:none;min-width:0}
+.profileHead{display:flex;align-items:center;gap:4px;min-width:0}
+.profileHead .name{min-width:0;padding-inline:6px;gap:5px}
+.home .row{gap:5px;min-width:0}.home .petname{flex:0 1 auto;max-width:35%;min-width:0;justify-content:flex-start}
 .scene.homeScene{height:min(33dvh,250px);max-height:none;min-height:0;aspect-ratio:auto;flex:none}
 .scene.homeScene canvas{width:auto;height:100%;aspect-ratio:4/3;left:50%;right:auto;transform:translateX(-50%)}
 .lockedActivityPreview{filter:grayscale(1)}
-.home .statusline{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
-.home .statusline>.pill{min-width:0;max-width:49%;min-height:32px;justify-content:center;gap:5px;padding:4px 9px}
+.studying .stage{filter:grayscale(1)}
+.home .statusline{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:1;min-width:0}
+.home .statusline>.pill{flex:1 1 0;min-width:0;max-width:49%;min-height:32px;justify-content:center;gap:5px;padding:4px 7px}
 .home .statusline>.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home .statusline>.pill .pix{flex:none}
 .home .big{gap:9px;min-height:62px;font-size:1.39rem;letter-spacing:-.02em}
@@ -393,7 +396,6 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
  .home .big{gap:6px;font-size:1.22rem;padding-inline:4px}
  .meals{gap:4px}.meals span{gap:2px;font-size:.78rem}
  .meals span .pix{width:18px}.pill{font-size:.78rem}
- .home .row>.speak{min-width:44px;min-height:44px}
  .home .adventure{gap:5px}.studying{gap:6px;padding:7px}
  .studying .tag{font-size:.75rem}.studying .grow{font-size:.9rem}
  .coach{padding:9px 12px 12px}.coach h2{font-size:1.16rem}
@@ -412,6 +414,15 @@ button,.pick,summary{touch-action:manipulation;user-select:none;-webkit-user-sel
 }
 @media(max-height:580px){.coach{padding:6px 12px 10px}.tourHead{padding-bottom:4px}.coach h2{font-size:1.1rem}.coach p{font-size:.92rem}}
 @media(max-width:365px){.meals button span{font-size:.75rem}.meals button small{font-size:.68rem}.mealPotential{font-size:.78rem}}
+@media(max-width:430px){
+ header{padding-left:8px;padding-right:8px;gap:3px}
+ .profileHead{gap:2px}
+ .profileHead .name{width:104px;max-width:104px;flex:0 0 104px;font-size:.94rem;padding-inline:4px;gap:3px}
+ .profileHead .name>.pix{width:22px;height:22px}
+ .money,.power{gap:2px;padding-inline:4px;font-size:.9rem}
+ .money>.pix,.power>.pix{width:22px;height:22px}
+}
+@media(max-width:355px){header{padding-left:6px;padding-right:6px;gap:1px}.money,.power{padding-inline:2px}}
 @media(max-height:640px) and (max-width:499px){#screen{min-height:0}.home{min-height:0;gap:6px;padding-block:6px 9px}.scene.homeScene{height:min(24dvh,150px)}}
 @media(max-height:580px) and (max-width:499px){.home{gap:2px;padding-block:2px 3px}.scene.homeScene{height:min(21dvh,122px)}.home .big{min-height:48px}.home .adventure{min-height:58px}}
 @media(min-height:581px) and (max-height:640px) and (max-width:499px){.home{gap:4px;padding-block:4px 6px}.scene.homeScene{height:min(22dvh,132px)}.home .big{min-height:48px}.home .adventure{min-height:58px}}
@@ -1715,7 +1726,7 @@ function draw(){
   screenEl.innerHTML='<div class="pad center"><h1>Új lakó a ligetben</h1><p>A kezdéshez egy felnőtt vehet fel új profilt.</p>'+btn('adult',icon('lock')+'Szülői sarok','big')+'</div>';return
  }
  const s=state();
- $('header').innerHTML=btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+
+ $('header').innerHTML='<div class="profileHead">'+btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+(tab==='home'?sayBtn(narration(m,s,progress(m,day))):'')+'</div>'+
  '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame',aria(s.stars+' csillag, kincsek'))+
  btn('streak',icon('sun',28)+s.streak,'power frame',aria(s.streak+' egymást követő egészséges nap'))+
  btn('adult',icon('lock',26)+(s.pending.length?`<span class="badge">${s.pending.length}</span>`:''),'pin frame',aria('Szülői sarok'));
@@ -1803,9 +1814,9 @@ function homePage(m,s,el){
  const pending=s.pending.find(e=>e.day===day&&e.meal===meal)||s.pending[0];
  const title=h?h.name:act?act.name:'Válassz tanulást!';
  el.innerHTML=`<button class="scene homeScene" data-go="pet" ${aria(m.pet+' · '+mood+(s.awake&&act?' · '+act.name:''))}><canvas width="192" height="144"></canvas>${s.awake&&!act?'<span class="float">'+icon('heart',32)+'</span>':''}</button>
- <div class="home"><div class="row"><button class="petname" data-go="petedit" ${aria('Kapibara nevének és bundájának szerkesztése, '+m.pet)}><span class="trunc">${esc(m.pet)}</span>${icon('pencil',21)}</button>${sayBtn(narration(m,s,c))}</div>
+ <div class="home"><div class="row"><button class="petname" data-go="petedit" ${aria('Kapibara becenevének és bundájának szerkesztése, '+m.pet)}><span class="trunc">${esc(m.pet)}</span>${icon('pencil',21)}</button>
  <div class="statusline"><span class="pill stateBadge ${s.awake?'green':s.night?'':'peach'}">${icon(s.night?'moon':s.awake?'heart':'basket',20)}<span>${mood}</span></span>
- ${currentActivity?`<span class="pill activityBadge" ${aria('Aktuális tevékenység: '+currentActivity.name)}>${icon(currentActivity.ico,20)}<span>${esc(currentActivity.name)}</span></span>`:''}</div>
+ ${currentActivity?`<span class="pill activityBadge" ${aria('Aktuális tevékenység: '+currentActivity.name)}>${icon(currentActivity.ico,20)}<span>${esc(currentActivity.name)}</span></span>`:''}</div></div>
  <div class="feed">
  ${btn(s.night?'sleep':'meal:'+meal,icon(s.night?'moon':logged?'check':'basket',35)+caption+(s.night||logged?'':`<span class="mealPotential">${reward.remaining}${icon('star',18)}</span>`),'big '+(s.night?'sleepbtn':logged?'green':''),aria(caption+(s.night?'':logged?'. Étkezés rögzítve.':'. Még '+reward.remaining+' csillag szerezhető.')))}
  </div>
@@ -1856,13 +1867,13 @@ function resumeStudy(){
 }
 function lesson(id){
  const p=me(),h=hobbies[id],s=state(),known=id==='rest'||!!p.learned[id],c=progress(p,day),current=p.course?.id===id;
- const details=known?'Már megtanultam!':sunCount(h.need/3);
+ const details=known?'Már megtanultam!':sunCount(h.need/3)+' egészséges nap kell';
  let action='';
  if(known)action=s.night?sub('Alvás közben csak alszom.'):btn('play:'+id,id==='rest'?'Pihenek':activeActivity(p,day,meal)===id?'Pihenőt kérek':'Ezt csinálom!','action green');
  else if(current)action=progressBar(c)+sub(sunCount(c.points/3,h.need/3))+(c.broken?interruption(s):sub(c.next>day?'Holnap indul a következő nap a sorozatban.':'Ma még elindulhat az egészséges napod.'));
  else action=(c?sub('Ha váltasz, ennél a tanulásnál 0-ról kezdesz.'):sub(s.lesson||(currentClock().late&&!s.days.has(day))?'Az új tanulás holnaptól indul.':'A tanulás elkezdésekor 0-ról indulsz; a választás után rögzített mai étel már beleszámít.'))+
  btn('begin:'+id,c?'Átváltok erre':'Ezt tanulom!','action green');
- pop(heading(h.name)+stage(known?'':'lockedActivityPreview')+sub('Bemutató · '+details)+(known?sub(s.night?'A ligetben most alszom.':s.awake?h.tip:'A ligetben étkezés után játszom.'):'')+action+back('close','Vissza'));
+ pop(heading(h.name)+stage(known?'':'lockedActivityPreview')+sub(details)+(known?sub(s.night?'A ligetben most alszom.':s.awake?h.tip:'A ligetben étkezés után játszom.'):'')+action+back('close','Vissza'));
  preview(p,true,id)
 }
 function refreshDay(){
@@ -2137,10 +2148,10 @@ function editProfile(i,petOnly=false){
  const currentYear=Number(day.slice(0,4)),years=Array.from({length:currentYear-1900+1},(_,j)=>currentYear-j);
  pop(heading(petOnly?'A kapibarám':existing?'Profil szerkesztése':'Új profil')+
  (petOnly?stage():'')+
- `<form id="profileForm">${petOnly?'':label('Gyermek neve',`<input name="name" maxlength="24" required value="${esc(p.name)}">`)+
+ `<form id="profileForm">${petOnly?'':label('Gyermek neve',`<input name="name" maxlength="8" required value="${esc(p.name)}">`)+
  label('Születési év',`<select name="year" required><option value="">Válassz évet</option>${years.map(year=>`<option value="${year}" ${year===p.year?'selected':''}>${year}</option>`).join('')}</select>`)+
  '<h3>Jelem</h3><div class="signs">'+icons.map((ic,i)=>radio('icon',ic,icon(ic,33),ic===p.icon,signNames[i])).join('')+'</div>'}
- ${label('Kapibara beceneve',`<input name="pet" required maxlength="20" value="${esc(p.pet)}">`)}
+ ${label('Kapibara beceneve',`<input name="pet" required maxlength="8" value="${esc(p.pet)}">`)}
  <h3>Szőrszín</h3><div class="colors">${furs.map((s,k)=>radio('fur',k,`<i class="oval" style="background:${coats[k][0]}"></i><small>${s}</small>`,k===p.fur,s)).join('')}</div>
  <p class="error" role="alert"></p>${okButton('Mentés')}</form>`+
  (!petOnly&&existing?btn('deleteProfile:'+i,'Profil törlése','action pink'):'')+back(petOnly?'close':'adminBack'));
@@ -2155,9 +2166,11 @@ function editProfile(i,petOnly=false){
   const v=Object.fromEntries(new FormData(form)),error=form.querySelector('.error');
   const changes={pet:v.pet.trim(),fur:Number(v.fur)};
   if(!changes.pet){error.textContent='Adj nevet a kapibarának!';return}
+  if(changes.pet.length>8){error.textContent='A név legfeljebb 8 karakter lehet!';return}
   if(!petOnly){
    const year=Number(v.year),name=v.name.trim();
    if(!name||!Number.isInteger(year)||year<1900||year>currentYear){error.textContent='Ellenőrizd a nevet és az évet!';return}
+   if(name.length>8){error.textContent='A név legfeljebb 8 karakter lehet!';return}
    if(data.profiles.some((other,j)=>i!==j&&norm(other.name)===norm(name))){error.textContent='Ilyen név már van. Válassz másikat!';return}
    Object.assign(changes,{name,year,birthday:null,icon:v.icon})
   }
