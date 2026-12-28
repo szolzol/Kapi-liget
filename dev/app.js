@@ -25,9 +25,13 @@ const back=(where='close',name='Mégse')=>btn(where,icon(name==='Bezárás'?'cro
 const heading=t=>`<h2 id="modalHeading">${esc(t)}</h2>`;
 const label=(t,form)=>`<label>${esc(t)}${form}</label>`;
 const sub=t=>`<div class="note">${t}</div>`;
-const sayBtn=s=>btn('speak',icon('sound',27),'speak',aria('Felolvasás')+' data-say="'+esc(s)+'"');
+const sayBtn=s=>{
+ const disabled=!soundAllowed(data,state().night);
+ return btn('speak',icon('sound',27),'speak'+(disabled?' soundOff':''),aria('Felolvasás')+' data-say="'+esc(s)+'"'+(disabled?' disabled aria-disabled="true"':''))
+};
 function warn(s){if(s)msg(s,'flag',9500)}
 function speak(str,quiet=false){
+ if(!soundAllowed(data,state().night)){reading=false;window.speechSynthesis?.cancel();return}
  const v=window.speechSynthesis?.getVoices().find(v=>v.localService&&/^hu(-|_|$)/i.test(v.lang));
  if(!v){if(!quiet){const el=modal.open?$('#speechNote'):null;if(el)el.textContent='Telepíts magyar beszédhangot a felolvasáshoz.';else if(tour.open){$('#tourVoice').textContent='A felolvasáshoz magyar beszédhang kell.';positionTour()}else msg('Telepíts magyar beszédhangot a felolvasáshoz.')}return}
  reading=true;let u=new SpeechSynthesisUtterance(str);u.lang='hu-HU';u.voice=v;u.rate=.88;speechSynthesis.cancel();speechSynthesis.speak(u)
@@ -104,6 +108,7 @@ function draw(){
   screenEl.innerHTML='<div class="pad center"><h1>Új lakó a ligetben</h1><p>A kezdéshez egy felnőtt vehet fel új profilt.</p>'+btn('adult',icon('lock')+'Szülői sarok','big')+'</div>';return
  }
  const s=state();
+ if(!soundAllowed(data,s.night)){reading=false;window.speechSynthesis?.cancel()}
  $('header').innerHTML='<div class="profileHead">'+btn('profiles',icon(m.icon,30)+'<span class="trunc">'+esc(m.name)+'</span><i class="chev"></i>','frame name',aria(m.name+', profilváltás'))+'</div>'+
  '<div class="grow"></div>'+btn('chest',icon('star',28)+s.stars,'money frame',aria(s.stars+' csillag, kincsek')+(s.night?' aria-disabled="true"':''))+
  btn('streak',icon('sun',28)+s.streak,'power frame',aria(s.streak+' egymást követő egészséges nap'))+

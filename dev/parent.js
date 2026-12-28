@@ -39,6 +39,7 @@ function adultHome(){
  '<h3>Beállítások</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
  btn('addProfile','Új profil','action lav')+
  btn('pantry',icon('basket',28)+'Ételtár kezelése','action lav')+
+ btn('soundToggle',icon('sound',24)+'Hangok · '+(data.soundEnabled===false?'ki':'be'),'action lav','aria-pressed="'+(data.soundEnabled!==false)+'"')+
  btn('approval',icon(data.requireApproval===false?'check':'lock',24)+'Szülői PIN-es jóváhagyás · '+(data.requireApproval===false?'ki':'be'),'action lav','aria-pressed="'+(data.requireApproval!==false)+'"')+
  btn('schedule',icon('clock',24)+'Napirend','action lav')+
  '<h3>Mentés és védelem</h3>'+btn('backup','Biztonsági mentés')+btn('restore','Visszaállítás fájlból')+

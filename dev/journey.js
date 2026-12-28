@@ -16,7 +16,7 @@ function homePage(m,s,el){
  const desc=c?.broken?'Megszakadt a sorozat':h?sunCount(c.points/3,h.need/3):act?'Már tudom!':'Mit tanuljunk?';
  const reward=meal<0?null:rewardInfo(m,day,meal),logged=meal>=0&&s.recorded.has(meal);
  const pending=s.pending.find(e=>e.day===day&&e.meal===meal)||s.pending[0];
- const title=h?h.name:act?act.name:'Válassz tanulást!';
+ const title=h?h.name:act?act.name:'Kalandra fel!';
  el.innerHTML=`<div class="scene homeScene"><canvas width="192" height="144" aria-hidden="true"></canvas><button type="button" class="sceneTouch" data-go="pet" ${aria(m.pet+' · '+mood+(s.awake&&act?' · '+act.name:''))}></button>${s.awake&&!act?'<span class="float">'+icon('heart',32)+'</span>':''}${sayBtn(narration(m,s,c))}</div>
  <div class="home"><div class="row"><button class="petname" data-go="petedit" ${aria('Kapibara becenevének és bundájának szerkesztése, '+m.pet)}><span class="trunc">${esc(m.pet)}</span>${icon('pencil',21)}</button>
  <div class="statusline"><span class="pill stateBadge ${s.awake?'green':s.night?'':'peach'}">${icon(s.night?'moon':s.awake?'heart':'basket',20)}<span>${mood}</span></span>
@@ -26,7 +26,7 @@ function homePage(m,s,el){
  </div>
  ${mealStrip(s,meal,currentClock().late,m)}
  ${pending?btn('review:'+pending.id,icon('lock',22)+'Jóváhagyásra vár · '+s.pending.length,'action lav'):''}
- ${btn(c?.broken?'break':h?'lesson:'+h.id:'hobbies',icon(h?.ico||act?.ico||'book',41)+
+ ${btn(c?.broken?'break':h?'lesson:'+h.id:'hobbies',icon(h?.ico||act?.ico||'learn',41)+
  `<span class="grow"><span class="tag">Tanulás</span><strong>${title}</strong>${h?progressBar(c):''}<span class="desc">${desc}</span></span>`+icon('play',22),'frame adventure',sleepLocked)}
  ${c?.broken?interruption(s):''}</div>`;
  animate()

@@ -48,7 +48,7 @@ function beginTour(first=false){
   ['.feed',meal<0?'moon':'basket',meal<0?'Most szundítok':'Mit ettél?',meal<0?'Reggel hétkor felkelek. Napközben itt tudsz ételt rögzíteni.':'Bökj a gombra! Válaszd ki az étel képét, és mutasd meg, mennyit ettél. '+backfill],
   ['header .pin','lock','Szülői sarok','A szülő itt állíthat be PIN-t, napirendet és ételjóváhagyást.'],
   ['.meals','smile','Napszakok','A napkelte, a déli nap és a napnyugta jelzi az étkezéseket. A zöld mosoly rögzített ételt mutat.'],
-  ['nav [data-go="book"]','book','Napló','Itt látod az ételeket. Egy bejegyzést PIN nélkül törölhetsz vagy javíthatsz.'],
+  ['nav [data-go="book"]','book','Napló','Itt tudod visszanézni miket ettél, mennyi tápértéket vittél be és módosíthatod is az egyes tételeket.'],
   ['nav [data-go="hobbies"]','learn','Tanulás','Itt tudsz új tevékenységeket tanítani nekem, ehhez több napi elhivatott egészséges életmódra van szükség.'],
   ['.home .adventure','learn','Tanulás',course?'Most '+course.name+' van kiválasztva.':'Itt látod a tanulást és a haladást.'],
   ['nav [data-go="chest"]','chest','Kincsek várnak!','Minden egészséges étkezés után csillagokat kapsz, amiből tudsz nekem új dolgokat vásárolni.']

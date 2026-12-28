@@ -51,6 +51,9 @@ function validSchedule(s){
  return !!s&&['breakfast','lunch','dinner','sleep'].every(k=>Number.isInteger(s[k])&&s[k]>=0&&s[k]<1440)&&
   (s.sleepEnabled===undefined||typeof s.sleepEnabled==='boolean')&&s.breakfast<s.lunch&&s.lunch<s.dinner&&s.dinner<s.sleep
 }
+function soundAllowed(d,night){
+ return !!d&&d.soundEnabled!==false&&!night
+}
 function scheduleOf(d){
  return validSchedule(d?.schedule)?d.schedule:defaultSchedule
 }
@@ -124,7 +127,7 @@ function profile(name,pet,icon,year=null,fur=0){
  return {name,pet,icon,year,fur,entries:[],learned:{rest:today()},owned:[],course:null,activity:'rest',activityPeriod:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],creditStars:0,birthday:null}
 }
 function startState(){
- return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,schedule:{...defaultSchedule},custom:[],hidden:['virsli'],attempts:0,wait:0}
+ return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,soundEnabled:true,schedule:{...defaultSchedule},custom:[],hidden:['virsli'],attempts:0,wait:0}
 }
 function migrate(old){
  const d=startState();d.who=old.who;d.pin=old.pin||null;

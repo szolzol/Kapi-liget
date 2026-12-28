@@ -36,6 +36,7 @@ header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-are
 .row{display:flex;gap:12px;align-items:center}
 .row h1{font-size:2rem}
 .speak{border:2px solid var(--ink);background:#dcf6ff;box-shadow:0 2px var(--ink)}
+.speak:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
 .pill{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--ink);background:var(--lav);border-radius:22px;font-size:.97rem;padding:4px 10px 4px 6px}
 .green{background:var(--leaf)!important}
 .big{background:var(--yellow);font-size:1.5rem;width:100%;padding:8px 10px;min-height:68px;gap:13px;box-shadow:inset 0 4px #ffe893,inset 0 -5px #f8a734,0 4px var(--ink);letter-spacing:-.02em}

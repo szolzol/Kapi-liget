@@ -25,6 +25,11 @@ document.addEventListener('click',ev=>{
   case 'approval':protectedView(()=>{
    if(save((p,d)=>{d.requireApproval=d.requireApproval===false}))adultHome()
   });break;
+  case 'soundToggle':protectedView(()=>{
+   if(save((p,d)=>{d.soundEnabled=d.soundEnabled===false})){
+    reading=false;window.speechSynthesis?.cancel();draw();adultHome()
+   }
+  });break;
   case 'schedule':protectedView(scheduleDialog);break;
   case 'reset':protectedView(confirmReset);break;
   case 'resetStep2':protectedView(confirmResetWord);break;

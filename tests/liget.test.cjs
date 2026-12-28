@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
 const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
- ';return {FOODS,foodById,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt,setScene}')();
+ ';return {FOODS,foodById,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,snapshot,upgrade,artCode,actor,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const D='2026-12-28',p0=()=>profile('Minta','Málna','cloud',2022);
 const withSecondProfile=()=>{const d=startState();d.profiles.push(profile('Második','Kapi','flower'));return d};
@@ -151,7 +151,7 @@ test('Szülői ellenőrzés a próbakód és eltérő kód esetén',async()=>{
 });
 test('Biztonsági mentés fájlba viszi át az összes appadatot és visszaállításkor megőrzi a többi kulcsot',()=>{
  const d=startState();d.profiles[0]=series(5);startLesson(d.profiles[0],'ski',shift(D,-4));advance(d.profiles[0],D);buy(d.profiles[0],1,D);
- d.pin={salt:Array(16).fill(1),check:Array(32).fill(2)};
+ d.pin={salt:Array(16).fill(1),check:Array(32).fill(2)};d.soundEnabled=false;
  const old=JSON.stringify(d),source=new MemoryStorage({'kapiliget.family.v3':old,'kapiliget.guide.v4':'seen','kapiliget.extra':'other app state','unrelated':'untouched'});
  const bytes=lib.exportLocalStorage(source),entries=lib.importLocalStorage(bytes);
  assert.deepEqual(entries,{'kapiliget.family.v3':old,'kapiliget.guide.v4':'seen','kapiliget.extra':'other app state'});
@@ -159,7 +159,7 @@ test('Biztonsági mentés fájlba viszi át az összes appadatot és visszaáll�
  lib.restoreLocalStorage(target,entries);
  assert.equal(target.getItem('kapiliget.family.v3'),old);assert.equal(target.getItem('kapiliget.guide.v4'),'seen');
  assert.equal(target.getItem('kapiliget.extra'),'other app state');assert.equal(target.getItem('kapiliget.stale'),null);assert.equal(target.getItem('unrelated'),'keep');
- assert.deepEqual(JSON.parse(target.getItem('kapiliget.family.v3')).pin,d.pin)
+ assert.deepEqual(JSON.parse(target.getItem('kapiliget.family.v3')).pin,d.pin);assert.equal(JSON.parse(target.getItem('kapiliget.family.v3')).soundEnabled,false)
 });
 test('Hibás vagy ismeretlen mentés nem tölthető be, a régi v3 séma továbbra is érvényes',()=>{
  const old=startState();delete old.schedule;delete old.profiles[0].activityPeriod;assert.ok(lib.validFamily(old));
@@ -293,6 +293,7 @@ test('Hat felszerelési hely és a spórolást igénylő hat kiskedvenc',()=>{
 test('Új játékos 10 csillaggal indul, régi 3.0-s és 1.0-s állás kezdőkerete érintetlen marad',()=>{
  const d=startState(),fresh=p0();
  assert.equal(d.profiles.length,1);assert.equal(d.profiles[0].name,'Én');assert.equal(d.profiles[0].pet,'Kapi');assert.equal(d.requireApproval,true);
+ assert.equal(d.soundEnabled,true);
  assert.equal(stats(fresh,D).stars,10);
  assert.equal(stats(d.profiles[0],D).stars,10);assert.equal(d.profiles[0].wear[4],null);
  assert.ok(buy(fresh,60,D));assert.equal(stats(fresh,D).stars,0);
@@ -425,6 +426,31 @@ test('Nyolckarakteres nevek, a főoldali hangszóró és tömör tanulási előn
  assert.doesNotMatch(src('journey.js'),/Bemutató ·/);
  assert.match(src('first.css'),/\.studying \.stage\{filter:grayscale\(1\)\}/);
  assert.match(src('first.css'),/@media\(max-width:430px\)[\s\S]*\.profileHead \.name>\.pix\{width:24px;height:24px\}/)
+});
+test('A hangok alapból be vannak kapcsolva, éjjel és szülői tiltáskor minden útvonal néma',()=>{
+ const d=startState(),old={...d};delete old.soundEnabled;
+ assert.equal(lib.soundAllowed(d,false),true);
+ assert.equal(lib.soundAllowed(old,false),true);
+ assert.equal(lib.soundAllowed(d,true),false);
+ assert.equal(lib.soundAllowed({...d,soundEnabled:false},false),false);
+ assert.equal(lib.soundAllowed({...d,soundEnabled:false},true),false);
+ assert.equal(lib.validFamily(old),true);
+ assert.equal(lib.validFamily({...d,soundEnabled:false}),true);
+ assert.equal(lib.validFamily({...d,soundEnabled:'ki'}),false);
+ const app=src('app.js'),voice=src('voice.js'),events=src('events.js');
+ assert.match(src('parent.js'),/btn\('soundToggle',icon\('sound',24\)\+'Hangok · '\+\(data\.soundEnabled===false\?'ki':'be'\)/);
+ assert.match(events,/case 'soundToggle':protectedView\(\(\)=>\{[\s\S]*d\.soundEnabled=d\.soundEnabled===false[\s\S]*speechSynthesis\?\.cancel\(\)/);
+ assert.match(app,/const sayBtn=s=>\{[\s\S]*soundAllowed\(data,state\(\)\.night\)[\s\S]*disabled aria-disabled="true"/);
+ assert.match(app,/function speak\(str,quiet=false\)\{\s*if\(!soundAllowed\(data,state\(\)\.night\)\)/);
+ assert.match(app,/if\(!soundAllowed\(data,s\.night\)\)\{reading=false;window\.speechSynthesis\?\.cancel\(\)\}/);
+ assert.match(voice,/if\(!soundAllowed\(data,state\(\)\.night\)\|\|!ev\.isPrimary/);
+ assert.match(src('base.css'),/\.speak:disabled\{filter:grayscale\(1\);opacity:\.55/);
+ for(const file of ['journey.js','diary.js','guide.js'])assert.match(src(file),/sayBtn\(/)
+});
+test('Kalandra fel felirat, tanulásikon és kért naplómagyarázat',()=>{
+ assert.match(src('journey.js'),/const title=h\?h\.name:act\?act\.name:'Kalandra fel!'/);
+ assert.match(src('journey.js'),/icon\(h\?\.ico\|\|act\?\.ico\|\|'learn',41\)/);
+ assert.match(src('guide.js'),/Itt tudod visszanézni miket ettél, mennyi tápértéket vittél be és módosíthatod is az egyes tételeket\./)
 });
 test('PIN-ablak követi a mobil billentyűzet látható területét, a csillag éjjel színesen inaktív',()=>{
  assert.match(src('app.js'),/classList\.toggle\('pinGate',pinGate\)/);

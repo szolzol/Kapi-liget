@@ -7,7 +7,7 @@ function voiceLabel(el){
 }
 document.addEventListener('pointerdown',ev=>{
  cancelHold();swallow=null;
- if(!ev.isPrimary||ev.button!==0||ev.target.closest('input:not([type=radio]),select,textarea,a'))return;
+ if(!soundAllowed(data,state().night)||!ev.isPrimary||ev.button!==0||ev.target.closest('input:not([type=radio]),select,textarea,a'))return;
  const el=ev.target.closest(readTarget);if(!el)return;
  const text=voiceLabel(el);if(!text)return;
  hold={x:ev.clientX,y:ev.clientY,id:ev.pointerId,timer:setTimeout(()=>{
