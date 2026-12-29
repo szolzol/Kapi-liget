@@ -56,9 +56,10 @@ A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Éjs
 | 2 | Labdázás, kertészkedés, buborékfújás, horgászat, papírrepülőzés, virágkötés, dekázás, társasjátékozás, babaházas játék |
 | 3 | Hulahoppozás, festés, tánc, gitározás, palacsintasütés, lufin repülés |
 | 4 | Dobolás, trambulin, úszás, zongorázás, korcsolyázás, góljöröm |
-| 5 | Zsonglőrködés, gördeszkázás, síelés, varázslás, űrséta |
+| 5 | Zsonglőrködés, gördeszkázás, síelés |
+| 7 | Varázslás, űrséta |
 
-Összesen 26 különböző tevékenység tanulható meg. A kivezetett cicás babaházi játék régi mentésbeli adatai megmaradnak, de már nem jelenik meg és nem akadályozza egy másik tevékenység tanulását. A mozdulatokat saját pixelgrafikák jelenítik meg.
+Összesen 26 különböző tevékenység tanulható meg. A varázslás és az űrséta folyamatban lévő tanulása is hét napig tart; a korábban már megtanult tevékenységek megmaradnak. A kivezetett cicás babaházi játék régi mentésbeli adatai megmaradnak, de már nem jelenik meg és nem akadályozza egy másik tevékenység tanulását. A mozdulatokat saját pixelgrafikák jelenítik meg.
 
 Például hétfőn reggeli után 1/3, kedden az ebéddel 2/3, szerdán a vacsorával 3/3 egészséges nap a gitározás. A többi étkezés ezeken a napokon csillagot adhat. Az utolsó jóváhagyáskor Kapi megtanulja a tevékenységet. A **Már tudom** részből később újra kiválasztható, és a következő tanulás alatt is játszható.
 

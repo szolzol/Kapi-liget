@@ -46,6 +46,19 @@ test('Mind a 26 hobbi csak a megfelelő számú napon tanulható meg',()=>{
   assert.equal(stats(p,D).stars,before);assert.ok(stats(p,shift(D,6)).learned.includes(id))
  }
 });
+test('A varázslás és az űrséta hét napot igényel, a korábban megtanult képesség megmarad',()=>{
+ for(const id of ['magic','space']){
+  const p=series(7);assert.ok(startLesson(p,id,shift(D,-6),false,0));
+  assert.equal(lib.hobbies[id].need,21);
+  assert.equal(progress(p,shift(D,-1)).points,18);
+  assert.equal(advance(p,shift(D,-1)),false);
+  assert.equal(progress(p,D).done,true);assert.equal(advance(p,D),true);
+  const old=startState(),previous=old.profiles[0];previous.learned[id]=shift(D,-2);
+  assert.ok(lib.validFamily(old));assert.ok(stats(previous,D).learned.includes(id));
+  assert.equal(startLesson(previous,id,D),false);
+  lib.activateActivity(previous,id,D,0,1000);assert.equal(lib.activeActivity(previous,D,0,1001),id)
+ }
+});
 test('Fogmosás régi és új profillal ingyenes, három percig tart és alváskor nem aktív',()=>{
  const p=p0();assert.ok(p.learned.brush);assert.equal(lib.hobbies.brush.need,0);
  assert.equal(stats(p,D).lesson,undefined);assert.equal(startLesson(p,'brush',D),false);

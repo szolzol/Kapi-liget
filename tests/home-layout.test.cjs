@@ -78,6 +78,15 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     return {fresh,logged,night};
    })()`);
    assert.deepEqual(icons,{fresh:true,logged:true,night:true},width+' px étkezésikon');
+   for(const id of ['magic','space']){
+    const lessonLayout=await evaluate(`(()=>{
+     data=startState();tab='home';meal=0;entryMeal=0;me().course={id:'${id}',start:day};draw();
+     const meter=document.querySelector('.home .meter'),rect=meter.getBoundingClientRect(),parent=meter.parentElement.getBoundingClientRect();
+     const home={steps:meter.children.length,max:meter.getAttribute('aria-valuemax'),fits:rect.left>=parent.left&&rect.right<=parent.right,overflow:document.documentElement.scrollWidth>innerWidth};
+     lesson('${id}');const detail=inside.textContent.includes('7')&&inside.textContent.includes('egészséges nap kell');closePop();return {home,detail};
+    })()`);
+    assert.deepEqual(lessonLayout,{home:{steps:7,max:'7',fits:true,overflow:false},detail:true},width+' px '+id+' hét nap');
+   }
   }
   const popup=await evaluate(`(()=>{data.schedule.sleepEnabled=false;meal=currentClock().meal;me().course={id:'guitar',start:shift(day,-2)};draw();document.querySelector('[data-go="break"]').click();return {
    open:document.querySelector('dialog').open,restart:!!document.querySelector('dialog [data-go="restart"]'),
