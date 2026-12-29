@@ -4,7 +4,7 @@ Magyar, telefonra tervezett kapibarajáték. Minden profilhoz saját napló, csi
 
 ## Első indítás
 
-Első megnyitáskor tíz rövid, léptethető magyarázat mutatja meg a felületet. A világos keret az élő gombokat követi. A hangszóró az adott lépést olvassa fel. A Tanulás lépés az új tevékenységek tanítását és a kitartó, egészséges életmódot, a Kincsek lépés az étkezésekért kapott csillagok felhasználását magyarázza. A Kihagyom gombbal vagy az X-szel kiléphetsz. A bemutató befejezése vagy átugrása után egy rövid ideig látszik a **Részletes kézikönyv** értesítés. Megérintve megnyílik a részletes útmutató.
+Első megnyitáskor egy szülőnek szóló üdvözlőkártya és tíz rövid, léptethető magyarázat mutatja meg a felületet. A világos keret az élő gombokat követi. A hangszóró az adott lépést olvassa fel. A Tanulás lépés az új tevékenységek tanítását és a kitartó, egészséges életmódot, a Kincsek lépés az étkezésekért kapott csillagok felhasználását magyarázza. A Kihagyom gombbal vagy az X-szel kiléphetsz. A bemutató befejezése vagy átugrása után egy rövid ideig látszik a **Részletes kézikönyv** értesítés. Megérintve megnyílik a szülőnek szóló részletes útmutató, benne kiemelve a tápértékbecslés korlátaival.
 
 A 4.0 első indítását a játék böngészőnként jegyzi meg a `kapiliget.guide.v4` kulcson. Ez nem változtatja meg a profilokat, a PIN-t vagy a naplót. A **Szülői sarokból** az útmutató érhető el. Az értesítések külön X-szel bezárhatók, rövid idő után eltűnnek, illetve lapváltáskor is bezáródnak. A bemutató végén előbb a **Részletes kézikönyv**, majd külön értesítésben a telepítési lehetőség jelenik meg.
 
@@ -88,7 +88,7 @@ Az új kincsek csillagára: 2-es zöld-fehér csíkos focimez 12, Focilabdás ny
 
 A két naplóalapú sorrendben a még nem választott ételek betűrendben követik a már naplózottakat. A keresés és csoportszűrés mindhárom rendezéssel használható.
 
-Az étkezés ételválasztójában az egészségesnek jelölt kártyák halványzöldek, sarkukban mosoly látható; a bal oldali listában az egészséges és a nem egészséges ételekre is lehet szűrni. A napló dátuma alatt a hét napja is megjelenik.
+Az étkezés ételválasztójában az egészségesnek jelölt kártyák halványzöldek, sarkukban mosoly látható; a bal oldali listában az egészséges és a nem egészséges ételekre is lehet szűrni. A napló dátumválasztójában a dátum mellett a hét napja is megjelenik, a napi becslés a nap nevével egy sorban látható.
 
 Az italok között a 100%-os narancslé alapból jutalmazható; a hozzáadott cukros üdítő és a szénsavas üdítő nem. A gyümölcslé játékbeli jelölése nem jelenti azt, hogy az egész gyümölccsel táplálkozásilag egyenértékű. A régebbi kólabejegyzések eredeti neve és a szülő által módosított ételek megmaradnak.
 

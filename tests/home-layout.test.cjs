@@ -138,15 +138,24 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
    assert.deepEqual(foodChoices,{healthy:true,badgeFits:true,other:true,noResult:true,soup:true,overflow:false},width+' px ételválasztó');
    const date=await evaluate(`(()=>{
     data=startState();day=today();meal=currentClock().meal;viewDay='2024-12-26';tab='book';journal();
-    const weekday=document.querySelector('#weekday'),picker=document.querySelector('#day');
-    const r=weekday.getBoundingClientRect(),p=picker.getBoundingClientRect(),prev=document.querySelector('[data-go="prev"]').getBoundingClientRect(),next=document.querySelector('[data-go="next"]').getBoundingClientRect();
-    const result={label:weekday.textContent,described:picker.getAttribute('aria-describedby'),fits:r.left>=prev.right&&r.right<=next.left&&p.left>=prev.right&&p.right<=next.left&&document.documentElement.scrollWidth<=innerWidth};
+    const weekday=document.querySelector('#weekday'),picker=document.querySelector('#day'),capsule=document.querySelector('.diaryDateValue');
+    const r=weekday.getBoundingClientRect(),p=picker.getBoundingClientRect(),c=capsule.getBoundingClientRect(),prev=document.querySelector('[data-go="prev"]').getBoundingClientRect(),next=document.querySelector('[data-go="next"]').getBoundingClientRect();
+    const lineFits=()=>{const h=document.querySelector('.kcalHead'),a=h.querySelector('span').getBoundingClientRect(),b=h.querySelector('strong').getBoundingClientRect(),line=parseFloat(getComputedStyle(h.querySelector('strong')).lineHeight);return a.right<=b.left&&b.height<=line*1.1};
+    const result={label:weekday.textContent,described:picker.getAttribute('aria-describedby'),fits:c.left>=prev.right&&c.right<=next.left&&p.left>=c.left&&p.right<=r.left+1&&r.right<=c.right&&document.documentElement.scrollWidth<=innerWidth,
+     aligned:Math.abs(c.height-prev.height)<1&&Math.abs(c.height-next.height)<1&&Math.abs(c.top-prev.top)<1&&Math.abs(c.top-next.top)<1,
+     emptyLine:lineFits(),dateVisible:picker.scrollWidth<=picker.clientWidth};
     document.querySelector('[data-go="prev"]').click();result.previous=document.querySelector('#weekday').textContent;
     document.querySelector('[data-go="next"]').click();result.next=document.querySelector('#weekday').textContent;
     document.querySelector('#day').value='2024-12-23';document.querySelector('#day').dispatchEvent(new Event('change'));result.changed=document.querySelector('#weekday').textContent;
+    me().entries.push({id:'minta',day:'2024-12-23',meal:0,food:'c544',amount:1,mode:'count',noReward:false,approved:true},
+     {id:'hiányos',day:'2024-12-23',meal:0,food:'c539',amount:null,mode:'count',noReward:false,approved:true});
+    journal();result.totalLine=lineFits()&&document.querySelector('.kcalHead strong').textContent.includes('kcal');
+    result.partial=document.querySelector('.kcal').textContent.includes('Részösszeg')&&document.querySelector('.kcal').textContent.includes('adag nélkül');
+    me().entries[0].amount=100000;me().entries[0].snapshot={...food('c544'),size:5000,k:1000};journal();
+    result.largeTotalLine=lineFits();
     day=today();return result;
    })()`);
-   assert.deepEqual(date,{label:'csütörtök',described:'weekday',fits:true,previous:'szerda',next:'csütörtök',changed:'hétfő'},width+' px napló dátuma');
+   assert.deepEqual(date,{label:'csütörtök',described:'weekday',fits:true,aligned:true,emptyLine:true,dateVisible:true,previous:'szerda',next:'csütörtök',changed:'hétfő',totalLine:true,partial:true,largeTotalLine:true},width+' px napló dátuma és összegzése');
    const info=await evaluate(`(()=>{
     data=startState();data.schedule.sleepEnabled=false;day=today();meal=currentClock().meal;tab='book';journal();
     const button=document.querySelector('[data-go="journalGuide"]'),template=document.createElement('template');template.innerHTML=icon('bulb',23);
@@ -164,6 +173,24 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     closePop();return {bulb,title,ready,muted,night,noTable};
    })()`);
    assert.deepEqual(info,{bulb:true,title:'Ezt érdemes tudnod',ready:true,muted:true,night:true,noTable:true},width+' px gyerekeknek szóló tájékoztató');
+   const guide=await evaluate(`(()=>{
+    data=startState();data.schedule.sleepEnabled=false;day=today();meal=currentClock().meal;tab='home';draw();beginTour();
+    const coach=tour.querySelector('.coach'),next=tour.querySelector('[data-tour="next"]'),button=next.getBoundingClientRect();
+    const welcome=tour.querySelector('#tourTitle').textContent==='Üdvözöllek a Kapi-Ligetben!'&&
+     tour.querySelector('#tourCopy').textContent==='Gyermeked ezen az appon keresztül játékosan szoktatható rá a változatos, kitartó egészséges étkezésre. Megmutatom hogyan! :)';
+    const centered=tour.classList.contains('welcome')&&tour.querySelector('.beam').hidden&&getComputedStyle(tour.querySelector('.beam')).display==='none'&&button.bottom<=innerHeight&&button.top>=0&&coach.scrollWidth<=coach.clientWidth;
+    next.click();const beam=tour.querySelector('.beam'),petStep=!beam.hidden&&getComputedStyle(beam).display!=='none'&&beam.tabIndex===0&&tour.querySelector('#tourCopy').textContent.includes('simogasd');
+    const original=animate;let pet=false;animate=(...args)=>{pet=args[4]===true&&args[5]===true};beam.click();animate=original;
+    tour.querySelector('[data-tour="prev"]').click();const back=tour.classList.contains('welcome')&&beam.hidden;
+    tour.querySelector('[data-tour="exit"]').click();const closed=!tour.open;
+    beginTour(true);let steps=0;while(tour.open&&steps<20){tour.querySelector('[data-tour="next"]').click();steps++}
+    const finished=steps===11&&!tour.open&&localStorage.getItem(ONBOARD)==='seen'&&toast.textContent.includes('Részletes kézikönyv');
+    howItWorks();const nutrition=document.querySelector('.nutritionGuide'),text=nutrition?.textContent||'';
+    const parent=!!nutrition&&text.includes('becsült')&&text.includes('jóváhagyott')&&text.includes('nem orvosi tanács')&&
+     modal.textContent.includes('Gyermeked')&&modal.textContent.includes('Szülői sarokban');
+    closePop();return {welcome,centered,petStep,pet,back,closed,finished,parent};
+   })()`);
+   assert.deepEqual(guide,{welcome:true,centered:true,petStep:true,pet:true,back:true,closed:true,finished:true,parent:true},width+' px bemutató és szülői kézikönyv');
   }
   const homeAndShop=await evaluate(`(()=>{
    data=startState();meal=0;entryMeal=0;tab='home';draw();

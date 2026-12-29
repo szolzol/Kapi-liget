@@ -124,7 +124,7 @@ function journal(){
  const rows=me().entries.filter(e=>e.day===viewDay),s=summary(rows,food),pending=rows.filter(e=>!e.approved);
  $('#screen').innerHTML=`<section class="pad"><div class="row"><h1 class="grow">Naplóm</h1>${sayBtn('Itt látod, mit ettél. Bökj egy képre, ha javítani szeretnél!')}</div>
  <div class="row diaryDate">${btn('prev','','action',aria('Előző nap'))}<div class="diaryDateValue"><input type="date" id="day" aria-label="Napló dátuma" aria-describedby="weekday" max="${day}" value="${viewDay}"><span id="weekday">${weekdayName(viewDay)}</span></div>${btn('next','','action',aria('Következő nap')+(viewDay>=day?' disabled':''))}</div>
- <div class="kcal"><span>${dateName(viewDay)}</span><strong>${s.n?'≈ '+fmt(s.kcal,1)+' kcal':'Még nincs összesíthető adag'}</strong>
+ <div class="kcal"><div class="kcalHead"><span>${dateName(viewDay)}</span><strong>${s.n?'≈ '+fmt(s.kcal,1)+' kcal':'Nincs összegzett adat'}</strong></div>
  ${s.n?sub((s.missing||pending.length?'Részösszeg · ':'')+s.n+' tétel'):''}
  ${s.missing?sub(s.missing+' régi tétel adag nélkül.'):''}${pending.length?sub(pending.length+' jóváhagyásra vár.'):''}</div>
  ${viewDay===day?'':btn('book','Vissza a mai naphoz','action gold')}

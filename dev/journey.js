@@ -13,7 +13,7 @@ function homePage(m,s,el){
  const sleepLocked=s.night?'disabled aria-disabled="true"':'';
  const mood=s.night?'Alszik':s.awake?'Boldog':'Éhes',currentActivity=s.night?null:act||hobbies.rest;
  const caption=meal<0?'Jó éjszakát!':meals[meal].action;
- const desc=c?.broken?'Megszakadt a sorozat':h?sunCount(c.points/3,h.need/3):'Mit tanuljunk?';
+ const desc=c?.broken?'Nem ettél egészségeset. Újrakezded?':h?sunCount(c.points/3,h.need/3):'Mit tanuljunk?';
  const reward=meal<0?null:rewardInfo(m,day,meal),logged=meal>=0&&s.recorded.has(meal);
  const pending=s.pending.find(e=>e.day===day&&e.meal===meal)||s.pending[0];
  const title=h?h.name:'Kalandra fel!';

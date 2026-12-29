@@ -311,7 +311,7 @@ test('Az alvás mód éjszakai témája és a kikapcsolt éjszakai kezelőszerve
  assert.match(src('events.js'),/state\(\)\.night&&\['meal','menu','chest','hobbies','lesson','begin','restart','break','play'/);
  assert.match(src('parent.js'),/name="sleepEnabled"[\s\S]*Alvás bekapcsolása/);
  assert.match(src('parent.js'),/next\.sleepEnabled=values\.sleepEnabled==='on'/);
- assert.match(src('guide.js'),/sötét témára váltok[\s\S]*kikapcsolhatja az alvást/);
+ assert.match(src('guide.js'),/sötét témára vált[\s\S]*kikapcsolhatod az alvást/);
  assert.match(src('app.js'),/navLabel[\s\S]*esc\(title\)/);
  assert.match(src('app.js'),/\['home','home',m\.pet\],\['book','book','Napló'\]/);
  assert.match(src('app.js'),/treasureBalance[\s\S]*icon\('star',32\)/);
@@ -646,7 +646,7 @@ test('A főoldal az aktuális játék és a tanulás nevét egymástól függetl
  assert.ok(startLesson(p,'ball',D));html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
  assert.match(html,/Gitározás/);assert.match(html,/<strong>Labdázás<\/strong>/);
  p.course.start=shift(D,-2);html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
- assert.match(html,/data-go="break"/);assert.match(html,/Megszakadt a sorozat/);assert.doesNotMatch(html,/RESTART_INLINE/);
+ assert.match(html,/data-go="break"/);assert.match(html,/Nem ettél egészségeset\. Újrakezded\?/);assert.doesNotMatch(html,/Megszakadt a sorozat|RESTART_INLINE/);
  assert.match(src('events.js'),/case 'break':pop\(heading\('Folytassuk\?'\)\+interruption\(state\(\)\)/);
 });
 test('PIN-ablak követi a mobil billentyűzet látható területét, a csillag éjjel színesen inaktív',()=>{
