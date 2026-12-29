@@ -77,9 +77,9 @@ document.addEventListener('click',ev=>{
   case 'play':
    if(meal<0){msg('Alvás közben csak alszom.','moon');break}
    if(save(p=>{
-    if(k!=='rest'&&!p.learned[k])return false;
+    if(!hobbies[k]||hobbies[k].retired||k!=='rest'&&k!=='brush'&&!p.learned[k])return false;
     const next=activeActivity(p,day,meal)===k?'rest':k;
-    p.learned.rest||=day;activateActivity(p,next,day,meal);return true
+    p.learned.rest||=day;if(next==='brush')p.learned.brush||=day;activateActivity(p,next,day,meal);return true
    })){const active=activeActivity(me(),day,meal);move('home');msg(active==='rest'?'Most pihenek.':'A kedvencem · '+hobbies[active].name,active==='rest'?'moon':hobbies[active].ico)}break;
  }
 });

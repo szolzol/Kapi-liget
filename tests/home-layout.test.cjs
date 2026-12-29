@@ -163,6 +163,44 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     amount:document.querySelector('#quantity input')?.value,notice:document.querySelector('#toast').parentElement===modal&&document.querySelector('#toast').textContent.includes('elmentettük')};
   })()`);
   assert.deepEqual(direct,{gateShown:true,wrongRejected:true,unlocked:true,returned:true,amount:'1,5',notice:true});
+  const brush=await evaluate(`(()=>{
+   closePop();data=startState();data.schedule.sleepEnabled=false;day=today();meal=currentClock().meal;entryMeal=meal;
+   delete me().learned.brush;raw=JSON.stringify(data);localStorage.setItem(KEY,raw);tab='hobbies';draw();
+   const card=document.querySelector('[data-go="lesson:brush"]'),shown=!!card&&card.textContent.includes('Fogmosás');
+   const retired=!document.querySelector('[data-go="lesson:catdollhouse"]');
+   card.click();const available=!!document.querySelector('[data-go="play:brush"]');
+   const before=Date.now(),stars=state().stars;document.querySelector('[data-go="play:brush"]').click();
+   return {shown,retired,available,hungry:!state().awake,activity:activeActivity(me(),day,meal),saved:!!me().learned.brush,
+    duration:me().activityPeriod.until-before,stars:state().stars===stars,badge:document.querySelector('.activityBadge').textContent.trim()};
+  })()`);
+  assert.equal(brush.shown,true);assert.equal(brush.retired,true);assert.equal(brush.available,true);assert.equal(brush.hungry,true);
+  assert.equal(brush.activity,'brush');assert.equal(brush.saved,true);assert.ok(brush.duration>=180000&&brush.duration<180100);
+  assert.equal(brush.stars,true);assert.equal(brush.badge,'Fogmosás');
+  for(const width of [320,390,430])for(const height of [568,640,700]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+   const fit=await evaluate(`(()=>{draw();const badge=document.querySelector('.activityBadge').getBoundingClientRect(),nav=document.querySelector('nav').getBoundingClientRect(),last=document.querySelector('.home').lastElementChild.getBoundingClientRect();return {width:document.documentElement.scrollWidth,badgeFits:badge.left>=0&&badge.right<=innerWidth,bottom:last.bottom,nav:nav.top}})()`);
+   assert.ok(fit.width<=width&&fit.badgeFits&&fit.bottom<=fit.nav+1,width+'×'+height+' px fogmosás');
+  }
+  const expiry=await evaluate(`(async()=>{
+   me().activityPeriod.until=Date.now()+80;draw();await new Promise(r=>setTimeout(r,150));
+   return {activity:me().activity,badge:document.querySelector('.activityBadge').textContent.trim()};
+  })()`);
+  assert.deepEqual(expiry,{activity:null,badge:'Lustálkodás'});
+  const legacy=await evaluate(`(()=>{
+   data=startState();data.schedule.sleepEnabled=false;day=today();meal=currentClock().meal;me().course={id:'catdollhouse',start:day};
+   raw=JSON.stringify(data);localStorage.setItem(KEY,raw);tab='hobbies';draw();
+   const hidden=!document.querySelector('[data-go="lesson:catdollhouse"]')&&!document.querySelector('.studying');
+   document.querySelector('[data-go="lesson:guitar"]').click();document.querySelector('[data-go="begin:guitar"]').click();
+   return {hidden,newCourse:me().course.id};
+  })()`);
+  assert.deepEqual(legacy,{hidden:true,newCourse:'guitar'});
+  const sleeping=await evaluate(`(()=>{
+   data=startState();meal=-1;tab='home';draw();
+   const blocked=document.querySelector('nav [data-go="hobbies"]').disabled;
+   lesson('brush');const noPlay=!document.querySelector('[data-go="play:brush"]');
+   closePop();return {blocked,noPlay};
+  })()`);
+  assert.deepEqual(sleeping,{blocked:true,noPlay:true});
   const base=`http://127.0.0.1:${server.address().port}`;
   await call('Page.navigate',{url:base+'/outside'});
   for(let i=0;i<100&&await evaluate('location.pathname')!=='/outside';i++)await new Promise(r=>setTimeout(r,20));

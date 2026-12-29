@@ -37,14 +37,39 @@ test('Folytonosság a tegnapi napig, majd újrakezdés',()=>{
  assert.equal(stats(p,shift(D,2)).energy,0);
  p.entries.splice(1,1);assert.equal(stats(p,D).energy,3);p.entries.push(e(1));assert.equal(stats(p,D).energy,12)
 });
-test('Mind a 27 hobbi csak a megfelelő számú napon tanulható meg',()=>{
- assert.equal(lib.hobbyRows.length,27);
+test('Mind a 26 hobbi csak a megfelelő számú napon tanulható meg',()=>{
+ assert.equal(lib.hobbyRows.length,26);
  for(const [id,,need] of lib.hobbyRows){
   const n=need/3,p=series(n),before=stats(p,D).stars;assert.equal(advance(p,D),false);
   assert.ok(startLesson(p,id,shift(D,1-n),false,0));assert.equal(advance(p,shift(D,-1)),false);
   assert.equal(advance(p,D),true);assert.equal(startLesson(p,id,D),false);assert.equal(p.activity,id);
   assert.equal(stats(p,D).stars,before);assert.ok(stats(p,shift(D,6)).learned.includes(id))
  }
+});
+test('Fogmosás régi és új profillal ingyenes, három percig tart és alváskor nem aktív',()=>{
+ const p=p0();assert.ok(p.learned.brush);assert.equal(lib.hobbies.brush.need,0);
+ assert.equal(stats(p,D).lesson,undefined);assert.equal(startLesson(p,'brush',D),false);
+ delete p.learned.brush;
+ const stars=stats(p,D).stars;lib.activateActivity(p,'brush',D,0,1000);
+ assert.equal(p.activityPeriod.until,181000);
+ assert.equal(lib.activeActivity(p,D,0,180999),'brush');
+ assert.equal(lib.activeActivity(p,D,1,180999),'brush');
+ assert.equal(lib.activeActivity(p,shift(D,1),2,180999),'brush');
+ assert.equal(lib.activeActivity(p,D,-1,180999),'');
+ assert.equal(lib.activeActivity(p,D,0,181000),'');
+ assert.equal(stats(p,D).stars,stars);
+});
+test('Régi cicás tanulás és megszerzett tevékenység megőrződik, de nem akadályoz új tanulást',()=>{
+ const d=startState(),p=d.profiles[0];
+ p.course={id:'catdollhouse',start:D};assert.ok(lib.validFamily(d));
+ assert.equal(progress(p,D),null);assert.equal(startLesson(p,'catdollhouse',D),false);
+ assert.ok(startLesson(p,'piano',D));assert.equal(p.course.id,'piano');
+ p.course=null;p.learned.catdollhouse=D;p.activity='catdollhouse';p.activityPeriod={day:D,meal:0,until:999999};
+ assert.ok(lib.validFamily(d));assert.equal(lib.activeActivity(p,D,0,1),'');
+ assert.equal(stats(p,D).lesson,undefined);assert.equal(p.learned.catdollhouse,D);
+ const storage=new MemoryStorage({'kapiliget.family.v3':JSON.stringify(d)});
+ assert.equal(JSON.parse(lib.importLocalStorage(lib.exportLocalStorage(storage))['kapiliget.family.v3']).profiles[0].learned.catdollhouse,D);
+ assert.ok(startLesson(p,'guitar',D));assert.equal(p.course.start,D);
 });
 test('A tanult mozdulat öt perc után lejár, alvás közben pedig nem aktív',()=>{
  const d=startState(),p=d.profiles[0];
@@ -141,18 +166,19 @@ test('Születésnap és korosztályi határok',()=>{
  assert.equal(reference(4).fv,250);assert.equal(reference(7).fv,350);assert.equal(reference(10).fv,400);
  assert.equal(reference(4).protein,.86);assert.equal(reference(7).girls,1554);assert.equal(reference(1),null);assert.equal(reference(null),null)
 });
-test('Ovis jelek és tárgyak különböző rajzai, mind a 27 jelenet ténylegesen változik',()=>{
+test('Ovis jelek és tárgyak különböző rajzai, mind a 26 jelenet ténylegesen változik',()=>{
  assert.equal(new Set(lib.icons.map(i=>lib.icon(i))).size,16);
  function record(draw){const a=[],ctx={fillRect(...b){a.push([this.fillStyle,...b])},save(){},restore(){},translate(...b){a.push(b)},rotate(...b){a.push(b)},setTransform(...b){a.push(b)},scale(...b){a.push(b)}};draw(ctx);return JSON.stringify(a)}
  const arts=lib.shop.filter(it=>it.group!==4).map(it=>record(ctx=>lib.itemArt({getContext:()=>ctx},it.id)));assert.equal(new Set(arts).size,93);
  const frame=(id,t)=>record(ctx=>lib.actor(ctx,p0(),'happy',id,t));
  const scenes=lib.hobbyRows.map(([id])=>{let a=frame(id,1);assert.notEqual(a,frame(id,1.42),id);return a});
- assert.equal(new Set(scenes).size,27)
+ assert.equal(new Set(scenes).size,26)
 });
 test('A felszerelés és az extra a tanult animáció közben is kirajzolódik',()=>{
  function record(p,act){const a=[],ctx={fillRect(...b){a.push([this.fillStyle,...b])},save(){},restore(){},translate(...b){a.push(b)},rotate(...b){a.push(b)},setTransform(...b){a.push(b)},scale(...b){a.push(b)}};lib.actor(ctx,p,'happy',act,1.3);return JSON.stringify(a)}
- const plain=p0(),equipped=p0();equipped.wear=[0,20,40,60,79,85];
- assert.notEqual(record(plain,'guitar'),record(equipped,'guitar'));
+ const plain=p0(),equipped=p0();equipped.wear=[0,20,40,66,79,80];
+ for(const id of ['guitar','ball','keepup','bouquet','boardgame','dollhouse','pancake','balloon','piano','goalcelebrate','space','brush'])
+  assert.notEqual(record(plain,id),record(equipped,id),id);
  const toy=p0(),noToy=p0();toy.wear[2]=40;
  assert.notEqual(record(toy,'guitar'),record(noToy,'guitar'));
  const bg=new Set(),el={classList:{toggle:(key,on)=>on?bg.add(key):bg.delete(key)}},scene=p0();scene.wear[4]=79;lib.setScene(el,scene,false);
@@ -457,7 +483,7 @@ test('Felolvasás névvel, hangulattal és tanulással, haladási számok nélk�
  assert.doesNotMatch(lib.narration(p,stats(p,D),null),/választhatsz/)
  p.activity=null;p.activityPeriod=null;assert.doesNotThrow(()=>lib.narration(p,stats(p,D),null))
 });
-test('A 27 tanulási bemutató éjszaka és éhesen is a választott mozdulatot mutatja',()=>{
+test('A 26 tanulási bemutató éjszaka és éhesen is a választott mozdulatot mutatja',()=>{
  for(const [id] of lib.hobbyRows)for(const night of [true,false]){
   const demo=lib.previewState(night,false,false,id,true);
   assert.deepEqual(demo,{night:false,mood:'happy',activity:id});
@@ -510,7 +536,7 @@ test('Középre zárt állapotjelzések, alaptevékenység és új pixelgrafiká
  assert.match(src('journey.js'),/mood=s\.night\?'Alszik':s\.awake\?'Boldog':'Éhes'/);
  assert.match(src('journey.js'),/currentActivity=s\.night\?null:act\|\|hobbies\.rest/);
  assert.match(src('first.css'),/\.home \.statusline\{[^}]*justify-content:flex-end/);
- assert.equal(lib.hobbyRows.length,27);
+ assert.equal(lib.hobbyRows.length,26);
  assert.deepEqual(lib.shop.slice(86).map(i=>[i.id,i.name,i.group,i.i,i.price]),[
   [86,'2-es zöld-fehér csíkos focimez',0,20,12],[87,'Focilabdás nyaklánc',1,20,7],
   [88,'Majom, az ugráló kedvenc',2,26,10],[89,'Repkedő kismadár',2,27,12],
@@ -520,7 +546,7 @@ test('Középre zárt állapotjelzések, alaptevékenység és új pixelgrafiká
  ]);
  for(const [id,name,group,i] of [[0,'Matrózpóló',0,0],[20,'Szívmedál',1,0],[40,'Strandlabda',2,0],[60,'Pihe, a nyuszi',2,20],[65,'Panda, a kispanda',2,25],[66,'Alma',3,0],[75,'Cicafül',3,9],[76,'Virágváros',4,0],[79,'Gyerekszoba',4,3],[80,'Pillangó',5,0],[85,'Aranycsillám',5,5]])assert.deepEqual([lib.shop[id].name,lib.shop[id].group,lib.shop[id].i],[name,group,i]);
  for(const [id] of lib.hobbyRows.slice(-5))assert.ok(lib.icon(lib.hobbies[id].ico).includes('<path'),id);
- for(const id of ['keepup','boardgame','goalcelebrate','dollhouse','catdollhouse']){
+ for(const id of ['ball','keepup','bouquet','boardgame','dollhouse','pancake','balloon','piano','goalcelebrate','space','brush']){
   const frame=t=>{const a=[],ctx={fillRect(...b){a.push([this.fillStyle,...b])},save(){},restore(){},translate(...b){a.push(b)},rotate(...b){a.push(b)},setTransform(...b){a.push(b)},scale(...b){a.push(b)}};lib.actor(ctx,p0(),'happy',id,t);return JSON.stringify(a)};
   assert.notEqual(frame(1),frame(1.42),id)
  }

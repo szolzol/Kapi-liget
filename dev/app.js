@@ -3,7 +3,7 @@ const KEY='kapiliget.family.v3', V2='kapiliget.family.v2', PREV='kapiliget.proto
 const modal=$('dialog'),inside=$('#inside');
 let data=startState(),raw=null,day=today(),meal=clock().meal,entryMeal=meal,tab='home',toastTimer,animId,reading=false,viewDay=day;
 let query='',group='',sort='gyakori',category=0,editId='',pageLimit=18;
-let busy=false,gateToken=0,adultUntil=0;
+let busy=false,gateToken=0,adultUntil=0,activityTimer;
 const me=()=>data.profiles[data.who];
 const currentClock=(now=new Date())=>clock(now,scheduleOf(data));
 const state=()=>stats(me(),day,meal);
@@ -103,6 +103,9 @@ function move(where,reset=true){
 function draw(){
  cancelAnimationFrame(animId);
  const m=me(),screenEl=$('#screen');
+ clearTimeout(activityTimer);
+ const until=m?.activityPeriod?.until,delay=until-Date.now();
+ if(Number.isSafeInteger(until)&&delay>0)activityTimer=setTimeout(()=>{if(!refreshDay())draw()},Math.min(delay,2147483647));
  screenEl.parentElement.classList.toggle('homeView',!!m&&tab==='home');
  document.documentElement.classList.toggle('night-mode',!!m&&state().night);
  const theme=$('meta[name="theme-color"]');if(theme)theme.content=m&&state().night?'#17182e':'#fff9e9';
@@ -135,7 +138,7 @@ function preview(p=me(),awake=true,act='',once=false){
 function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false,act='',petting=false,petAtNight=false,once=false){
  cancelAnimationFrame(animId);if(!canvas||!p)return;
  const home=canvas.closest('.scene');
- if(home&&awake)act=activeActivity(p,day,meal);
+ if(home){const active=activeActivity(p,day,meal);act=awake||active==='brush'?active:''}
  const view=previewState(meal===-1,!!home,awake,act,!!canvas.closest('.demo'));
  const {night,mood}=view;act=view.activity;
  setScene(canvas.parentElement,p,night);

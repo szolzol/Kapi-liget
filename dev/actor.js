@@ -12,16 +12,29 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  const sin=Math.sin,cos=Math.cos,pi=Math.PI,beat=sin(t*5),cycle=(t%1.6)/1.6;
  const is=k=>act===k;
  let x=49,y=23,lift=0,other=0,tilt=0;
- const rest=mood==='sleep',hungry=mood==='hungry'&&!petting;
+ const rest=mood==='sleep',hungry=mood==='hungry'&&!petting&&act!=='brush';
  const g=pixel(ctx);
  if(is('rest')){y+=Math.round(1.4*sin(t*1.4));lift=-3+2*beat;other=lift;tilt=.025*sin(t*1.2)}
  if(rest){act='';y+=Math.round(1.6*Math.sin(t*2));sleepySky(g,t,wear[4]===79)}
  if(hungry){tilt=.023*sin(t*2.1)-.022}
- if(is('space')||is('balloon')){y-=9+Math.round(5*beat);tilt=.055*beat;other=-12;lift=-13}
- if(is('goalcelebrate')){y-=12+Math.abs(sin(t*3))*9;tilt=.08*beat;other=-20-beat*4;lift=-23+beat*4}
- if(is('space')){box(0,0,192,144,'#19163ddd');for(let i=0;i<36;i++)box(i*53%193,(i*17+t*5)%144,2,2,W)}
+ if(is('space')||is('balloon')){y-=9+Math.round(3*sin(t*2));tilt=.035*sin(t*2);other=-12;lift=-13}
+ if(is('goalcelebrate')){const leap=Math.max(0,sin(t*2.7));y-=Math.round(leap*15);tilt=.045*sin(t*2.7);other=-18-leap*9;lift=-18-leap*9}
+ if(is('space')){
+  for(let i=0;i<18;i++)sparkle((i*53+7)%192,(i*31+9)%110,i%3?W:Y);
+  block(135,y+53,24,31,T,2);block(139,y+57,15,20,B,1);box(142,y+60,8,3,W);
+  for(let i=0;i<120;i++){const a=i*pi*2/120,cx=93+44*cos(a),cy=y+42+37*sin(a);box(cx,cy,3,3,T);box(cx,cy,1,1,W)}
+  line(157,y+80,177,73,W,2);line(177,73,190,78,B,2)
+ }
+ if(is('balloon')){
+  const drift=3*sin(t*2);
+  for(let j=0;j<3;j++){
+   const bx=19+j*19+drift,by=20+(j===1?-5:2)+2*sin(t*2+j);
+   line(bx,by+13,74,y+79,W,2);oval(bx,by,10,14,[P,B,Y][j],2);oval(bx-3,by-5,2,4,W);
+   poly([bx-3,by+12,bx+3,by+12,bx,by+16],[R,T,O][j])
+  }
+ }
  if(is('skating')){x+=16*sin(2*t);y-=7;tilt=.05*beat;box(0,108,192,36,'#a9ebff');lift=-17;other=-17}
- if(['pancake','magic','fish','guitar','piano','bouquet','plane'].includes(act)){lift=-6+6*beat;other=-6*beat}
+ if(['pancake','magic','fish','guitar','piano','bouquet','plane','boardgame','dollhouse','brush'].includes(act)){lift=-6+6*beat;other=-6*beat}
  if(is('tramp')){y-=Math.abs(sin(t*3))*21;lift=y-23;other=lift}
  if(is('dance')){x+=beat*10;lift=-10+beat*10;other=-10-beat*10;tilt=beat*.12}
  if(is('ball')){lift=-Math.max(0,cos(t*4))*12}
@@ -52,7 +65,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  for(let a of [31,70]){oval(a,96,12,6,nose,2,edge);oval(a-2,94,8,2,lo);box(a-6,97,2,4,edge);box(a,97,2,5,edge)}
  const arm=(a,l)=>{
   const left=a<45,k=left?-1:1;
-  const u=a+k*Math.min(9,-l*.5),v=87+l;
+  const u=a+k*Math.min(is('goalcelebrate')?20:9,-l*(is('goalcelebrate')?0.8:0.5)),v=87+l;
   line(a-7,65,u-7,v-4,edge,15);line(a-5,66,u-5,v-3,base,11);
   oval(u,v,8,7,nose,2,edge);oval(u,v-3,6,4,base);box(u-4,v+2,1,3,edge);box(u,v+2,1,3,edge);
   if(cloth!=null){const colors=['#327eab',R,Y,O,B,U,V,P,G,W,P,R,R,N,L,B,G,U,D,W,R];
@@ -122,7 +135,6 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  }
  if(is('bubbles')){line(16,85,2,61,V,2);oval(1,59,5,5,B,2)}
  ctx.restore();
- if(is('ball'))ball(38+Math.sin(4*t)*20,108-48*Math.abs(Math.sin(2*t)),13);
  if(is('tramp')){sparkle(40,78+y,Y);sparkle(153,64+y,P)}
  if(is('dance')){for(let i=0;i<5;i++)star(34+i*31,19+7*Math.sin(t*5+i),[P,B,Y,G,L][i])}
  if(is('garden')){for(let j=0;j<3;j++){let z=120-10*Math.min(1,t/2)+sin(j+t)*3;box(25+j*11,z,2,128-z,V);flower(25+j*11,z,[P,Y,L][j])}}
@@ -131,7 +143,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  if(is('bubbles'))for(let j=0;j<8;j++){let f=(j/8+t*.5)%1,a=51-35*f+9*sin(t*4+j),b=83-81*f;oval(a,b,3+j%5,3+j%5,'#b3edff9e',1,W);box(a-2,b-2,2,2,W)}
  if(is('swim')){for(let j=-1;j<11;j++){oval(j*23+beat*4,111+sin(j+t*4)*3,15,6,W);oval(j*23+beat*4,114+sin(j+t*4)*3,16,7,B)}box(0,116,192,28,B);for(let j=0;j<5;j++)sparkle((30*j+27*t)%192,124+j%2*9,W)}
  if(is('skate'))for(let j=0;j<4;j++)box(18+j*4,91+j*7,12+5*beat,2,W);
- extraMove(g,act,t);
+ extraMove(g,act,t,x,y);
  if(wear[2]!=null){
   const aa=shop[wear[2]].i;
   if(aa>=20&&aa<=27){oval(165,129,15,3,'#48273555');at(165,113,()=>companion(g,aa-20,t,rest))}

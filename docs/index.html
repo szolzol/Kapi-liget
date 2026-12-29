@@ -546,6 +546,7 @@ function icon(type, size=32) {
  case 'learn':rect(4,8,10,6,u);rect(6,13,6,2,l);for(let z=0;z<4;z++){rect(8-z*2,3+z,2+4*z,1,t);rect(8-z*2,10-z,2+4*z,1,b)}rect(13,7,2,7,y);rect(12,13,4,2,o);break;
  case 'guitar':line(6,10,13,3,c,2);rect(12,2,4,3,d);oval(3,8,7,7,o);oval(6,6,6,6,h);oval(7,8,3,3,ink);line(5,11,7,13,w);break;
  case 'piano':rect(2,4,14,10,u);for(let x=3;x<16;x+=2){rect(x,7,1,6,w);rect(x+1,7,1,4,ink)}break;
+ case 'brush':line(3,13,12,4,t,3);line(3,12,11,4,b,2);rect(10,2,5,4,w);rect(11,1,1,3,p);rect(13,1,1,3,p);break;
  case 'fish':oval(5,5,11,9,o);line(2,5,6,9,y,2);line(2,12,6,8,y,2);rect(12,7,2,2,ink);rect(8,10,3,2,w);break;
  case 'wand':line(3,13,12,4,u,2);oval(10,2,5,5,y);rect(3,4,3,1,p);rect(4,3,1,3,p);oval(12,11,2,2,b);break;
  case 'pan':oval(2,11,10,4,t);line(11,12,15,9,c,2);oval(3,4,9,4,o);rect(5,4,3,2,y);break;
@@ -679,12 +680,13 @@ hobbyRows.push(
  ['keepup','Dekázás',2,'Tartsuk a labdát a levegőben!','keepup'],
  ['boardgame','Társasjátékozás',2,'Dobjunk a kockával, és lépjünk!','boardgame'],
  ['goalcelebrate','Góljöröm',4,'Ugorjunk fel, és tárjuk szét a mancsunk!','cheer'],
- ['dollhouse','Babaházi figurázás',2,'Játsszunk egy saját babaházban!','dollhouse'],
- ['catdollhouse','Cicás babaházi játék',3,'Vár a babaház és egy barátságos cica!','catdoll']
+ ['dollhouse','Babaházas játék',2,'Játsszunk a kis házban!','dollhouse']
 );
 hobbyRows.forEach(row=>row[2]*=3);
 const hobbies=Object.fromEntries(hobbyRows.map(([id,name,need,tip,ico])=>[id,{id,name,need,tip,ico}]));
 hobbies.rest={id:'rest',name:'Lustálkodás',need:0,tip:'Pihenjünk egy kicsit!',ico:'moon'};
+hobbies.brush={id:'brush',name:'Fogmosás',need:0,tip:'Mossunk együtt fogat!',ico:'brush'};
+hobbies.catdollhouse={id:'catdollhouse',name:'Cicás babaházi játék',need:9,tip:'',ico:'catdoll',retired:true};
 const activityDuration=5*60*1000;
 const defaultSchedule=Object.freeze({breakfast:420,lunch:660,dinner:960,sleep:1260,sleepEnabled:true});
 function validSchedule(s){
@@ -768,7 +770,7 @@ function hasMealFood(p,id,day,meal,except=''){
  return p.entries.some(e=>e.id!==except&&e.food===id&&e.day===day&&e.meal===meal)
 }
 function profile(name,pet,icon,year=null,fur=0){
- return {name,pet,icon,year,fur,entries:[],learned:{rest:today()},owned:[],course:null,activity:'rest',activityPeriod:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],creditStars:0,birthday:null}
+ return {name,pet,icon,year,fur,entries:[],learned:{rest:today(),brush:today()},owned:[],course:null,activity:'rest',activityPeriod:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],creditStars:0,birthday:null}
 }
 function startState(){
  return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,soundEnabled:true,schedule:{...defaultSchedule},custom:[],hidden:['virsli'],attempts:0,wait:0}
@@ -815,20 +817,20 @@ function stats(p,day,meal=0){
  let cursor=days.has(day)?day:shift(day,-1),energy=0;
  while(days.has(cursor)){energy++;cursor=shift(cursor,-1)}
  const stars=p.seed+earnedStars(p)-p.spent;
- const learned=Object.keys(p.learned).filter(k=>k!=='rest'),lesson=learned.find(k=>p.learned[k]===day);
+ const learned=Object.keys(p.learned).filter(k=>hobbies[k]?.need>0&&!hobbies[k].retired),lesson=learned.find(k=>p.learned[k]===day);
  return {day,meal,days,awake,periods,recorded,night:meal<0,energy:energy*3,streak:energy,stars,lesson,learned,pending:p.entries.filter(e=>!e.approved)};
 }
 function activeActivity(p,day,meal,now=Date.now()){
- if(meal<0||!p.activity)return '';
+ if(meal<0||!p.activity||hobbies[p.activity]?.retired)return '';
  if(p.activity==='rest'&&!p.activityPeriod)return 'rest';
  const period=p.activityPeriod;
- return period?.day===day&&period.meal===meal&&Number.isSafeInteger(period.until)&&period.until>now?p.activity:''
+ return (p.activity==='brush'||period?.day===day&&period.meal===meal)&&Number.isSafeInteger(period?.until)&&period.until>now?p.activity:''
 }
 function activateActivity(p,id,day,meal,now=Date.now()){
- p.activity=id;p.activityPeriod={day,meal,until:now+activityDuration}
+ p.activity=id;p.activityPeriod={day,meal,until:now+(id==='brush'?3*60*1000:activityDuration)}
 }
 function progress(p,day){
- if(!p.course)return null;
+ if(!p.course||hobbies[p.course.id]?.retired)return null;
  const h=hobbies[p.course.id],{days}=stats(p,day);
  let next=p.course.start,points=0;
  const qualifies=d=>days.has(d);
@@ -845,7 +847,7 @@ function advance(p,day,period=null){
  return true
 }
 function startLesson(p,id,day,late=false,startedAt=Date.now()){
- if(!Object.hasOwn(hobbies,id)||p.learned[id])return false;
+ if(!Object.hasOwn(hobbies,id)||hobbies[id].retired||!hobbies[id].need||p.learned[id])return false;
  if(p.course?.id===id&&!progress(p,day).broken)return false;
  const s=stats(p,day);
  p.course={id,start:s.lesson||(late&&!s.days.has(day))?shift(day,1):day,startedAt};
@@ -1285,35 +1287,46 @@ function sleepySky(g,t,room){
   }
  }
 }
-function extraMove(g,id,t){
+function extraMove(g,id,t,actorX=49,actorY=23){
  const {oval:o,box:b,block:k,poly:q,line:l,star,sparkle,flower,at,ball}=g,s=Math.sin(t*5);
+ if(id==='ball'){
+  const u=(t%1.35)/1.35,h=4*u*(1-u),bx=47+4*Math.sin(u*Math.PI),by=117-42*h;
+  o(bx,129,12-5*h,3,'#47713d88');ball(bx,by,11,P);
+  if(u<.12||u>.88){b(bx-14,126,5,2,W);b(bx+10,126,5,2,W)}
+ }
  if(id==='keepup'){
-  const phase=t*2.6,bounce=Math.abs(Math.sin(phase)),kick=Math.pow(Math.abs(Math.cos(phase)),8);
-  const ballX=126+3*Math.sin(phase*.5),ballY=111-34*bounce;
-  const kneeX=97+8*kick,kneeY=109-2*kick,footX=110+14*kick,footY=113-13*kick;
-  l(86,99,kneeX,kneeY,D,7);l(88,100,kneeX,kneeY,O,3);
-  l(kneeX,kneeY,footX,footY,D,7);l(kneeX+1,kneeY,footX,footY,O,3);
-  o(footX+2,footY+1,5,3,D);o(footX+2,footY,3,2,O);
-  o(ballX,124,Math.round(14-7*bounce),3,'#47713d88');
-  if(kick>.9)sparkle(ballX-10,ballY+3,Y);
+  const u=(t%1.4)/1.4,h=4*u*(1-u),kick=Math.max(0,1-Math.min(u,1-u)/.2);
+  const ballX=130+7*Math.sin(u*Math.PI),ballY=106-44*h;
+  const kneeX=104+5*kick,kneeY=110-4*kick,footX=116+7*kick,footY=116-6*kick;
+  l(87,105,kneeX,kneeY,D,9);l(89,105,kneeX,kneeY,N,5);
+  l(kneeX,kneeY,footX,footY,D,9);l(kneeX+1,kneeY,footX,footY,N,5);
+  o(footX+3,footY,7,4,N,1);o(footX+3,footY-1,4,2,H);
+  o(ballX,128,11-5*h,3,'#47713d88');
+  if(kick>.75){b(ballX-11,ballY+5,4,2,Y);b(ballX+8,ballY+3,3,2,Y)}
   ball(ballX,ballY,8,B)
  }
  if(id==='boardgame'){
-  k(12,111,168,7,N,2);k(21,91,150,22,H,2);
-  for(let j=0;j<12;j++){const f=[R,Y,B,G][j%4],x=26+j*12;o(x,101,4,4,f,1)}
-  for(let j=0;j<4;j++){const x=37+j*29,y=97+Math.sin(t*4+j)*3;o(x,y,3,3,[P,B,Y,G][j],1)}
-  k(133,77,16,15,W,2);for(const [x,y] of [[137,81],[144,81],[140,84],[137,88],[144,88]])o(x,y,1,1,D)
+  k(17,113,158,17,N,2);k(23,105,146,11,H,2);k(28,94,88,28,'#fff2ce',2);
+  for(const [x,y,f] of [[32,97,R],[103,97,Y],[32,112,B],[103,112,G]]){k(x,y,9,7,f,1);o(x+4,y+3,1,1,W)}
+  for(let j=0;j<10;j++){o(43+j*6,99,2,2,j<5?R:Y,1);o(43+j*6,115,2,2,j<5?B:G,1)}
+  for(let j=0;j<4;j++){const x=48+j*16+(j===0?Math.floor(t*1.6)%3*5:0);o(x,107,3,3,[R,Y,B,G][j],1);b(x-1,104,2,1,W)}
+  const dy=Math.abs(Math.sin(t*3))*5;k(136,91-dy,13,13,W,2);
+  for(const [x,y] of [[139,94],[145,94],[142,97],[139,100],[145,100]])b(x,y-dy,2,2,D);
+  l(121,98,136,100-dy,N,5);o(133,99-dy,5,4,H,1)
  }
  if(id==='goalcelebrate'){
-  for(let j=0;j<6;j++){const x=28+j*27,y=23+Math.sin(t*4+j)*8;star(x,y,[Y,P,W,B,G,L][j])}
-  o(96,128,26+4*Math.sin(t*3),4,'#47713d88');sparkle(147,53+7*s,Y)
+  const leap=Math.max(0,Math.sin(t*2.7));
+  for(let j=0;j<12;j++){const x=12+j*15,y=12+(j*19+t*22)%82;b(x,y,3,5,[Y,P,W,B,G,L][j%6])}
+  o(98,130,30-8*leap,4,'#47713d88');
+  for(const dx of [-1,1]){l(98+dx*45,110,98+dx*57,103-leap*8,W,2);l(98+dx*47,118,98+dx*60,115,Y,2)}
  }
- if(id==='dollhouse'||id==='catdollhouse'){
-  const cat=id==='catdollhouse',wall=cat?'#ffe5bc':'#c6a2ea',roof=cat?'#d97591':'#df7290';
-  q([4,91,27,70,50,91],D);q([8,88,27,73,46,88],roof);k(8,89,38,38,wall,2);
-  k(13,96,10,9,B,2);k(31,96,10,9,Y,2);k(22,109,11,18,cat?O:U,2);
-  o(29,117,1,1,W);for(let j=0;j<3;j++)sparkle(13+j*18,84+Math.sin(t*3+j)*2,[P,Y,B][j]);
-  at(58,116+Math.sin(t*3)*3,()=>{o(0,0,6,6,cat?W:G,1);o(-4,-5,2,2,cat?W:G,1);o(4,-5,2,2,cat?W:G,1);o(-2,-1,1,1,D);o(2,-1,1,1,D);l(-2,3,2,3,D,1)})
+ if(id==='dollhouse'){
+  q([3,91,30,66,59,91],D);q([7,90,30,70,55,90],P);k(8,90,45,38,'#f4d8ba',2);
+  k(12,94,15,12,B,2);k(34,94,15,12,B,2);l(19,95,19,104,W);l(41,95,41,104,W);
+  k(12,110,15,13,L,2);k(34,110,15,13,G,2);k(27,92,5,33,N,1);k(10,106,41,4,W,1);
+  const dx=61+Math.round(6*Math.sin(t*2)),dy=116-Math.round(3*Math.abs(Math.sin(t*2)));
+  o(dx,dy+5,5,5,L,1);o(dx,dy-3,5,5,H,1);o(dx-2,dy-4,1,1,D);o(dx+2,dy-4,1,1,D);b(dx-2,dy-8,5,2,N);
+  l(75,106,dx+5,dy,N,5);o(dx+5,dy,4,3,H,1)
  }
  if(id==='guitar'){
   o(106,108,18,14,'#dc6732',2);o(91,104,11,10,O,2);
@@ -1323,8 +1336,11 @@ function extraMove(g,id,t){
   for(let j=0;j<3;j++){const v=(j/3+t*.52)%1,x=131+23*v,y=95-58*v;let f=[Y,P,W][j];o(x,y,3,2,f,1);b(x+2,y-9,2,9,f);b(x+3,y-9,4,3,f)}
  }
  if(id==='piano'){
-  k(42,100,100,22,U,2);for(let j=0;j<11;j++){k(48+j*8,105,9,14,j===Math.floor((t*6)%11)?Y:W);if(j%3)b(47+j*8,105,4,8,D)}
-  for(let x of [52,126])k(x,122,6,12,N);o(77,102+s*3,8,5,N,1);o(119,103-s*3,8,5,N,1)
+  k(27,96,133,27,U,2);k(32,101,123,17,D,1);
+  for(let j=0;j<14;j++){k(34+j*8,103,8,14,j===Math.floor((t*4)%14)?Y:W,1);if(j%7!==2&&j%7!==6)b(39+j*8,103,4,8,D)}
+  for(let x of [35,148])k(x,123,6,10,N);
+  o(76,101+3*Math.sin(t*5),7,4,N,1);o(116,101-3*Math.sin(t*5),7,4,N,1);
+  for(let j=0;j<3;j++){const u=(t*.35+j/3)%1,x=145+j*10,y=77-u*29;o(x,y,3,2,[P,Y,B][j],1);l(x+2,y,x+2,y-7,[P,Y,B][j],2)}
  }
  if(id==='fish'){
   o(34,124,32,10,B,1);l(76,110,35,48+s*4,N,3);l(35,49+s*4,24,109+s*11,W);
@@ -1335,8 +1351,11 @@ function extraMove(g,id,t){
   for(let i=0;i<9;i++){let u=(t*.5+i/9)%1;sparkle(34+18*Math.sin(i+u*3),80-u*70,[P,Y,L,W][i%4])}
  }
  if(id==='pancake'){
-  l(75,107,40,111,D,5);o(32,112,19,5,D);o(32,110,18,4,T);
-  o(31,106-70*Math.abs(Math.sin(t*2.7)),15,1+Math.abs(Math.cos(t*6))*4,H,1);sparkle(16,54+s*10,W)
+  const u=(t%2)/2,h=4*u*(1-u),px=35+3*Math.sin(u*Math.PI),py=105-43*h;
+  l(75,104,52,111,D,7);l(75,104,52,111,N,3);o(40,112,21,6,D);o(40,109,19,4,T);
+  o(px,py,13,Math.max(1,Math.round(4*Math.abs(Math.cos(u*Math.PI)))),H,1);
+  if(h>.3){b(px-6,py-1,3,2,O);b(px+4,py,2,2,O)}
+  for(let j=0;j<2;j++){const a=(t*.5+j*.5)%1;l(21+j*13,103-a*14,24+j*13,98-a*14,W,1)}
  }
  if(id==='plane'){
   let u=(t*.36)%1,x=71-66*u+101*u*u,y=107-92*Math.sin(u*1.85);
@@ -1348,14 +1367,24 @@ function extraMove(g,id,t){
   for(let i=0;i<4;i++)b(18+i*24+dx,132+i%2*4,15,2,W)
  }
  if(id==='space'){
-  o(27,65,16,16,'#a484eb',2);o(23,61,5,5,U);l(5,75,47,55,Y,2);
-  o(162,26,10,10,O,1);for(let j=0;j<6;j++)sparkle(17+29*j,14+4*Math.sin(j+t*4),W)
+  o(22,72,13,13,'#a484eb',2);o(18,68,4,4,U);l(6,80,40,63,Y,2);
+  o(167,27,9,9,O,1);o(164,24,3,3,Y);for(let j=0;j<4;j++)sparkle(145+j*13,45+5*Math.sin(j+t*3),W)
  }
  if(id==='bouquet'){
-  for(let i=0;i<5;i++){let x=74+i*10+s*2,y=93-12*Math.sin(i*.8)+s*2;l(95,122,x,y,V,3);flower(x,y,[P,R,W,Y,L][i])}g.bow(95,111,P)
+  const sway=3*Math.sin(t*2.5);
+  q([25+sway,91,64+sway,91,53+sway,119,38+sway,119],H);
+  for(let i=0;i<5;i++){const x=28+i*8+sway,y=87-(i%2)*7;l(46+sway,113,x,y,V,2);flower(x,y,[P,R,W,Y,L][i])}
+  g.bow(46+sway,108,P);l(75,102,58+sway,107,N,6);o(58+sway,107,5,4,H,1)
  }
- if(id==='balloon'){
-  for(let j=0;j<3;j++){let x=23+j*12,y=21+Math.sin(j+t*3)*6;l(73,98,x,y,W);o(x,y,10,14,[P,B,Y][j],1);o(x-4,y-4,2,4,W)}
+ if(id==='brush'){
+  const dx=Math.round(3*Math.sin(t*8));
+  at(actorX,actorY,()=>{
+   l(25,67,15+dx,75,D,13);l(26,68,16+dx,75,N,9);
+   o(16+dx,75,7,5,N,1);l(15+dx,73,21+dx,58,D,5);l(15+dx,72,21+dx,58,T,3);
+   k(16+dx,54,13,4,B,1);for(let j=0;j<4;j++)b(18+dx+j*3,52,2,3,W);
+   o(20,56,4,3,W);o(25,54,3,2,W);o(15,53,2,2,W);
+   for(let j=0;j<3;j++){const u=(t*.45+j/3)%1;o(10+j*5,51-u*13,1+j%2,1+j%2,'#d7f8ff',1,W)}
+  })
  }
 }
 
@@ -1375,16 +1404,29 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  const sin=Math.sin,cos=Math.cos,pi=Math.PI,beat=sin(t*5),cycle=(t%1.6)/1.6;
  const is=k=>act===k;
  let x=49,y=23,lift=0,other=0,tilt=0;
- const rest=mood==='sleep',hungry=mood==='hungry'&&!petting;
+ const rest=mood==='sleep',hungry=mood==='hungry'&&!petting&&act!=='brush';
  const g=pixel(ctx);
  if(is('rest')){y+=Math.round(1.4*sin(t*1.4));lift=-3+2*beat;other=lift;tilt=.025*sin(t*1.2)}
  if(rest){act='';y+=Math.round(1.6*Math.sin(t*2));sleepySky(g,t,wear[4]===79)}
  if(hungry){tilt=.023*sin(t*2.1)-.022}
- if(is('space')||is('balloon')){y-=9+Math.round(5*beat);tilt=.055*beat;other=-12;lift=-13}
- if(is('goalcelebrate')){y-=12+Math.abs(sin(t*3))*9;tilt=.08*beat;other=-20-beat*4;lift=-23+beat*4}
- if(is('space')){box(0,0,192,144,'#19163ddd');for(let i=0;i<36;i++)box(i*53%193,(i*17+t*5)%144,2,2,W)}
+ if(is('space')||is('balloon')){y-=9+Math.round(3*sin(t*2));tilt=.035*sin(t*2);other=-12;lift=-13}
+ if(is('goalcelebrate')){const leap=Math.max(0,sin(t*2.7));y-=Math.round(leap*15);tilt=.045*sin(t*2.7);other=-18-leap*9;lift=-18-leap*9}
+ if(is('space')){
+  for(let i=0;i<18;i++)sparkle((i*53+7)%192,(i*31+9)%110,i%3?W:Y);
+  block(135,y+53,24,31,T,2);block(139,y+57,15,20,B,1);box(142,y+60,8,3,W);
+  for(let i=0;i<120;i++){const a=i*pi*2/120,cx=93+44*cos(a),cy=y+42+37*sin(a);box(cx,cy,3,3,T);box(cx,cy,1,1,W)}
+  line(157,y+80,177,73,W,2);line(177,73,190,78,B,2)
+ }
+ if(is('balloon')){
+  const drift=3*sin(t*2);
+  for(let j=0;j<3;j++){
+   const bx=19+j*19+drift,by=20+(j===1?-5:2)+2*sin(t*2+j);
+   line(bx,by+13,74,y+79,W,2);oval(bx,by,10,14,[P,B,Y][j],2);oval(bx-3,by-5,2,4,W);
+   poly([bx-3,by+12,bx+3,by+12,bx,by+16],[R,T,O][j])
+  }
+ }
  if(is('skating')){x+=16*sin(2*t);y-=7;tilt=.05*beat;box(0,108,192,36,'#a9ebff');lift=-17;other=-17}
- if(['pancake','magic','fish','guitar','piano','bouquet','plane'].includes(act)){lift=-6+6*beat;other=-6*beat}
+ if(['pancake','magic','fish','guitar','piano','bouquet','plane','boardgame','dollhouse','brush'].includes(act)){lift=-6+6*beat;other=-6*beat}
  if(is('tramp')){y-=Math.abs(sin(t*3))*21;lift=y-23;other=lift}
  if(is('dance')){x+=beat*10;lift=-10+beat*10;other=-10-beat*10;tilt=beat*.12}
  if(is('ball')){lift=-Math.max(0,cos(t*4))*12}
@@ -1415,7 +1457,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  for(let a of [31,70]){oval(a,96,12,6,nose,2,edge);oval(a-2,94,8,2,lo);box(a-6,97,2,4,edge);box(a,97,2,5,edge)}
  const arm=(a,l)=>{
   const left=a<45,k=left?-1:1;
-  const u=a+k*Math.min(9,-l*.5),v=87+l;
+  const u=a+k*Math.min(is('goalcelebrate')?20:9,-l*(is('goalcelebrate')?0.8:0.5)),v=87+l;
   line(a-7,65,u-7,v-4,edge,15);line(a-5,66,u-5,v-3,base,11);
   oval(u,v,8,7,nose,2,edge);oval(u,v-3,6,4,base);box(u-4,v+2,1,3,edge);box(u,v+2,1,3,edge);
   if(cloth!=null){const colors=['#327eab',R,Y,O,B,U,V,P,G,W,P,R,R,N,L,B,G,U,D,W,R];
@@ -1485,7 +1527,6 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  }
  if(is('bubbles')){line(16,85,2,61,V,2);oval(1,59,5,5,B,2)}
  ctx.restore();
- if(is('ball'))ball(38+Math.sin(4*t)*20,108-48*Math.abs(Math.sin(2*t)),13);
  if(is('tramp')){sparkle(40,78+y,Y);sparkle(153,64+y,P)}
  if(is('dance')){for(let i=0;i<5;i++)star(34+i*31,19+7*Math.sin(t*5+i),[P,B,Y,G,L][i])}
  if(is('garden')){for(let j=0;j<3;j++){let z=120-10*Math.min(1,t/2)+sin(j+t)*3;box(25+j*11,z,2,128-z,V);flower(25+j*11,z,[P,Y,L][j])}}
@@ -1494,7 +1535,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  if(is('bubbles'))for(let j=0;j<8;j++){let f=(j/8+t*.5)%1,a=51-35*f+9*sin(t*4+j),b=83-81*f;oval(a,b,3+j%5,3+j%5,'#b3edff9e',1,W);box(a-2,b-2,2,2,W)}
  if(is('swim')){for(let j=-1;j<11;j++){oval(j*23+beat*4,111+sin(j+t*4)*3,15,6,W);oval(j*23+beat*4,114+sin(j+t*4)*3,16,7,B)}box(0,116,192,28,B);for(let j=0;j<5;j++)sparkle((30*j+27*t)%192,124+j%2*9,W)}
  if(is('skate'))for(let j=0;j<4;j++)box(18+j*4,91+j*7,12+5*beat,2,W);
- extraMove(g,act,t);
+ extraMove(g,act,t,x,y);
  if(wear[2]!=null){
   const aa=shop[wear[2]].i;
   if(aa>=20&&aa<=27){oval(165,129,15,3,'#48273555');at(165,113,()=>companion(g,aa-20,t,rest))}
@@ -1751,7 +1792,7 @@ const KEY='kapiliget.family.v3', V2='kapiliget.family.v2', PREV='kapiliget.proto
 const modal=$('dialog'),inside=$('#inside');
 let data=startState(),raw=null,day=today(),meal=clock().meal,entryMeal=meal,tab='home',toastTimer,animId,reading=false,viewDay=day;
 let query='',group='',sort='gyakori',category=0,editId='',pageLimit=18;
-let busy=false,gateToken=0,adultUntil=0;
+let busy=false,gateToken=0,adultUntil=0,activityTimer;
 const me=()=>data.profiles[data.who];
 const currentClock=(now=new Date())=>clock(now,scheduleOf(data));
 const state=()=>stats(me(),day,meal);
@@ -1851,6 +1892,9 @@ function move(where,reset=true){
 function draw(){
  cancelAnimationFrame(animId);
  const m=me(),screenEl=$('#screen');
+ clearTimeout(activityTimer);
+ const until=m?.activityPeriod?.until,delay=until-Date.now();
+ if(Number.isSafeInteger(until)&&delay>0)activityTimer=setTimeout(()=>{if(!refreshDay())draw()},Math.min(delay,2147483647));
  screenEl.parentElement.classList.toggle('homeView',!!m&&tab==='home');
  document.documentElement.classList.toggle('night-mode',!!m&&state().night);
  const theme=$('meta[name="theme-color"]');if(theme)theme.content=m&&state().night?'#17182e':'#fff9e9';
@@ -1883,7 +1927,7 @@ function preview(p=me(),awake=true,act='',once=false){
 function animate(canvas=$('.scene canvas'),p=me(),awake=me()?state().awake:false,act='',petting=false,petAtNight=false,once=false){
  cancelAnimationFrame(animId);if(!canvas||!p)return;
  const home=canvas.closest('.scene');
- if(home&&awake)act=activeActivity(p,day,meal);
+ if(home){const active=activeActivity(p,day,meal);act=awake||active==='brush'?active:''}
  const view=previewState(meal===-1,!!home,awake,act,!!canvas.closest('.demo'));
  const {night,mood}=view;act=view.activity;
  setScene(canvas.parentElement,p,night);
@@ -1980,14 +2024,14 @@ function showStreak(){
 }
 function hobbyPage(){
  const p=me(),s=state(),c=progress(p,day);
- const active=activeActivity(p,day,meal),known=id=>id==='rest'||!!p.learned[id];
+ const active=activeActivity(p,day,meal),known=id=>!hobbies[id]?.retired&&(id==='rest'||id==='brush'||!!p.learned[id]);
  const card=h=>{
   const learned=known(h.id),current=h.id===p.course?.id;
   const info=current?(c.broken?'Újrakezdés':sunCount(c.points/3,h.need/3)):learned?(active===h.id?'Kiválasztva':'Már tudom!'):sunCount(h.need/3);
   return btn('lesson:'+h.id,icon(h.ico,38)+'<b>'+h.name+'</b><small>'+info+'</small>','action '+(learned?'green':current?'gold':''))
  };
- const list=Object.values(hobbies).filter(h=>!known(h.id)&&h.id!==p.course?.id).sort((a,b)=>a.need-b.need);
- const learned=[...new Set(['rest',...Object.keys(p.learned)])].filter(known);
+ const list=Object.values(hobbies).filter(h=>!h.retired&&!known(h.id)&&h.id!==p.course?.id).sort((a,b)=>a.need-b.need);
+ const learned=[...new Set(['rest','brush',...Object.keys(p.learned)])].filter(known);
  $('#screen').innerHTML=`<section class="pad">
  <div class="row"><h1 class="grow">Tanulás</h1>${btn('streak',icon('sun',22)+s.streak,'frame power',aria(s.streak+' egymást követő egészséges nap'))}</div>
  ${c?btn('lesson:'+c.h.id,studyStage()+'<span class="grow"><span class="tag">Most tanulom</span><strong>'+c.h.name+'</strong>'+progressBar(c)+(c.broken?'Újrakezdés':sunCount(c.points/3,c.h.need/3))+'</span>'+icon('play',22),'frame adventure studying'):
@@ -2005,14 +2049,15 @@ function resumeStudy(){
  if(el&&p?.course)animate(el,p,true,p.course.id,false,false,true)
 }
 function lesson(id){
- const p=me(),h=hobbies[id],s=state(),known=id==='rest'||!!p.learned[id],c=progress(p,day),current=p.course?.id===id;
+ const p=me(),h=hobbies[id],s=state(),known=id==='rest'||id==='brush'||!!p.learned[id],c=progress(p,day),current=p.course?.id===id;
+ if(!h||h.retired)return;
  const details=known?'Már megtanultam!':sunCount(h.need/3)+' egészséges nap kell';
  let action='';
  if(known)action=s.night?sub('Alvás közben csak alszom.'):btn('play:'+id,id==='rest'?'Pihenek':activeActivity(p,day,meal)===id?'Pihenőt kérek':'Ezt csinálom!','action green');
  else if(current)action=progressBar(c)+sub(sunCount(c.points/3,h.need/3))+(c.broken?interruption(s):sub(c.next>day?'Holnap indul a következő nap a sorozatban.':'Ma még elindulhat az egészséges napod.'));
- else action=(c?sub('Ha váltasz, ennél a tanulásnál 0-ról kezdesz.'):sub(s.lesson||(currentClock().late&&!s.days.has(day))?'Az új tanulás holnaptól indul.':'A tanulás elkezdésekor 0-ról indulsz; a választás után rögzített mai étel már beleszámít.'))+
+ else action=(c?sub('Ha váltasz, ennél a tanulásnál 0-ról kezdesz.'):sub(s.lesson||(currentClock().late&&!s.days.has(day))?'Az új tanulás holnaptól indul.':'A tanulás elkezdésekor 0-ról indulsz; a mai jóváhagyott étel is beleszámít.'))+
  btn('begin:'+id,c?'Átváltok erre':'Ezt tanulom!','action green');
- pop(heading(h.name)+stage(known?'':'lockedActivityPreview')+sub(details)+(known?sub(s.night?'A ligetben most alszom.':s.awake?h.tip:'A ligetben étkezés után játszom.'):'')+action+back('close','Vissza'));
+ pop(heading(h.name)+stage(known?'':'lockedActivityPreview')+sub(details)+(known?sub(s.night?'A ligetben most alszom.':s.awake||id==='brush'?h.tip:'A ligetben étkezés után játszom.'):'')+action+back('close','Vissza'));
  preview(p,true,id,true)
 }
 function refreshDay(){
@@ -2474,7 +2519,7 @@ function firstVisit(){
 function beginTour(first=false){
  if(!me())return;
  dismissNotice();move('home');firstTour=first;stepNo=0;
- const p=me(),course=p.course&&hobbies[p.course.id],backfill=meal===2?'Vacsora idején a reggelihez vagy ebédhez is felvihetsz mai ételt.':meal===1?'Ebédidőben a reggelihez is felvihetsz mai ételt.':'Még aznap a korábbi étkezési sávra koppintva oda is felvihetsz ételt.';
+ const p=me(),course=progress(p,day)?.h,backfill=meal===2?'Vacsora idején a reggelihez vagy ebédhez is felvihetsz mai ételt.':meal===1?'Ebédidőben a reggelihez is felvihetsz mai ételt.':'Még aznap a korábbi étkezési sávra koppintva oda is felvihetsz ételt.';
  tourSteps=[
   ['.scene','heart','Szia, '+p.pet+' vagyok!','Koppints a kiemelt képre, és simogasd meg Kapit!'],
   ['header .name',p.icon,'Ki játszik?','Itt látszik a profilom, de ne aggódj, mindent meg tudtok változtatni.'],
@@ -2734,9 +2779,9 @@ document.addEventListener('click',ev=>{
   case 'play':
    if(meal<0){msg('Alvás közben csak alszom.','moon');break}
    if(save(p=>{
-    if(k!=='rest'&&!p.learned[k])return false;
+    if(!hobbies[k]||hobbies[k].retired||k!=='rest'&&k!=='brush'&&!p.learned[k])return false;
     const next=activeActivity(p,day,meal)===k?'rest':k;
-    p.learned.rest||=day;activateActivity(p,next,day,meal);return true
+    p.learned.rest||=day;if(next==='brush')p.learned.brush||=day;activateActivity(p,next,day,meal);return true
    })){const active=activeActivity(me(),day,meal);move('home');msg(active==='rest'?'Most pihenek.':'A kedvencem · '+hobbies[active].name,active==='rest'?'moon':hobbies[active].ico)}break;
  }
 });

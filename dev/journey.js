@@ -44,14 +44,14 @@ function showStreak(){
 }
 function hobbyPage(){
  const p=me(),s=state(),c=progress(p,day);
- const active=activeActivity(p,day,meal),known=id=>id==='rest'||!!p.learned[id];
+ const active=activeActivity(p,day,meal),known=id=>!hobbies[id]?.retired&&(id==='rest'||id==='brush'||!!p.learned[id]);
  const card=h=>{
   const learned=known(h.id),current=h.id===p.course?.id;
   const info=current?(c.broken?'Újrakezdés':sunCount(c.points/3,h.need/3)):learned?(active===h.id?'Kiválasztva':'Már tudom!'):sunCount(h.need/3);
   return btn('lesson:'+h.id,icon(h.ico,38)+'<b>'+h.name+'</b><small>'+info+'</small>','action '+(learned?'green':current?'gold':''))
  };
- const list=Object.values(hobbies).filter(h=>!known(h.id)&&h.id!==p.course?.id).sort((a,b)=>a.need-b.need);
- const learned=[...new Set(['rest',...Object.keys(p.learned)])].filter(known);
+ const list=Object.values(hobbies).filter(h=>!h.retired&&!known(h.id)&&h.id!==p.course?.id).sort((a,b)=>a.need-b.need);
+ const learned=[...new Set(['rest','brush',...Object.keys(p.learned)])].filter(known);
  $('#screen').innerHTML=`<section class="pad">
  <div class="row"><h1 class="grow">Tanulás</h1>${btn('streak',icon('sun',22)+s.streak,'frame power',aria(s.streak+' egymást követő egészséges nap'))}</div>
  ${c?btn('lesson:'+c.h.id,studyStage()+'<span class="grow"><span class="tag">Most tanulom</span><strong>'+c.h.name+'</strong>'+progressBar(c)+(c.broken?'Újrakezdés':sunCount(c.points/3,c.h.need/3))+'</span>'+icon('play',22),'frame adventure studying'):
@@ -69,14 +69,15 @@ function resumeStudy(){
  if(el&&p?.course)animate(el,p,true,p.course.id,false,false,true)
 }
 function lesson(id){
- const p=me(),h=hobbies[id],s=state(),known=id==='rest'||!!p.learned[id],c=progress(p,day),current=p.course?.id===id;
+ const p=me(),h=hobbies[id],s=state(),known=id==='rest'||id==='brush'||!!p.learned[id],c=progress(p,day),current=p.course?.id===id;
+ if(!h||h.retired)return;
  const details=known?'Már megtanultam!':sunCount(h.need/3)+' egészséges nap kell';
  let action='';
  if(known)action=s.night?sub('Alvás közben csak alszom.'):btn('play:'+id,id==='rest'?'Pihenek':activeActivity(p,day,meal)===id?'Pihenőt kérek':'Ezt csinálom!','action green');
  else if(current)action=progressBar(c)+sub(sunCount(c.points/3,h.need/3))+(c.broken?interruption(s):sub(c.next>day?'Holnap indul a következő nap a sorozatban.':'Ma még elindulhat az egészséges napod.'));
- else action=(c?sub('Ha váltasz, ennél a tanulásnál 0-ról kezdesz.'):sub(s.lesson||(currentClock().late&&!s.days.has(day))?'Az új tanulás holnaptól indul.':'A tanulás elkezdésekor 0-ról indulsz; a választás után rögzített mai étel már beleszámít.'))+
+ else action=(c?sub('Ha váltasz, ennél a tanulásnál 0-ról kezdesz.'):sub(s.lesson||(currentClock().late&&!s.days.has(day))?'Az új tanulás holnaptól indul.':'A tanulás elkezdésekor 0-ról indulsz; a mai jóváhagyott étel is beleszámít.'))+
  btn('begin:'+id,c?'Átváltok erre':'Ezt tanulom!','action green');
- pop(heading(h.name)+stage(known?'':'lockedActivityPreview')+sub(details)+(known?sub(s.night?'A ligetben most alszom.':s.awake?h.tip:'A ligetben étkezés után játszom.'):'')+action+back('close','Vissza'));
+ pop(heading(h.name)+stage(known?'':'lockedActivityPreview')+sub(details)+(known?sub(s.night?'A ligetben most alszom.':s.awake||id==='brush'?h.tip:'A ligetben étkezés után játszom.'):'')+action+back('close','Vissza'));
  preview(p,true,id,true)
 }
 function refreshDay(){
