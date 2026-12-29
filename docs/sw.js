@@ -1,4 +1,4 @@
-const CACHE_NAME='kapiliget-shell-7020908b3ae9141f';
+const CACHE_NAME='kapiliget-shell-90c8988a87bfe0d4';
 const APP_SHELL=[
  './',
  './index.html',

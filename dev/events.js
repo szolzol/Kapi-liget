@@ -44,7 +44,7 @@ document.addEventListener('click',ev=>{
   case 'restore':protectedView(restorePick);break;
   case 'pantry':protectedView(()=>pantry(true));break;
   case 'foodsBack':protectedView(()=>pantry());break;
-  case 'custom':protectedView(()=>customDialog(k));break;
+  case 'custom':if($('#pantryRows'))pantryScroll=modal.scrollTop;protectedView(()=>customDialog(k));break;
   case 'hideFood':protectedView(()=>hideFood(k));break;
   case 'stockFlip':protectedView(()=>{if(save((p,d)=>{d.hidden=d.hidden.includes(k)?d.hidden.filter(x=>x!==k):[...d.hidden,k]})){const gone=data.hidden.includes(k);pantryFilter=gone?'hidden':'all';pantryQuery=food(k).name;draw();pantry();$('#pantryRows').insertAdjacentHTML('afterbegin',sub(gone?'Áthelyezve a törölt ételek közé.':'Visszaállítva az aktív ételek közé.'))}});break;
   case 'changePin':gate('Először add meg a régi kódot.','Folytatás',()=>gate('Új szülői kód','Kód mentése',()=>{exitModal();msg('Új kód elmentve.')},true));break;

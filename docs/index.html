@@ -713,22 +713,27 @@ function scheduleOf(d){
  return validSchedule(d?.schedule)?d.schedule:defaultSchedule
 }
 const kinds=['Ruha','Ékszer','Extrák','Sapkák','Hátterek','Szemfestés'];
+const shopPrices=[
+ [7,9,11,9,10,11,11,9,8,10,10,10,9,9,11,7,10,13,12,15],
+ [7,9,8,10,9,10,12,12,10,11,7,10,8,9,10,11,10,9,14,13],
+ [5,11,11,10,7,11,9,8,10,6,9,6,11,9,10,11,11,10,10,12]
+];
 const shop=[
  'Matrózpóló|Szíves ruha|Méhecske|Esőkabát|Kertésznadrág|Csillagpizsama|Focimez|Pöttyös szoknya|Zöld mellény|Tengerészruha|Szivárványpóló|Cseresznyés ruha|Téli pulóver|Zsebes kabát|Tündérszoknya|Csíkos trikó|Virágos ruha|Lovagi tabard|Pingvinfrakk|Űrruha',
  'Szívmedál|Aranycsillag|Türkiz csepp|Holdkő|Virágmedál|Gyöngysor|Rubin nyakék|Smaragd nyaklánc|Korallgyöngy|Szivárványlánc|Epres bross|Aranymasni|Lila masni|Napsugár csat|Virágfüggő|Igazgyöngy|Tengerkék fülbevaló|Szívfüggő|Arany tiara|Jégkirálynő',
  'Strandlabda|Mackó|Kisvonat|Versenyautó|Kiskacsa|Rakéta|Építőkockák|Dob|Vitorlás|Pörgettyű|Sárkány|Lufi|Robot|Kisnyuszi|Repülő|Csillagpálca|Szélforgó|Homokvár|Ugró béka|Tűzoltóautó'
-].flatMap((line,group)=>line.split('|').map((name,i)=>({id:group*20+i,group,i,name,price:1+Math.floor(i/4)})));
+].flatMap((line,group)=>line.split('|').map((name,i)=>({id:group*20+i,group,i,name,price:shopPrices[group][i]})));
 function stock(group,names,prices,offset=0){
  names.split('|').forEach((name,i)=>shop.push({id:shop.length,group,i:offset+i,name,price:prices[i]}))
 }
-stock(2,'Pihe, a nyuszi|Morzsi, a kutyus|Cirmos, a cica|Bubi, a béka|Csipi, a csibe|Panda, a kispanda',[10,12,14,16,18,21],20);
-stock(3,'Alma|Tengerészsapka|Békasapka|Bojtos sapka|Szalmakalap|Varázslósüveg|Nyuszisapka|Málnasapka|Gombakalap|Cicafül',[1,3,5,4,4,6,6,3,4,5]);
-stock(4,'Virágváros|Havas hegy|Sivatag|Gyerekszoba',[7,8,7,9]);
-stock(5,'Pillangó|Levendula|Égszínkék|Rózsaszirom|Smaragd|Aranycsillám',[2,3,3,4,4,5]);
-stock(0,'2-es zöld-fehér csíkos focimez',[12],20);
-stock(1,'Focilabdás nyaklánc',[7],20);
-stock(2,'Majom, az ugráló kedvenc|Repkedő kismadár|Karácsonyfa|Telefon|Laptop|Számítógép|Tablet',[10,12,8,8,10,12,9],26);
-stock(3,'Videós baseballsapka|AI-sapka',[7,8],10);
+stock(2,'Pihe, a nyuszi|Morzsi, a kutyus|Cirmos, a cica|Bubi, a béka|Csipi, a csibe|Panda, a kispanda',[11,12,12,11,10,15],20);
+stock(3,'Alma|Tengerészsapka|Békasapka|Bojtos sapka|Szalmakalap|Varázslósüveg|Nyuszisapka|Málnasapka|Gombakalap|Cicafül',[5,8,10,8,8,11,10,7,9,10]);
+stock(4,'Virágváros|Havas hegy|Sivatag|Gyerekszoba',[13,13,12,14]);
+stock(5,'Pillangó|Levendula|Égszínkék|Rózsaszirom|Smaragd|Aranycsillám',[6,8,8,9,10,11]);
+stock(0,'2-es zöld-fehér csíkos focimez',[10],20);
+stock(1,'Focilabdás nyaklánc',[9],20);
+stock(2,'Majom, az ugráló kedvenc|Repkedő kismadár|Karácsonyfa|Telefon|Laptop|Számítógép|Tablet',[12,12,10,10,13,14,13],26);
+stock(3,'Videós baseballsapka|AI-sapka',[9,10],10);
 const meals=[
  {name:'Reggeli',action:'Reggelizem'},
  {name:'Ebéd',action:'Ebédelek'},
@@ -2430,15 +2435,9 @@ function deleteProfile(i){
 
 // pantry.js
 // A törlés visszavonható. A napló rögzítéskori adatai ettől függetlenek.
-let pantryQuery='',pantryFilter='all',pantryHealth='all';
+let pantryQuery='',pantryFilter='all',pantryHealth='all',pantryScroll=0;
 function pantry(reset=false,focusId=''){
- if(reset){pantryQuery='';pantryFilter='all';pantryHealth='all'}
- if(focusId){
-  const f=food(focusId);
-  if(f&&!norm(f.name+' '+f.group+' '+(aliases[f.id]||'')).includes(norm(pantryQuery)))pantryQuery='';
-  if(f&&((pantryHealth==='healthy'&&!eligible(f))||(pantryHealth==='other'&&eligible(f))))pantryHealth='all';
-  if(f&&((pantryFilter==='hidden')!==data.hidden.includes(f.id)||(pantryFilter==='factory'&&!foodById[f.id])||(pantryFilter==='own'&&f.src!=='family')))pantryFilter=data.hidden.includes(f.id)?'hidden':'all';
- }
+ if(reset){pantryQuery='';pantryFilter='all';pantryHealth='all';pantryScroll=0}
  pop(heading('Ételtár')+btn('custom','Új étel','action green')+
  `<input id="pantryQuery" type="search" aria-label="Keresés az ételtárban" placeholder="Keresés név vagy csoport szerint" value="${esc(pantryQuery)}">
  <select aria-label="Ételek szűrése" id="pantryFilter">${opts([['all','Minden aktív étel'],['factory','Gyári ételek'],['own','Saját és módosított ételek'],['hidden','Törölt ételek']],pantryFilter)}</select>
@@ -2457,10 +2456,9 @@ function pantry(reset=false,focusId=''){
    '<span class="grow">'+esc(f.name)+'<small>'+fmt(f.k,2)+' kcal / 100 '+f.base+' · '+(f.src==='family'?(foodById[f.id]?'Módosított':'Saját'):'Gyári')+'</small></span>'+icon('pencil',21),'frame'+(eligible(f)?' rewardFood':''))).join('')+'</div>';
  }
  rows();
- if(focusId){
-  const row=inside.querySelector('[data-go="custom:'+focusId+'"]');
-  if(row){const r=row.getBoundingClientRect(),m=modal.getBoundingClientRect();modal.scrollTop+=r.top-m.top-modal.clientHeight/2+r.height/2}
- }
+ const row=focusId&&inside.querySelector('[data-go="custom:'+focusId+'"]');
+ if(row){const r=row.getBoundingClientRect(),m=modal.getBoundingClientRect();modal.scrollTop+=r.top-m.top-modal.clientHeight/2+r.height/2}
+ else modal.scrollTop=pantryScroll;
 }
 function hideFood(id){
  const f=food(id);
@@ -2499,9 +2497,11 @@ function customDialog(id,returnToPortion=null){
   const item={id:id||'u'+uid(),name,ico:v.ico,group:v.group,unit:v.unit,size:+v.size,base:v.base,k:+v.k,pr:v.pr===''?null:+v.pr,src:'family',reward:!!v.reward,fv};
   if(save((p,d)=>editFood(d,item))){
    draw();
-   if(returnToPortion)returnToPortion();
-   else pantry(false,item.id);
-   modalNotice('Az ételt elmentettük.');
+   if(returnToPortion){returnToPortion();modalNotice('Az ételt elmentettük.')}
+   else{
+    pantry(false,item.id);
+    modalNotice(inside.querySelector('[data-go="custom:'+item.id+'"]')?'Az ételt elmentettük.':'Az ételt elmentettük, de a jelenlegi szűrésben nem látható.')
+   }
   }
  }
 }
@@ -2783,7 +2783,7 @@ document.addEventListener('click',ev=>{
   case 'restore':protectedView(restorePick);break;
   case 'pantry':protectedView(()=>pantry(true));break;
   case 'foodsBack':protectedView(()=>pantry());break;
-  case 'custom':protectedView(()=>customDialog(k));break;
+  case 'custom':if($('#pantryRows'))pantryScroll=modal.scrollTop;protectedView(()=>customDialog(k));break;
   case 'hideFood':protectedView(()=>hideFood(k));break;
   case 'stockFlip':protectedView(()=>{if(save((p,d)=>{d.hidden=d.hidden.includes(k)?d.hidden.filter(x=>x!==k):[...d.hidden,k]})){const gone=data.hidden.includes(k);pantryFilter=gone?'hidden':'all';pantryQuery=food(k).name;draw();pantry();$('#pantryRows').insertAdjacentHTML('afterbegin',sub(gone?'Áthelyezve a törölt ételek közé.':'Visszaállítva az aktív ételek közé.'))}});break;
   case 'changePin':gate('Először add meg a régi kódot.','Folytatás',()=>gate('Új szülői kód','Kód mentése',()=>{exitModal();msg('Új kód elmentve.')},true));break;

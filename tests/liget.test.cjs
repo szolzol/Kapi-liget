@@ -92,16 +92,29 @@ test('A tanulás a mai egészséges ételt a kiválasztás előtti rögzítésn�
 test('Vásárlás, kategóriánként egy tárgy, ismételt költés kizárva',()=>{
  assert.equal(new Set(lib.shop.map(i=>i.name)).size,97);
  for(let c=0;c<4;c++)assert.equal(lib.shop.filter(it=>it.group===c).length,[21,21,33,12][c]);
- const p=p0();assert.equal(buy(p,61,D),false);for(let id of [0,20,40])assert.ok(buy(p,id,D));
- assert.equal(buy(p,0,D),false);assert.equal(stats(p,D).stars,7);assert.deepEqual(p.wear.slice(0,3),[0,20,40]);
+ const p=p0();assert.equal(buy(p,61,D),false);p.seed=30;for(let id of [0,20,40])assert.ok(buy(p,id,D));
+ assert.equal(buy(p,0,D),false);assert.equal(stats(p,D).stars,11);assert.deepEqual(p.wear.slice(0,3),[0,20,40]);
  p.entries.push(e());assert.ok(buy(p,1,D));assert.deepEqual(p.wear.slice(0,3),[1,20,40]);
  assert.ok(toggle(p,1));assert.ok(toggle(p,0));assert.equal(toggle(p,9),false);assert.deepEqual(p.wear.slice(0,3),[0,20,40])
 });
+test('A kincsárak haranggörbét alkotnak, a korábbi költés és tulajdon változatlan',()=>{
+ assert.equal(lib.shop.length,97);
+ assert.ok(lib.shop.every((item,i)=>item.id===i&&Number.isInteger(item.price)));
+ const counts=Array.from({length:11},(_,i)=>lib.shop.filter(item=>item.price===i+5).length);
+ assert.deepEqual(counts,[2,3,6,9,16,25,16,9,6,3,2]);
+ assert.ok(lib.shop[40].price<lib.shop[76].price);assert.ok(lib.shop[92].price<=lib.shop[93].price);
+ const d=startState(),p=d.profiles[0];p.seed=20;p.owned=[0,60];p.wear[0]=0;p.wear[2]=60;p.spent=11;
+ const loaded=lib.upgrade(JSON.parse(JSON.stringify(d))),old=loaded.profiles[0];
+ assert.ok(lib.validFamily(loaded));assert.equal(stats(old,D).stars,9);
+ assert.deepEqual(old.owned,[0,60]);assert.deepEqual(old.wear,p.wear);assert.equal(old.spent,11);
+ assert.ok(buy(old,40,D));assert.equal(old.spent,16);assert.equal(stats(old,D).stars,4);
+ assert.equal(buy(old,66,D),false);assert.equal(old.spent,16);
+});
 test('Javítás vagy törlés után nincs dupla vagy negatív csillag',()=>{
- const p=series(2);p.seed=3;for(let id of [11,31,51])assert.ok(buy(p,id,D));assert.equal(stats(p,D).stars,0);
+ const p=series(2);p.seed=13;for(let id of [0,20,40])assert.ok(buy(p,id,D));assert.equal(stats(p,D).stars,0);
  revise(p,'s1',{amount:2});assert.equal(stats(p,D).stars,0);assert.equal(stats(p,D).energy,3);
  approve(p,'s1');assert.equal(stats(p,D).stars,0);assert.equal(stats(p,D).energy,6);
- const q=series(3);q.seed=3;buy(q,17,D);buy(q,25,D);revise(q,'s2',null);assert.equal(stats(q,D).stars,2);assert.deepEqual(q.credit,[])
+ const q=series(3);q.seed=8;assert.ok(buy(q,0,D));assert.ok(buy(q,40,D));revise(q,'s2',null);assert.equal(stats(q,D).stars,2);assert.deepEqual(q.credit,[])
 });
 test('Adagonkénti és napi becslés, hiányos és függő adatok',()=>{
  const a=e(0,'c544',2),b=e(0,'c539',0.5,false);
@@ -124,6 +137,8 @@ test('Egyedi ételek, név és mérték, 111 forrásadag és 23 mintarecept',()=
 test('Ékezetfüggetlen keresés, szűrés, gyakoriság és szülői étel',()=>{
  let d=startState(),p=d.profiles[0],find=(q,g='',s='az')=>selectFoods(d,q,g,s,p);
  assert.equal(find('').length,172);assert.equal(find('banan','Gyümölcs')[0].name,'Banán');assert.equal(find('fozelek').length,8);
+ assert.equal(foodById.c544.group,'Gyümölcs');assert.equal(lib.eligible(foodById.c544),true);assert.ok(find('').slice(0,18).some(f=>f.id==='c544'));
+ d.hidden.push('c544');assert.equal(find('banan','Gyümölcs').length,0);d.hidden.pop();
  assert.equal(find('virsli').length,0);d.hidden=[];assert.equal(find('virsli').length,1);
  assert.equal(find('nutella').length,1);assert.equal(find('','','za')[0],find('').at(-1));
  p.entries.push(e());assert.equal(find('','','gyakori')[0].id,'c544');
@@ -474,7 +489,7 @@ test('Új játékos 10 csillaggal indul, régi 3.0-s és 1.0-s állás kezdőker
  assert.equal(d.soundEnabled,true);
  assert.equal(stats(fresh,D).stars,10);
  assert.equal(stats(d.profiles[0],D).stars,10);assert.equal(d.profiles[0].wear[4],null);
- assert.ok(buy(fresh,60,D));assert.equal(stats(fresh,D).stars,0);
+ assert.ok(buy(fresh,40,D));assert.equal(stats(fresh,D).stars,5);
  const old=startState();old.profiles[0].name='Mentett';old.profiles[0].pet='Pihe';old.profiles[0].seed=3;
  const oldLoaded=lib.upgrade(old);assert.equal(oldLoaded.profiles[0].name,'Mentett');assert.equal(oldLoaded.profiles[0].pet,'Pihe');
  assert.equal(stats(oldLoaded.profiles[0],D).stars,3);
@@ -579,12 +594,12 @@ test('Középre zárt állapotjelzések, alaptevékenység és új pixelgrafiká
  assert.match(src('journey.js'),/currentActivity=s\.night\?null:act\|\|hobbies\.rest/);
  assert.match(src('first.css'),/\.home \.statusline\{[^}]*justify-content:flex-end/);
  assert.equal(lib.hobbyRows.length,26);
- assert.deepEqual(lib.shop.slice(86).map(i=>[i.id,i.name,i.group,i.i,i.price]),[
-  [86,'2-es zöld-fehér csíkos focimez',0,20,12],[87,'Focilabdás nyaklánc',1,20,7],
-  [88,'Majom, az ugráló kedvenc',2,26,10],[89,'Repkedő kismadár',2,27,12],
-  [90,'Karácsonyfa',2,28,8],[91,'Telefon',2,29,8],[92,'Laptop',2,30,10],
-  [93,'Számítógép',2,31,12],[94,'Tablet',2,32,9],
-  [95,'Videós baseballsapka',3,10,7],[96,'AI-sapka',3,11,8]
+ assert.deepEqual(lib.shop.slice(86).map(i=>[i.id,i.name,i.group,i.i]),[
+  [86,'2-es zöld-fehér csíkos focimez',0,20],[87,'Focilabdás nyaklánc',1,20],
+  [88,'Majom, az ugráló kedvenc',2,26],[89,'Repkedő kismadár',2,27],
+  [90,'Karácsonyfa',2,28],[91,'Telefon',2,29],[92,'Laptop',2,30],
+  [93,'Számítógép',2,31],[94,'Tablet',2,32],
+  [95,'Videós baseballsapka',3,10],[96,'AI-sapka',3,11]
  ]);
  for(const [id,name,group,i] of [[0,'Matrózpóló',0,0],[20,'Szívmedál',1,0],[40,'Strandlabda',2,0],[60,'Pihe, a nyuszi',2,20],[65,'Panda, a kispanda',2,25],[66,'Alma',3,0],[75,'Cicafül',3,9],[76,'Virágváros',4,0],[79,'Gyerekszoba',4,3],[80,'Pillangó',5,0],[85,'Aranycsillám',5,5]])assert.deepEqual([lib.shop[id].name,lib.shop[id].group,lib.shop[id].i],[name,group,i]);
  for(const [id] of lib.hobbyRows.slice(-5))assert.ok(lib.icon(lib.hobbies[id].ico).includes('<path'),id);

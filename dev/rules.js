@@ -59,22 +59,27 @@ function scheduleOf(d){
  return validSchedule(d?.schedule)?d.schedule:defaultSchedule
 }
 const kinds=['Ruha','Ékszer','Extrák','Sapkák','Hátterek','Szemfestés'];
+const shopPrices=[
+ [7,9,11,9,10,11,11,9,8,10,10,10,9,9,11,7,10,13,12,15],
+ [7,9,8,10,9,10,12,12,10,11,7,10,8,9,10,11,10,9,14,13],
+ [5,11,11,10,7,11,9,8,10,6,9,6,11,9,10,11,11,10,10,12]
+];
 const shop=[
  'Matrózpóló|Szíves ruha|Méhecske|Esőkabát|Kertésznadrág|Csillagpizsama|Focimez|Pöttyös szoknya|Zöld mellény|Tengerészruha|Szivárványpóló|Cseresznyés ruha|Téli pulóver|Zsebes kabát|Tündérszoknya|Csíkos trikó|Virágos ruha|Lovagi tabard|Pingvinfrakk|Űrruha',
  'Szívmedál|Aranycsillag|Türkiz csepp|Holdkő|Virágmedál|Gyöngysor|Rubin nyakék|Smaragd nyaklánc|Korallgyöngy|Szivárványlánc|Epres bross|Aranymasni|Lila masni|Napsugár csat|Virágfüggő|Igazgyöngy|Tengerkék fülbevaló|Szívfüggő|Arany tiara|Jégkirálynő',
  'Strandlabda|Mackó|Kisvonat|Versenyautó|Kiskacsa|Rakéta|Építőkockák|Dob|Vitorlás|Pörgettyű|Sárkány|Lufi|Robot|Kisnyuszi|Repülő|Csillagpálca|Szélforgó|Homokvár|Ugró béka|Tűzoltóautó'
-].flatMap((line,group)=>line.split('|').map((name,i)=>({id:group*20+i,group,i,name,price:1+Math.floor(i/4)})));
+].flatMap((line,group)=>line.split('|').map((name,i)=>({id:group*20+i,group,i,name,price:shopPrices[group][i]})));
 function stock(group,names,prices,offset=0){
  names.split('|').forEach((name,i)=>shop.push({id:shop.length,group,i:offset+i,name,price:prices[i]}))
 }
-stock(2,'Pihe, a nyuszi|Morzsi, a kutyus|Cirmos, a cica|Bubi, a béka|Csipi, a csibe|Panda, a kispanda',[10,12,14,16,18,21],20);
-stock(3,'Alma|Tengerészsapka|Békasapka|Bojtos sapka|Szalmakalap|Varázslósüveg|Nyuszisapka|Málnasapka|Gombakalap|Cicafül',[1,3,5,4,4,6,6,3,4,5]);
-stock(4,'Virágváros|Havas hegy|Sivatag|Gyerekszoba',[7,8,7,9]);
-stock(5,'Pillangó|Levendula|Égszínkék|Rózsaszirom|Smaragd|Aranycsillám',[2,3,3,4,4,5]);
-stock(0,'2-es zöld-fehér csíkos focimez',[12],20);
-stock(1,'Focilabdás nyaklánc',[7],20);
-stock(2,'Majom, az ugráló kedvenc|Repkedő kismadár|Karácsonyfa|Telefon|Laptop|Számítógép|Tablet',[10,12,8,8,10,12,9],26);
-stock(3,'Videós baseballsapka|AI-sapka',[7,8],10);
+stock(2,'Pihe, a nyuszi|Morzsi, a kutyus|Cirmos, a cica|Bubi, a béka|Csipi, a csibe|Panda, a kispanda',[11,12,12,11,10,15],20);
+stock(3,'Alma|Tengerészsapka|Békasapka|Bojtos sapka|Szalmakalap|Varázslósüveg|Nyuszisapka|Málnasapka|Gombakalap|Cicafül',[5,8,10,8,8,11,10,7,9,10]);
+stock(4,'Virágváros|Havas hegy|Sivatag|Gyerekszoba',[13,13,12,14]);
+stock(5,'Pillangó|Levendula|Égszínkék|Rózsaszirom|Smaragd|Aranycsillám',[6,8,8,9,10,11]);
+stock(0,'2-es zöld-fehér csíkos focimez',[10],20);
+stock(1,'Focilabdás nyaklánc',[9],20);
+stock(2,'Majom, az ugráló kedvenc|Repkedő kismadár|Karácsonyfa|Telefon|Laptop|Számítógép|Tablet',[12,12,10,10,13,14,13],26);
+stock(3,'Videós baseballsapka|AI-sapka',[9,10],10);
 const meals=[
  {name:'Reggeli',action:'Reggelizem'},
  {name:'Ebéd',action:'Ebédelek'},

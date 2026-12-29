@@ -102,24 +102,41 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     filter.value='other';filter.dispatchEvent(new Event('change'));
     const other=[...document.querySelectorAll('#pantryRows button')].every(b=>!eligible(food(b.dataset.go.split(':')[1])));
     filter.value='healthy';filter.dispatchEvent(new Event('change'));
+    const origin=document.querySelector('#pantryFilter');origin.value='factory';origin.dispatchEvent(new Event('change'));
     const query=document.querySelector('#pantryQuery');query.value=${JSON.stringify(width===390?'pirított':'')};query.dispatchEvent(new Event('input'));
     document.querySelector('[data-go="custom:c857"]').click();
     modal.scrollTop=modal.scrollHeight;
     const editClose=document.querySelector('#close').getBoundingClientRect(),editBounds=modal.getBoundingClientRect();
     const editSticky=editClose.top>=editBounds.top&&editClose.bottom<=editBounds.bottom;
-    document.querySelector('#customForm [name=reward]').checked=false;
     document.querySelector('#customForm').requestSubmit();
     const row=document.querySelector('[data-go="custom:c857"]').getBoundingClientRect(),bounds=modal.getBoundingClientRect();
+    const scrolled=modal.scrollTop>0,visible=row.top>=bounds.top&&row.bottom<=bounds.bottom;
+    document.querySelector('[data-go="custom:c857"]').click();
+    document.querySelector('#customForm [name=reward]').checked=false;
+    document.querySelector('#customForm').requestSubmit();
     const t=document.querySelector('#toast'),notice=t.getBoundingClientRect();
     const hit=document.elementFromPoint(notice.left+notice.width/2,notice.top+notice.height/2);
-    return {healthy,other,sticky,editSticky,filter:document.querySelector('#pantryHealth').value,query:document.querySelector('#pantryQuery').value,scrolled:modal.scrollTop>0,visible:row.top>=bounds.top&&row.bottom<=bounds.bottom,
-     toast:t.parentElement===modal&&t.textContent.includes('elmentettük')&&t.contains(hit),
-     overflow:document.documentElement.scrollWidth>innerWidth};
+    const preserved=document.querySelector('#pantryHealth').value==='healthy'&&document.querySelector('#pantryFilter').value==='factory'&&
+     document.querySelector('#pantryQuery').value===${JSON.stringify(width===390?'pirított':'')}&&!document.querySelector('[data-go="custom:c857"]');
+    const toast=t.parentElement===modal&&t.textContent.includes('jelenlegi szűrésben nem látható')&&t.contains(hit);
+    document.querySelector('#pantryHealth').value='other';document.querySelector('#pantryHealth').dispatchEvent(new Event('change'));
+    document.querySelector('#pantryQuery').value='pirított';document.querySelector('#pantryQuery').dispatchEvent(new Event('input'));
+    document.querySelector('[data-go="custom:c857"]').click();
+    document.querySelector('#customForm [name=title]').value='Minta módosítás';document.querySelector('#customForm').requestSubmit();
+    const renamed=document.querySelector('#pantryHealth').value==='other'&&document.querySelector('#pantryFilter').value==='factory'&&
+     document.querySelector('#pantryQuery').value==='pirított'&&!document.querySelector('[data-go="custom:c857"]');
+    document.querySelector('#pantryQuery').value='Minta';document.querySelector('#pantryQuery').dispatchEvent(new Event('input'));
+    document.querySelector('[data-go="custom:c857"]').click();document.querySelector('#customForm [name=reward]').checked=true;
+    document.querySelector('#customForm').requestSubmit();
+    const toHealthy=document.querySelector('#pantryHealth').value==='other'&&document.querySelector('#pantryFilter').value==='factory'&&
+     document.querySelector('#pantryQuery').value==='Minta'&&!document.querySelector('[data-go="custom:c857"]')&&eligible(food('c857'));
+    return {healthy,other,sticky,editSticky,scrolled,visible,preserved,toast,renamed,toHealthy,overflow:document.documentElement.scrollWidth>innerWidth};
    })()`);
-   assert.deepEqual(result,{healthy:true,other:true,sticky:true,editSticky:true,filter:'all',query:width===390?'pirított':'',scrolled:width!==390,visible:true,toast:true,overflow:false},width+' px ételtár');
+   assert.deepEqual(result,{healthy:true,other:true,sticky:true,editSticky:true,scrolled:width!==390,visible:true,preserved:true,toast:true,renamed:true,toHealthy:true,overflow:false},width+' px ételtár');
    await evaluate('closePop()');
    const foodChoices=await evaluate(`(()=>{
     data=startState();meal=0;entryMeal=0;editId='';query='';group='';sort='az';tab='menu';menuPage();
+    const banana=!!document.querySelector('[data-go="food:c544"]');
     const filter=document.querySelector('#group');filter.value='@healthy';filter.dispatchEvent(new Event('change'));
     const cards=[...document.querySelectorAll('.foodTile')];
     const healthy=cards.length>0&&cards.every(b=>eligible(food(b.dataset.go.slice(5)))&&b.classList.contains('rewardFood')&&b.querySelector('.foodBadge[aria-hidden="true"]')&&b.getAttribute('aria-label').includes('egészséges'));
@@ -133,9 +150,9 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     const noResult=document.querySelector('#foods').textContent.includes('Nincs találat');
     filter.value='@healthy';filter.dispatchEvent(new Event('change'));
     const soup=!!document.querySelector('[data-go="food:c1234"] .foodBadge');
-    return {healthy,badgeFits,other,noResult,soup,overflow:document.documentElement.scrollWidth>innerWidth};
+    return {banana,healthy,badgeFits,other,noResult,soup,overflow:document.documentElement.scrollWidth>innerWidth};
    })()`);
-   assert.deepEqual(foodChoices,{healthy:true,badgeFits:true,other:true,noResult:true,soup:true,overflow:false},width+' px ételválasztó');
+   assert.deepEqual(foodChoices,{banana:true,healthy:true,badgeFits:true,other:true,noResult:true,soup:true,overflow:false},width+' px ételválasztó');
    const date=await evaluate(`(()=>{
     data=startState();day=today();meal=currentClock().meal;viewDay='2024-12-26';tab='book';journal();
     const weekday=document.querySelector('#weekday'),picker=document.querySelector('#day'),capsule=document.querySelector('.diaryDateValue');

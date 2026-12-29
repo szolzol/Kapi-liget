@@ -71,12 +71,12 @@ A 97 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet akt
 | Kategória | Kínálat |
 | --- | --- |
 | Ruha és Ékszer | 21 ruha és 21 ékszer |
-| Extrák | 25 játék és 8 animált kedvenc. A kedvencek ára 10–21 csillag. |
+| Extrák | 25 játék és 8 animált kedvenc. A kedvencek ára 10–15 csillag. |
 | Sapkák | 12 lehetőség. Kezdetben nincs semmi a fejen. |
 | Hátterek | A Tavacska minden profilban azonnal megvan. Megvehető még a Virágváros, a Havas hegy, a Sivatag és a Gyerekszoba. |
 | Szemfestés | 6 szín és minta szempillával. Egy érintéssel kikapcsolható. |
 
-Az új kincsek csillagára: 2-es zöld-fehér csíkos focimez 12, Focilabdás nyaklánc 7, Videós baseballsapka 7, AI-sapka 8, ugráló majom 10, repkedő kismadár 12, karácsonyfa 8, telefon 8, laptop 10, számítógép 12 és tablet 9. Ezek játékbeli, haladáshoz igazított költségek. Az új ruhák, sapkák, háziállatok és babaházi figurák saját, márkajelzés nélküli pixelgrafikák.
+A 97 kincs ára 5–15 csillag, középértéke 10. Az 5-től 15 csillagig növekvő árfokozatokon rendre 2, 3, 6, 9, 16, 25, 16, 9, 6, 3 és 2 tárgy van. A közepes árú tárgyak tehát gyakoribbak, az olcsóbbak és drágábbak ritkábbak; az ár játékbeli megkülönböztetés, nem valódi értékítélet. Egyszerű kiegészítők között olcsóbb, összetettebb háttér és néhány különleges kincs között drágább is akad. Az árváltozás nem módosítja a korábbi költést, egyenleget vagy megszerzett tárgyakat. A ruhák, sapkák, háziállatok és babaházi figurák saját, márkajelzés nélküli pixelgrafikák.
 
 ## Az ételek sorrendje
 
@@ -94,7 +94,7 @@ Az italok között a 100%-os narancslé alapból jutalmazható; a hozzáadott cu
 
 ## Az ételtár kezelése
 
-A **Szülői sarok → Ételtár kezelése** és a **Napló → Ételtár szerkesztése** ugyanazt a védett listát nyitja. Az összes gyári és saját étel szerkeszthető. Név, csoport és egészségesség szerint is szűrhetsz. Mentés után értesítés jelenik meg, és a lista a szerkesztett ételhez gördül; ha a módosított étel már nem felel meg egy szűrőnek, az érintett szűrő visszaáll. Az adag kiválasztásakor az **Étel szerkesztése** gomb külön szülői PIN-nel nyitja meg az ételt, majd mentés után visszatér az adaghoz. Az új ételhez nevet, egységet, adagtömeget vagy térfogatot, kcal-értéket 100 g vagy 100 ml alapján, csoportot és pixelikont válassz. A fehérje opcionális. Az **Egészséges** jelölés a szülő által módosítható játékbeli jutalmazhatóságot állítja, nem orvosi minősítés; a jelölt ételek halványzöldek. A víz az új bejegyzéseknél alapból jutalmazható; a régi naplóbejegyzések besorolása nem változik.
+A **Szülői sarok → Ételtár kezelése** és a **Napló → Ételtár szerkesztése** ugyanazt a védett listát nyitja. Az összes gyári és saját étel szerkeszthető. Név vagy csoport alapján kereshetsz, eredet és egészségesség szerint szűrhetsz. Mentés után a keresés és a szűrők megmaradnak, és értesítés jelenik meg. A lista a szerkesztett ételhez gördül, ha továbbra is megfelel a szűrőknek; különben az értesítés jelzi, hogy a jelenlegi szűrésben nem látható. Az adag kiválasztásakor az **Étel szerkesztése** gomb külön szülői PIN-nel nyitja meg az ételt, majd mentés után visszatér az adaghoz. Az új ételhez nevet, egységet, adagtömeget vagy térfogatot, kcal-értéket 100 g vagy 100 ml alapján, csoportot és pixelikont válassz. A fehérje opcionális. Az **Egészséges** jelölés a szülő által módosítható játékbeli jutalmazhatóságot állítja, nem orvosi minősítés; a jelölt ételek halványzöldek. A víz az új bejegyzéseknél alapból jutalmazható; a régi naplóbejegyzések besorolása nem változik.
 
 A törlés minden profil listájára érvényes. A **Törölt ételek** szűrőből bármelyik tétel visszaállítható. Az ételtár szerkesztése megőrzi a korábban naplózott adagok adatait és jutalmazhatóságát. A naplóban a jóváhagyott, ismert mennyiségű ételek becsült összege látszik. Az **Ezt érdemes tudnod** rövid, felolvasható magyarázat gyerekeknek; a korosztályi mennyiségek és a források a szülői sarok **Egészségügyi útmutató** menüjében és az `ADATOK.md` fájlban érhetők el.
 
