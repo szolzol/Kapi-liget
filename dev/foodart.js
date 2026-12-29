@@ -117,6 +117,8 @@ function foodArt(ctx,id){
  case 'snack-rudi':k(3,10,26,12,red,2);k(6,12,20,8,white);for(let x of [9,15,21])o(x,16,2,2,red);break;
  case 'snack-chips':k(6,5,20,23,red,2);b(8,7,16,19,egg);o(16,17,7,5,O,1);b(11,10,10,2,white);break;
  case 'snack-cola':k(11,3,10,5,red);k(9,8,14,20,wine,2);b(10,13,12,8,red);b(12,16,8,2,white);break;
+ case 'drink-orange-juice':q([5,8,27,8,24,28,8,28],D);q([7,10,25,10,22,26,10,26],ice);q([9,13,23,13,21,25,11,25],tan);b(11,14,3,9,white);o(23,9,6,6,egg,1);o(23,9,4,4,peach);l(23,5,23,12,white);l(19,9,26,9,white);break;
+ case 'drink-soft':k(7,8,18,21,violet,2);b(9,12,14,11,pink);o(16,18,5,5,peach,1);o(15,17,3,3,egg);b(10,9,12,2,white);l(18,8,21,3,D,3);l(21,3,26,3,red,2);b(10,25,8,2,plum);break;
  case 'snack-icecream':q([8,15,24,15,16,30],tan);for(let i=0;i<3;i++)l(10+i*3,17,16+i,27-i*2,brown);o(16,12,9,8,cream,1);o(13,9,4,3,white);break;
  case 'snack-biscuit':for(let x of [9,19]){o(x,17,8,8,brown,1);o(x,17,5,5,cream);o(x,17,3,3,tan)}break;
  case 'snack-gummy':for(const [x,y,f] of [[9,11,red],[21,12,leaf],[15,21,O]]){o(x,y,5,6,f,1);o(x-1,y-2,2,2,white)}break;

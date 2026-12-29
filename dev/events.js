@@ -51,7 +51,7 @@ document.addEventListener('click',ev=>{
   case 'todo':{
    const next=state().pending[0];viewDay=next.day;move('book',false);review(next);break}
   case 'refs':protectedView(()=>showReference('Egészségügyi útmutató',true));break;
-  case 'journalGuide':showReference('Javasolt mennyiségek');break;
+  case 'journalGuide':showChildInfo();break;
   case 'installApp':protectedView(showInstallInstructions);break;
   case 'food':portion(k,editId);break;
   case 'review':review(e);break;

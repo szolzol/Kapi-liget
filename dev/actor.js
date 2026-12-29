@@ -38,7 +38,8 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  if(is('tramp')){y-=Math.abs(sin(t*3))*21;lift=y-23;other=lift}
  if(is('dance')){x+=beat*10;lift=-10+beat*10;other=-10-beat*10;tilt=beat*.12}
  if(is('ball')){lift=-Math.max(0,cos(t*4))*12}
- if(is('keepup')){lift=-2+Math.max(0,sin(t*2.6))*2;other=lift;tilt=.028*sin(t*2.6)}
+ if(is('keepup')){lift=-4;other=-4}
+ if(is('bouquet'))x+=6;
  if(is('juggle')){lift=-7+beat*6;other=-7-beat*6;y+=beat*2}
  if(is('hoop')){x+=8*sin(t*7);tilt=.075*sin(t*7);lift=-13;other=-13}
  const arc=Math.min(33,(t%4)*16);
@@ -143,7 +144,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  if(is('bubbles'))for(let j=0;j<8;j++){let f=(j/8+t*.5)%1,a=51-35*f+9*sin(t*4+j),b=83-81*f;oval(a,b,3+j%5,3+j%5,'#b3edff9e',1,W);box(a-2,b-2,2,2,W)}
  if(is('swim')){for(let j=-1;j<11;j++){oval(j*23+beat*4,111+sin(j+t*4)*3,15,6,W);oval(j*23+beat*4,114+sin(j+t*4)*3,16,7,B)}box(0,116,192,28,B);for(let j=0;j<5;j++)sparkle((30*j+27*t)%192,124+j%2*9,W)}
  if(is('skate'))for(let j=0;j<4;j++)box(18+j*4,91+j*7,12+5*beat,2,W);
- extraMove(g,act,t,x,y);
+ extraMove(g,act,t,x,y,{base,nose,edge});
  if(wear[2]!=null){
   const aa=shop[wear[2]].i;
   if(aa>=20&&aa<=27){oval(165,129,15,3,'#48273555');at(165,113,()=>companion(g,aa-20,t,rest))}

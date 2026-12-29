@@ -90,11 +90,13 @@ A két naplóalapú sorrendben a még nem választott ételek betűrendben köve
 
 Az étkezés ételválasztójában az egészségesnek jelölt kártyák halványzöldek, sarkukban mosoly látható; a bal oldali listában az egészséges és a nem egészséges ételekre is lehet szűrni. A napló dátuma alatt a hét napja is megjelenik.
 
+Az italok között a 100%-os narancslé alapból jutalmazható; a hozzáadott cukros üdítő és a szénsavas üdítő nem. A gyümölcslé játékbeli jelölése nem jelenti azt, hogy az egész gyümölccsel táplálkozásilag egyenértékű. A régebbi kólabejegyzések eredeti neve és a szülő által módosított ételek megmaradnak.
+
 ## Az ételtár kezelése
 
 A **Szülői sarok → Ételtár kezelése** és a **Napló → Ételtár szerkesztése** ugyanazt a védett listát nyitja. Az összes gyári és saját étel szerkeszthető. Név, csoport és egészségesség szerint is szűrhetsz. Mentés után értesítés jelenik meg, és a lista a szerkesztett ételhez gördül; ha a módosított étel már nem felel meg egy szűrőnek, az érintett szűrő visszaáll. Az adag kiválasztásakor az **Étel szerkesztése** gomb külön szülői PIN-nel nyitja meg az ételt, majd mentés után visszatér az adaghoz. Az új ételhez nevet, egységet, adagtömeget vagy térfogatot, kcal-értéket 100 g vagy 100 ml alapján, csoportot és pixelikont válassz. A fehérje opcionális. Az **Egészséges** jelölés a szülő által módosítható játékbeli jutalmazhatóságot állítja, nem orvosi minősítés; a jelölt ételek halványzöldek. A víz az új bejegyzéseknél alapból jutalmazható; a régi naplóbejegyzések besorolása nem változik.
 
-A törlés minden profil listájára érvényes. A **Törölt ételek** szűrőből bármelyik tétel visszaállítható. Az ételtár szerkesztése megőrzi a korábban naplózott adagok adatait és jutalmazhatóságát. A naplóban a jóváhagyott, ismert mennyiségű ételek becsült összege látszik. A **Javasolt mennyiségek** naplóból megnyitva nem mutat forrásokat; a hivatkozások a szülői sarok **Egészségügyi útmutató** menüjében és az `ADATOK.md` fájlban érhetők el.
+A törlés minden profil listájára érvényes. A **Törölt ételek** szűrőből bármelyik tétel visszaállítható. Az ételtár szerkesztése megőrzi a korábban naplózott adagok adatait és jutalmazhatóságát. A naplóban a jóváhagyott, ismert mennyiségű ételek becsült összege látszik. Az **Ezt érdemes tudnod** rövid, felolvasható magyarázat gyerekeknek; a korosztályi mennyiségek és a források a szülői sarok **Egészségügyi útmutató** menüjében és az `ADATOK.md` fájlban érhetők el.
 
 ## Mentés, telefonváltás és adatvédelem
 

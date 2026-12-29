@@ -88,7 +88,7 @@ function sleepySky(g,t,room){
   }
  }
 }
-function extraMove(g,id,t,actorX=49,actorY=23){
+function extraMove(g,id,t,actorX=49,actorY=23,fur={base:N,nose:N,edge:D}){
  const {oval:o,box:b,block:k,poly:q,line:l,star,sparkle,flower,at,ball}=g,s=Math.sin(t*5);
  if(id==='ball'){
   const u=(t%1.35)/1.35,h=4*u*(1-u),bx=47+4*Math.sin(u*Math.PI),by=117-42*h;
@@ -96,15 +96,15 @@ function extraMove(g,id,t,actorX=49,actorY=23){
   if(u<.12||u>.88){b(bx-14,126,5,2,W);b(bx+10,126,5,2,W)}
  }
  if(id==='keepup'){
-  const u=(t%1.4)/1.4,h=4*u*(1-u),kick=Math.max(0,1-Math.min(u,1-u)/.2);
-  const ballX=130+7*Math.sin(u*Math.PI),ballY=106-44*h;
-  const kneeX=104+5*kick,kneeY=110-4*kick,footX=116+7*kick,footY=116-6*kick;
-  l(87,105,kneeX,kneeY,D,9);l(89,105,kneeX,kneeY,N,5);
-  l(kneeX,kneeY,footX,footY,D,9);l(kneeX+1,kneeY,footX,footY,N,5);
-  o(footX+3,footY,7,4,N,1);o(footX+3,footY-1,4,2,H);
-  o(ballX,128,11-5*h,3,'#47713d88');
-  if(kick>.75){b(ballX-11,ballY+5,4,2,Y);b(ballX+8,ballY+3,3,2,Y)}
-  ball(ballX,ballY,8,B)
+  const u=(t%1.4)/1.4,flight=Math.sin(Math.PI*u),kick=Math.max(0,1-Math.min(u,1-u)/.16);
+  const bx=actorX+5-26*flight,by=actorY+79-42*flight;
+  const kneeX=actorX+23-3*kick,kneeY=actorY+88-5*kick;
+  const footX=actorX+18-7*kick,footY=actorY+97-9*kick;
+  l(actorX+28,actorY+83,kneeX,kneeY,fur.edge,11);l(actorX+30,actorY+84,kneeX+2,kneeY+1,fur.base,7);
+  l(kneeX,kneeY,footX,footY,fur.edge,10);l(kneeX+2,kneeY+1,footX+2,footY+1,fur.base,6);
+  o(footX,footY,8,5,fur.nose,1,fur.edge);o(footX+1,footY-2,5,2,fur.base);b(footX-5,footY,2,2,fur.edge);
+  o(bx,129,9-4*flight,2,'#47713d88');ball(bx,by,8,B);
+  if(kick>.8){b(bx-8,by+9,4,2,Y);b(bx+3,by+10,3,2,W)}
  }
  if(id==='boardgame'){
   k(17,113,158,17,N,2);k(23,105,146,11,H,2);k(28,94,88,28,'#fff2ce',2);
@@ -172,10 +172,21 @@ function extraMove(g,id,t,actorX=49,actorY=23){
   o(167,27,9,9,O,1);o(164,24,3,3,Y);for(let j=0;j<4;j++)sparkle(145+j*13,45+5*Math.sin(j+t*3),W)
  }
  if(id==='bouquet'){
-  const sway=3*Math.sin(t*2.5);
-  q([25+sway,91,64+sway,91,53+sway,119,38+sway,119],H);
-  for(let i=0;i<5;i++){const x=28+i*8+sway,y=87-(i%2)*7;l(46+sway,113,x,y,V,2);flower(x,y,[P,R,W,Y,L][i])}
-  g.bow(46+sway,108,P);l(75,102,58+sway,107,N,6);o(58+sway,107,5,4,H,1)
+  const u=(t%2.4)/2.4,place=Math.min(1,u/.55),ease=place*place*(3-2*place);
+  const fx=31+27*ease,fy=96-3*Math.sin(Math.PI*ease);
+  k(9,124,75,7,N,2);k(15,130,6,9,D,1);k(72,130,6,9,D,1);
+  k(17,111,21,14,T,2);b(19,114,17,2,B);
+  for(const [x,y,c] of [[21,101,W],[36,99,L]]){l(27,117,x,y,V,2);flower(x,y,c)}
+  for(const [x,y,c] of [[45,98,P],[54,93,Y],[66,98,R]]){l(57,120,x,y,V,2);flower(x,y,c)}
+  l(57,120,fx,fy,V,2);flower(fx,fy,L);
+  q([42,108,72,108,63,123,51,123],D);q([44,109,70,109,62,121,52,121],H);
+  l(49,111,64,118,O,2);
+  if(u>=.55)g.bow(57,115,P);
+  const hx=u<.55?fx+2:60+3*Math.sin((u-.55)*Math.PI*4),hy=u<.55?fy+15:115;
+  l(actorX+21,actorY+73,actorX+10,actorY+80,fur.edge,11);
+  l(actorX+23,actorY+74,actorX+12,actorY+81,fur.base,7);
+  l(actorX+10,actorY+80,hx,hy,fur.edge,10);l(actorX+12,actorY+81,hx+2,hy+1,fur.base,6);
+  o(hx,hy,6,4,fur.nose,1,fur.edge);o(hx+1,hy-2,4,2,fur.base)
  }
  if(id==='brush'){
   const dx=Math.round(3*Math.sin(t*8));

@@ -99,7 +99,8 @@ function catalog(o){
 function extract(o,id){return o.custom.find(x=>x.id===id)||foodById[id]}
 function historicalFood(o,id){
  const f=extract(o,id);
- return f&&id==='snack-icecream'&&f.src!=='family'?{...f,name:'Vaníliás jégkrém'}:f
+ const name=id==='snack-icecream'?'Vaníliás jégkrém':id==='snack-cola'?'Coca-Cola Original':null;
+ return f&&name&&f.src!=='family'?{...f,name}:f
 }
 function snapshot(f){
  const {id,name,k,pr,fv,unit,base,size,group}=f,ico=f.src==='family'?f.ico:id;

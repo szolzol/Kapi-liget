@@ -32,6 +32,11 @@ function icon(type, size=32) {
  case 'save':rect(3,2,12,14,t);rect(4,2,10,13,b);rect(6,2,6,5,ink);rect(9,2,2,4,w);rect(5,9,8,6,w);rect(6,11,6,1,t);rect(6,13,4,1,t);break;
  case 'add':case 'minus':rect(3,7,12,4,type==='add'?a:p);if(type==='add')rect(7,3,4,12,a);break;
  case 'scale':rect(2,12,14,4,b);rect(5,13,8,2,w);oval(6,6,6,6,t);rect(3,4,12,3,y);rect(5,6,8,2,o);break;
+ case 'cutlery':{
+  for(const x of [3,5,7])rect(x,2,1,5,ink);rect(3,6,5,2,ink);rect(5,8,2,8,ink);
+  rect(4,6,3,1,w);rect(5,9,1,6,w);
+  rect(12,2,2,14,ink);rect(11,4,2,7,ink);rect(10,7,2,4,ink);rect(12,3,1,7,w);rect(12,12,1,3,w);break
+ }
  case 'palette':oval(2,3,14,12,c);oval(2,3,13,10,h);oval(4,6,3,3,r);oval(8,4,3,3,y);oval(11,7,3,3,v);oval(7,10,3,3,b);oval(12,11,4,4,'');break;
  case 'shirt':rect(5,3,8,13,p);rect(3,4,12,5,p);rect(2,5,14,3,p);rect(7,3,4,2,w);rect(5,13,8,2,r);rect(8,8,2,3,y);rect(7,9,4,1,y);break;
  case 'pendant':line(3,3,7,10,y,2);line(13,3,9,10,y,2);oval(5,9,8,7,o);oval(6,9,6,6,p);rect(7,10,2,2,w);break;
@@ -69,6 +74,7 @@ function icon(type, size=32) {
  case 'mush':oval(5,7,8,9,h);oval(2,2,14,9,r);rect(4,6,3,2,w);rect(8,3,2,3,w);rect(11,7,3,2,w);dot(7,12,ink);dot(10,12,ink);break;
  case 'boat':rect(2,11,14,2,b);rect(4,13,10,2,t);rect(8,2,1,10,d);for(let j=0;j<6;j++){rect(9,4+j,1+j,1,r);rect(7-j,4+j,1+j,1,w)}break;
  case 'bolt':line(10,2,5,8,y,3);rect(4,8,10,2,y);line(10,9,6,14,o,2);break;
+ case 'bulb':oval(3,2,12,11,ink);oval(4,3,10,9,y);oval(5,4,4,3,w);rect(6,11,6,2,o);rect(6,13,6,2,ink);rect(7,15,4,1,d);break;
  case 'banana':oval(2,3,14,12,o);oval(2,2,13,12,y);oval(1,1,11,10,'');rect(12,2,2,3,d);rect(2,10,2,2,d);line(11,10,8,12,w);break;
  case 'radish':oval(4,5,10,10,w);oval(4,5,10,8,p);rect(6,7,2,2,w);rect(9,14,1,2,w);oval(5,2,4,4,a);oval(9,1,5,4,v);break;
  case 'drum':rect(3,6,12,9,r);rect(3,13,12,2,y);oval(3,4,12,5,h);line(2,2,6,6,d);line(14,2,11,6,d);break;

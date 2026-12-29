@@ -140,7 +140,7 @@
  {"id":"snack-nutella","name":"Nutella mogyorókrém","ico":"snack-nutella","group":"Nasik","unit":"kanál","size":15,"base":"g","k":539,"pr":6.3,"src":"snack-nutella","fv":0,"reward":false},
  {"id":"snack-rudi","name":"Óriás natúr Túró Rudi","ico":"snack-rudi","group":"Nasik","unit":"db","size":51,"base":"g","k":339,"pr":11,"src":"snack-rudi","fv":0,"reward":false},
  {"id":"snack-chips","name":"Sós burgonyachips","ico":"snack-chips","group":"Nasik","unit":"adag","size":30,"base":"g","k":518,"pr":4,"src":"snack-chips","fv":0,"reward":false},
- {"id":"snack-cola","name":"Coca-Cola Original","ico":"snack-cola","group":"Italok","unit":"pohár","size":200,"base":"ml","k":45,"pr":0,"src":"snack-cola","fv":0,"reward":false},
+ {"id":"snack-cola","name":"Szénsavas üdítő","ico":"snack-cola","group":"Italok","unit":"pohár","size":200,"base":"ml","k":45,"pr":0,"src":"snack-cola","fv":0,"reward":false},
  {"id":"snack-icecream","name":"Jégkrém","ico":"snack-icecream","group":"Nasik","unit":"adag","size":75,"base":"g","k":213,"pr":3.7,"src":"snack-icecream","fv":0,"reward":false},
  {"id":"snack-biscuit","name":"Kakaós krémes keksz","ico":"snack-biscuit","group":"Nasik","unit":"adag","size":30,"base":"g","k":462,"pr":5.4,"src":"snack-biscuit","fv":0,"reward":false},
  {"id":"snack-gummy","name":"Gyümölcsízű gumicukor","ico":"snack-gummy","group":"Nasik","unit":"adag","size":30,"base":"g","k":379,"pr":2,"src":"snack-gummy","fv":0,"reward":false},
@@ -169,5 +169,7 @@
  {"id":"x-chicken-soup","name":"Csirkeragu leves","ico":"x-chicken-soup","group":"Készételek","unit":"adag","size":200,"base":"g","k":107.35,"pr":7.79,"src":"example","fv":0,"reward":true,"example":"Tárkonyos csirkeragu leves mintarecept","url":"https://mennyikaloria.hu/kaloria-adatbazis/receptek/24709_Tarkonyos_csirkeragu_leves_Linda"},
  {"id":"x-fruit-soup","name":"Gyümölcsleves","ico":"x-fruit-soup","group":"Készételek","unit":"adag","size":200,"base":"g","k":50,"pr":0.5,"src":"example","fv":0,"reward":false,"example":"Gyümölcsleves mintarecept","url":"https://kaloriatar.hu/gyumolcsleves-kaloria/"},
  {"id":"x-cake","name":"Torta","ico":"x-cake","group":"Nasik","unit":"szelet","size":80,"base":"g","k":389,"pr":3.5,"src":"example","fv":0,"reward":false,"example":"Csokitorta mintarecept","url":"https://kaloriaapp.hu/kaloriatablazat/"},
- {"id":"x-drink-yogurt","name":"Natúr ivójoghurt","ico":"x-drink-yogurt","group":"Italok","unit":"pohár","size":200,"base":"ml","k":45.9,"pr":3.4,"src":"example","fv":0,"reward":true,"example":"Natúr ivójoghurt","url":"https://www.dine4fit.hu/elelmiszerek/ivojoghurt-natur"}
+ {"id":"x-drink-yogurt","name":"Natúr ivójoghurt","ico":"x-drink-yogurt","group":"Italok","unit":"pohár","size":200,"base":"ml","k":45.9,"pr":3.4,"src":"example","fv":0,"reward":true,"example":"Natúr ivójoghurt","url":"https://www.dine4fit.hu/elelmiszerek/ivojoghurt-natur"},
+ {"id":"drink-orange-juice","name":"100%-os narancslé","ico":"drink-orange-juice","group":"Italok","unit":"pohár","size":200,"base":"ml","k":44,"pr":0.7,"src":"example","fv":0,"reward":true,"example":"Sió Natura 100% narancslé","url":"https://sparwittner.hu/sio-natura-narancsle-1l"},
+ {"id":"drink-soft","name":"Üdítő","ico":"drink-soft","group":"Italok","unit":"pohár","size":200,"base":"ml","k":34,"pr":null,"src":"example","fv":0,"reward":false,"example":"Sió őszibarack-narancs gyümölcsital, 12%","url":"https://ecofamily.hu/p/sio-gyumolcsital-1l-oszibarack-narancs-12"}
 ]

@@ -132,8 +132,12 @@ function journal(){
  const f=recorded(e);
  return btn('review:'+e.id,img(artCode(f),37)+`<span class="grow"><strong>${esc(f?.name||'Régi bejegyzés')}</strong><small>${meals[e.meal]?.name||'Korábbi tétel'} · ${amountText(e)}</small><small>${e.approved?'Jóváhagyva':'Várakozik'}</small></span>`+icon(e.approved?'pencil':'lock',24),'frame')
  }).join('')||'<div class="center">Erre a napra még nincs bejegyzés.</div>'}</div>
- ${btn('journalGuide',icon('scale',23)+'Javasolt mennyiségek','action lav')}${btn('pantry',icon('lock',23)+'Ételtár szerkesztése','action green')}</section>`;
+ ${btn('journalGuide',icon('bulb',23)+'Ezt érdemes tudnod','action lav')}${btn('pantry',icon('lock',23)+'Ételtár szerkesztése','action green')}</section>`;
  $('#day').onchange=e=>{if(e.target.value&&e.target.value<=day){viewDay=e.target.value;journal()}}
+}
+function showChildInfo(){
+ const text='A különböző egészséges ételekben olyan tápanyagok vannak, amelyek segítenek növekedni, mozogni és játszani. Kóstoljunk minden nap többféle finomságot együtt!';
+ pop(heading('Ezt érdemes tudnod')+`<div class="row"><p class="grow">${esc(text)}</p>${sayBtn(text)}</div>`+back('close','Bezárás'))
 }
 function review(e){
  if(!e)return;const f=recorded(e);

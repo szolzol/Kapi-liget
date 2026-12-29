@@ -66,6 +66,19 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     assert.ok(layout.controls.every(size=>size>=47),`${label}: túl kicsi érintési cél`);
    }
   }
+  for(const width of [320,390,430]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:700,deviceScaleFactor:1,mobile:true});
+   const icons=await evaluate(`(()=>{
+    data=startState();tab='home';meal=0;entryMeal=0;draw();
+    const matches=type=>{const template=document.createElement('template');template.innerHTML=icon(type,35);return document.querySelector('.feed .big svg')?.outerHTML===template.content.firstElementChild.outerHTML};
+    const fresh=matches('cutlery');
+    me().entries.push({id:'minta',day,meal:0,food:'c539',amount:1,mode:'count',noReward:false,approved:true});draw();
+    const logged=matches('check');
+    meal=-1;draw();const night=matches('moon');
+    return {fresh,logged,night};
+   })()`);
+   assert.deepEqual(icons,{fresh:true,logged:true,night:true},width+' px étkezésikon');
+  }
   const popup=await evaluate(`(()=>{data.schedule.sleepEnabled=false;meal=currentClock().meal;me().course={id:'guitar',start:shift(day,-2)};draw();document.querySelector('[data-go="break"]').click();return {
    open:document.querySelector('dialog').open,restart:!!document.querySelector('dialog [data-go="restart"]'),
    choose:!!document.querySelector('dialog [data-go="hobbies"]')};})()`);
@@ -134,6 +147,23 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     day=today();return result;
    })()`);
    assert.deepEqual(date,{label:'csütörtök',described:'weekday',fits:true,previous:'szerda',next:'csütörtök',changed:'hétfő'},width+' px napló dátuma');
+   const info=await evaluate(`(()=>{
+    data=startState();data.schedule.sleepEnabled=false;day=today();meal=currentClock().meal;tab='book';journal();
+    const button=document.querySelector('[data-go="journalGuide"]'),template=document.createElement('template');template.innerHTML=icon('bulb',23);
+    const bulb=button.querySelector('svg').outerHTML===template.content.firstElementChild.outerHTML;
+    button.click();let sound=document.querySelector('dialog [data-go="speak"]');
+    const text=document.querySelector('dialog p')?.textContent;
+    const title=document.querySelector('#modalHeading')?.textContent;
+    const fits=()=>{const r=sound.getBoundingClientRect(),b=modal.getBoundingClientRect(),close=document.querySelector('#close').getBoundingClientRect();return r.left>=b.left&&r.right<=b.right&&(r.top>=close.bottom||r.right<=close.left)};
+    const ready=!!sound&&!sound.disabled&&sound.dataset.say===text&&fits();
+    data.soundEnabled=false;showChildInfo();sound=document.querySelector('dialog [data-go="speak"]');
+    const muted=sound.disabled&&sound.classList.contains('soundOff');
+    data.soundEnabled=true;meal=-1;showChildInfo();sound=document.querySelector('dialog [data-go="speak"]');
+    const night=sound.disabled&&sound.classList.contains('soundOff');
+    const noTable=!modal.textContent.includes('WHO')&&!modal.textContent.includes('Források és módszer');
+    closePop();return {bulb,title,ready,muted,night,noTable};
+   })()`);
+   assert.deepEqual(info,{bulb:true,title:'Ezt érdemes tudnod',ready:true,muted:true,night:true,noTable:true},width+' px gyerekeknek szóló tájékoztató');
   }
   const homeAndShop=await evaluate(`(()=>{
    data=startState();meal=0;entryMeal=0;tab='home';draw();
