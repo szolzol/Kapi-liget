@@ -44,10 +44,14 @@ function menuPage(){
 }
 function refreshGrid(){
  const target=slot(editId),targetDay=target?.day||day,targetMeal=target?.meal??entryMeal;
- const list=selectFoods(data,query,group,sort,me(),targetDay,targetMeal,editId);
- const repeated=!list.length&&selectFoods(data,query,group,sort,me()).length>0;
- $('#foods').innerHTML=`<div class="stack"><div class="grid">${list.slice(0,pageLimit).map(f=>btn('food:'+f.id,(eligible(f)?'<span class="foodBadge" aria-hidden="true">'+icon('smile',22)+'</span>':'')+'<span class="icon">'+img(artCode(f),45)+'</span><span>'+tileName(f.name)+'</span>','tile foodTile'+(eligible(f)?' rewardFood':'')+(f.name.length>11?' smallTile':''),aria(f.name+' · '+(eligible(f)?'egészséges':'nem egészséges')))).join('')}</div>
- ${!list.length?`<p class="center">${repeated?'Ebben az étkezésben ezt már felvitted.':'Nincs találat. Próbálj másik szót!'}</p>`:''}
+ const used=new Map();
+ for(const e of me().entries)if(e.day===targetDay&&e.meal===targetMeal&&e.id!==editId&&!used.has(e.food))used.set(e.food,e);
+ const list=selectFoods(data,query,group,sort,me());
+ $('#foods').innerHTML=`<div class="stack"><div class="grid">${list.slice(0,pageLimit).map(f=>{
+  const entry=used.get(f.id),health=eligible(f);
+  return btn(entry?'review:'+entry.id:'food:'+f.id,(health?'<span class="foodBadge" aria-hidden="true">'+icon('smile',22)+'</span>':'')+'<span class="icon">'+img(artCode(f),45)+'</span><span>'+tileName(f.name)+'</span>'+(entry?'<small class="foodLogged">Már a naplóban</small>':''),'tile foodTile'+(health?' rewardFood':'')+(f.name.length>11?' smallTile':''),aria(f.name+' · '+(health?'egészséges':'nem egészséges')+(entry?' · Már a naplóban, megtekintés':'')))
+ }).join('')}</div>
+ ${!list.length?'<p class="center">Nincs találat. Próbálj másik szót!</p>':''}
  ${list.length>pageLimit?btn('more','Több étel · '+pageLimit+' / '+list.length):sub(list.length+' találat')}</div>`
 }
 const parseNum=v=>Number(String(v).trim().replace(',','.'));

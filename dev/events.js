@@ -7,7 +7,7 @@ document.addEventListener('click',ev=>{
  switch(key){
   case 'home':case 'book':case 'menu':case 'chest':case 'hobbies':move(key);break;
   case 'meal':
-   if(Number.isInteger(i)&&i>=0&&i<meals.length&&i<=meal){entryMeal=i;editId='';move('menu',false)}
+   if(Number.isInteger(i)&&i>=0&&i<meals.length&&i<=meal){entryMeal=i;editId='';query='';group='';pageLimit=18;move('menu',false)}
    break;
   case 'close':exitModal();break;
   case 'speak':speak(b.dataset.say);break;

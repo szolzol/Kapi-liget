@@ -86,7 +86,7 @@ A 97 kincs ára 5–15 csillag, középértéke 10. Az 5-től 15 csillagig növe
 | Utoljára ettem | A legutóbbi jóváhagyott étkezés napja és napszaka szerint. Azonos sávban a később beírt tétel kerül előre. |
 | Népszerűség | Az adott gyerek jóváhagyott bejegyzéseinek darabszáma szerint. Azonos gyakoriságnál betűrend dönt. Ez a kezdőbeállítás. |
 
-A két naplóalapú sorrendben a még nem választott ételek betűrendben követik a már naplózottakat. A keresés és csoportszűrés mindhárom rendezéssel használható.
+A két naplóalapú sorrendben a még nem választott ételek betűrendben követik a már naplózottakat. A keresés és csoportszűrés mindhárom rendezéssel használható. A főoldalról választott korábbi étkezés is teljes listával indul; további találatok a **Több étel** gombbal jelennek meg. Az ugyanabban az étkezésben már rögzített ételek is látszanak, **Már a naplóban** jelöléssel: rájuk koppintva a meglévő bejegyzés nézhető meg és javítható, duplikált felvitel nélkül.
 
 Az étkezés ételválasztójában az egészségesnek jelölt kártyák halványzöldek, sarkukban mosoly látható; a bal oldali listában az egészséges és a nem egészséges ételekre is lehet szűrni. A napló dátumválasztójában a dátum mellett a hét napja is megjelenik, a napi becslés a nap nevével egy sorban látható.
 

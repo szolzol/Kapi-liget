@@ -153,6 +153,46 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     return {banana,healthy,badgeFits,other,noResult,soup,overflow:document.documentElement.scrollWidth>innerWidth};
    })()`);
    assert.deepEqual(foodChoices,{banana:true,healthy:true,badgeFits:true,other:true,noResult:true,soup:true,overflow:false},width+' px ételválasztó');
+   const backfill=await evaluate(`(()=>{
+    day=today();data=startState();
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+    const minute=+parts.find(p=>p.type==='hour').value*60 + +parts.find(p=>p.type==='minute').value;
+    data.schedule=minute>=2?{breakfast:0,lunch:1,dinner:2,sleep:1439,sleepEnabled:false}:{breakfast:2,lunch:3,dinner:4,sleep:5,sleepEnabled:false};
+    data.requireApproval=false;raw=localStorage.getItem(KEY);meal=2;entryMeal=2;tab='home';sort='az';
+    me().entries=[
+     {id:'later-apple',day,meal:2,food:'c539',amount:1,mode:'count',noReward:false,approved:true,rewardStars:1},
+     {id:'same-banana',day,meal:0,food:'c544',amount:1,mode:'count',noReward:false,approved:true,rewardStars:1},
+     {id:'same-pending',day,meal:0,food:'c440',amount:1,mode:'count',noReward:false,approved:false}
+    ];query='szűkített';group='@other';pageLimit=1;draw();
+    document.querySelector('[data-go="meal:0"]').click();
+    const cleared=document.querySelector('#query').value===''&&document.querySelector('#group').value===''&&pageLimit===18;
+    const apple=!!document.querySelector('[data-go="food:c539"]');
+    const banana=document.querySelector('[data-go="review:same-banana"]');
+    const recorded=!!banana&&banana.textContent.includes('Már a naplóban')&&banana.getAttribute('aria-label').includes('Már a naplóban');
+    const tile=banana?.getBoundingClientRect(),label=banana?.querySelector('.foodLogged')?.getBoundingClientRect();
+    const labelFits=!!tile&&!!label&&label.left>=tile.left&&label.right<=tile.right&&label.top>=tile.top&&label.bottom<=tile.bottom;
+    if(banana)banana.click();
+    const canReview=modal.open&&inside.textContent.includes('Jóváhagyva')&&!!inside.querySelector('[data-go="adjust:same-banana"]');
+    if(modal.open)closePop();
+    let pages=0;while(document.querySelector('[data-go="more"]')&&pages++<20)document.querySelector('[data-go="more"]').click();
+    const allVisible=document.querySelectorAll('.foodTile').length===catalog(data).filter(f=>!data.hidden.includes(f.id)).length&&
+     !document.querySelector('[data-go="food:virsli"]')&&!!document.querySelector('[data-go="review:same-pending"]');
+    document.querySelector('[data-go="review:same-pending"]').click();
+    const pending=!!inside.querySelector('[data-go="approve:same-pending"]');closePop();
+    const count=me().entries.length;portion('c544');document.querySelector('#quantity').requestSubmit();
+    const duplicateBlocked=me().entries.length===count&&toast.textContent.includes('már felvitted');closePop();
+    const search=document.querySelector('#query');search.value='alma';search.dispatchEvent(new Event('input'));
+    const choose=document.querySelector('[data-go="food:c539"]');if(choose)choose.click();
+    if(document.querySelector('#quantity'))document.querySelector('#quantity').requestSubmit();
+    const apples=me().entries.filter(e=>e.day===day&&e.meal===0&&e.food==='c539');
+    const saved=apples.length===1&&apples[0].approved&&apples[0].rewardStars===1&&me().entries.some(e=>e.id==='later-apple'&&e.meal===2);
+    if(modal.open)closePop();move('home');document.querySelector('[data-go="meal:0"]').click();
+    const input=document.querySelector('#query');input.value='alma';input.dispatchEvent(new Event('input'));
+    const existing=apples.length===1&&!!document.querySelector('[data-go="review:'+apples[0].id+'"]');
+    editId=apples[0]?.id||'';menuPage();const editing=!!document.querySelector('[data-go="food:c539"]');
+    return {cleared,apple,recorded,labelFits,canReview,allVisible,pending,duplicateBlocked,saved,existing,editing,overflow:document.documentElement.scrollWidth>innerWidth};
+   })()`);
+   assert.deepEqual(backfill,{cleared:true,apple:true,recorded:true,labelFits:true,canReview:true,allVisible:true,pending:true,duplicateBlocked:true,saved:true,existing:true,editing:true,overflow:false},width+' px korábbi étkezés');
    const date=await evaluate(`(()=>{
     data=startState();day=today();meal=currentClock().meal;viewDay='2024-12-26';tab='book';journal();
     const weekday=document.querySelector('#weekday'),picker=document.querySelector('#day'),capsule=document.querySelector('.diaryDateValue');

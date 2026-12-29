@@ -61,6 +61,7 @@ strong{font-weight:900}#inside{overflow-wrap:anywhere}
 .circle{border-radius:24px;padding:5px 13px;background:#ffe4e5;min-height:46px}
 .foodTile{position:relative}.foodTile span:last-child{padding-bottom:1px}
 .foodTile .foodBadge{position:absolute;top:3px;right:3px;line-height:0}
+.foodTile .foodLogged{font-size:.75rem;line-height:1.15}
 .diaryDateValue{flex:1;min-width:0;min-height:50px;display:flex;align-items:center;gap:2px;border:var(--edge);border-radius:16px;background:white;box-shadow:0 2px var(--ink);padding:0 5px}
 .diaryDateValue input{flex:1;min-width:0;width:0;min-height:42px;border:0;padding:0;background:transparent;font-size:.86rem;letter-spacing:0;text-align:left}
 .diaryDateValue span{flex:none;font-size:.82rem;white-space:nowrap}
