@@ -53,13 +53,14 @@ A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Éjs
 
 | Egymást követő egészséges napok | Választható tevékenységek |
 | ---: | --- |
+| 1 | Zuhanyzás |
 | 2 | Labdázás, kertészkedés, buborékfújás, horgászat, papírrepülőzés, virágkötés, dekázás, társasjátékozás, babaházas játék |
 | 3 | Hulahoppozás, festés, tánc, gitározás, palacsintasütés, lufin repülés |
 | 4 | Dobolás, trambulin, úszás, zongorázás, korcsolyázás, góljöröm |
 | 5 | Zsonglőrködés, gördeszkázás, síelés |
 | 7 | Varázslás, űrséta |
 
-Összesen 26 különböző tevékenység tanulható meg. A varázslás és az űrséta folyamatban lévő tanulása is hét napig tart; a korábban már megtanult tevékenységek megmaradnak. A kivezetett cicás babaházi játék régi mentésbeli adatai megmaradnak, de már nem jelenik meg és nem akadályozza egy másik tevékenység tanulását. A mozdulatokat saját pixelgrafikák jelenítik meg.
+Összesen 27 különböző tevékenység tanulható meg. A zuhanyzás egy egészséges napot igényel: ha aznapi jutalmazható ételt már jóváhagytak, a kiválasztásakor azonnal megtanulható. A zuhanyrózsából vízcseppek hullanak, szappanbuborékok jelennek meg; csökkentett mozgásnál álló kép látható. A varázslás és az űrséta folyamatban lévő tanulása is hét napig tart; a korábban már megtanult tevékenységek megmaradnak. A kivezetett cicás babaházi játék régi mentésbeli adatai megmaradnak, de már nem jelenik meg és nem akadályozza egy másik tevékenység tanulását. A mozdulatokat saját pixelgrafikák jelenítik meg.
 
 Például hétfőn reggeli után 1/3, kedden az ebéddel 2/3, szerdán a vacsorával 3/3 egészséges nap a gitározás. A többi étkezés ezeken a napokon csillagot adhat. Az utolsó jóváhagyáskor Kapi megtanulja a tevékenységet. A **Már tudom** részből később újra kiválasztható, és a következő tanulás alatt is játszható.
 
@@ -67,17 +68,17 @@ Ha egy teljes nap kimarad, a főoldalon újrakezdheted az aktuális tanulást va
 
 ## Kincsek
 
-A 97 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet aktív. A kártya először színes előnézetet nyit. A **Megveszem** azonnal aktiválja a tárgyat. A még meg nem szerzett tanulások teljes előnézete — a háttérrel együtt — szürkeárnyalatos. A már megszerzett kincsek használata ingyenes.
+A 103 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet aktív. A kártya először színes előnézetet nyit. A **Megveszem** azonnal aktiválja a tárgyat. A még meg nem szerzett tanulások teljes előnézete — a háttérrel együtt — szürkeárnyalatos. A már megszerzett kincsek használata ingyenes.
 
 | Kategória | Kínálat |
 | --- | --- |
-| Ruha és Ékszer | 21 ruha és 21 ékszer |
-| Extrák | 25 játék és 8 animált kedvenc. A kedvencek ára 10–15 csillag. |
-| Sapkák | 12 lehetőség. Kezdetben nincs semmi a fejen. |
-| Hátterek | A Tavacska minden profilban azonnal megvan. Megvehető még a Virágváros, a Havas hegy, a Sivatag és a Gyerekszoba. |
-| Szemfestés | 6 szín és minta szempillával. Egy érintéssel kikapcsolható. |
+| Ruha és Ékszer | 22 ruha és 22 ékszer; elöl a Rózsaszín póló és a Pici nyaklánc. |
+| Extrák | 26 játék és 8 animált kedvenc; elöl a Kis vitorlás. A kedvencek ára 10–15 csillag. |
+| Sapkák | 13 lehetőség, köztük elöl a Barack. Kezdetben nincs semmi a fejen. |
+| Hátterek | Elöl az Osztályterem, utána az ingyenes Tavacska. Megvehető a Virágváros, a Havas hegy, a Sivatag és a Gyerekszoba is. |
+| Szemfestés | 7 szín és minta szempillával; elöl a Fekete szemfesték. Egy érintéssel kikapcsolható. |
 
-A 97 kincs ára 5–15 csillag, középértéke 10. Az 5-től 15 csillagig növekvő árfokozatokon rendre 2, 3, 6, 9, 16, 25, 16, 9, 6, 3 és 2 tárgy van. A közepes árú tárgyak tehát gyakoribbak, az olcsóbbak és drágábbak ritkábbak; az ár játékbeli megkülönböztetés, nem valódi értékítélet. Egyszerű kiegészítők között olcsóbb, összetettebb háttér és néhány különleges kincs között drágább is akad. Az árváltozás nem módosítja a korábbi költést, egyenleget vagy megszerzett tárgyakat. A ruhák, sapkák, háziállatok és babaházi figurák saját, márkajelzés nélküli pixelgrafikák.
+Az új, kategóriánként elsőként szereplő hat egyszerű kincs egyenként 3 csillagba kerül. A többi 97 kincs ára változatlanul 5–15 csillag, középértékük 10. Az 5-től 15 csillagig növekvő árfokozatokon rendre 2, 3, 6, 9, 16, 25, 16, 9, 6, 3 és 2 tárgy van. Az ár játékbeli megkülönböztetés, nem valódi értékítélet. Az új tárgyak nem módosítják a korábbi költést, egyenleget vagy megszerzett tárgyakat. A kincsek saját, márkajelzés nélküli pixelgrafikák.
 
 ## Az ételek sorrendje
 

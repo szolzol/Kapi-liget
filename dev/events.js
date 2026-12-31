@@ -73,7 +73,11 @@ document.addEventListener('click',ev=>{
   case 'streak':showStreak();break;
   case 'lesson':lesson(k);break;
   case 'break':pop(heading('Folytassuk?')+interruption(state())+back());break;
-  case 'restart':case 'begin':if(save(p=>startLesson(p,key==='restart'?p.course.id:k,day,currentClock().late))){move('home');msg('Ezt tanulom · '+hobbies[me().course.id].name)}break;
+  case 'restart':case 'begin':{
+   const id=key==='restart'?me().course.id:k;
+   if(save(p=>{if(!startLesson(p,id,day,currentClock().late))return false;advance(p,day,{day,meal});return true})){
+    move('home');msg((me().learned[id]?'Már tudom · ':'Ezt tanulom · ')+hobbies[id].name)
+   }break}
   case 'play':
    if(meal<0){msg('Alvás közben csak alszom.','moon');break}
    if(save(p=>{

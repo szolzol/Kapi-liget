@@ -34,7 +34,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
   }
  }
  if(is('skating')){x+=16*sin(2*t);y-=7;tilt=.05*beat;box(0,108,192,36,'#a9ebff');lift=-17;other=-17}
- if(['pancake','magic','fish','guitar','piano','bouquet','plane','boardgame','dollhouse','brush'].includes(act)){lift=-6+6*beat;other=-6*beat}
+ if(['pancake','magic','fish','guitar','piano','bouquet','plane','boardgame','dollhouse','brush','shower'].includes(act)){lift=-6+6*beat;other=-6*beat}
  if(is('tramp')){y-=Math.abs(sin(t*3))*21;lift=y-23;other=lift}
  if(is('dance')){x+=beat*10;lift=-10+beat*10;other=-10-beat*10;tilt=beat*.12}
  if(is('ball')){lift=-Math.max(0,cos(t*4))*12}
@@ -69,7 +69,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
   const u=a+k*Math.min(is('goalcelebrate')?20:9,-l*(is('goalcelebrate')?0.8:0.5)),v=87+l;
   line(a-7,65,u-7,v-4,edge,15);line(a-5,66,u-5,v-3,base,11);
   oval(u,v,8,7,nose,2,edge);oval(u,v-3,6,4,base);box(u-4,v+2,1,3,edge);box(u,v+2,1,3,edge);
-  if(cloth!=null){const colors=['#327eab',R,Y,O,B,U,V,P,G,W,P,R,R,N,L,B,G,U,D,W,R];
+  if(cloth!=null){const colors=['#327eab',R,Y,O,B,U,V,P,G,W,P,R,R,N,L,B,G,U,D,W,R,R];
    oval(a,67,10,9,colors[cloth],2);box(a-6,69,13,3,W)}
  };
  if(!hungry){arm(25,lift);arm(71,other)}else arm(24,-1+sin(t*2.2));
@@ -118,7 +118,7 @@ function actor(ctx,p,mood='happy',act='',t=0,petting=false){
     line(72-l,69-l,elbow-l,ey-l,color,n);
     line(elbow-l,ey-l,u-l,v-l,color,n)
    }
-   if(cloth!=null){const colors=['#327eab',R,Y,O,B,U,V,P,G,W,P,R,R,N,L,B,G,U,D,W,R];
+   if(cloth!=null){const colors=['#327eab',R,Y,O,B,U,V,P,G,W,P,R,R,N,L,B,G,U,D,W,R,R];
     oval(72,69,9,8,colors[cloth],2);box(66,72,12,2,W)}
    oval(u,v,8,6,nose,2,edge);oval(u+1,v-1,6,4,base);box(u-6,v-1,3,1,edge);box(u-6,v+2,3,1,edge);
    box(u,v-4,4,1,hi);
@@ -157,7 +157,7 @@ function itemArt(canvas,id){
  ctx.imageSmoothingEnabled=false;
  if(i.group===0){ctx.translate(-9,-32);ctx.scale(.8,.8);g.outfit(i.i)}
  else if(i.group===1){
-  if(i.i<=10){ctx.translate(-17,-31);g.jewel(i.i)}
+  if(i.i<=10||i.i===21){ctx.translate(-17,-31);g.jewel(i.i)}
   else{ctx.scale(2,2);ctx.translate(i.i<18?-57:-25,i.i<14?-7:i.i<18?-12:6);if(i.i===20)ctx.setTransform(1.35,0,0,1.35,-25,-2);else if(i.i>=18)ctx.setTransform(1.35,0,0,1.35,-25,17);g.jewel(i.i)}
  }else if(i.group===2){
   if(i.i>=20&&i.i<=27){ctx.translate(32,38);ctx.scale(1.45,1.45);companion(g,i.i-20,.2)}

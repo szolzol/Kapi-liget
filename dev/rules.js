@@ -10,6 +10,7 @@ const icons=['ice','cloud','heart','dotball','sleepmoon','berry','flower','star'
 const signNames=['Fagyi','Felhő','Szív','Pöttyös labda','Sapkás hold','Eper','Virág','Csillag','Alma','Masni','Vízcsepp','Pillangó','Répa','Nap','Gomba','Vitorlás'];
 const furs=['Barna','Szürke','Fehér','Fekete'];
 const hobbyRows=[
+ ['shower','Zuhanyzás',1,'Csobogjon a zuhany!','shower'],
  ['ball','Labdázás',2,'Pattogtasd a labdát!','ball'],
  ['garden','Kertészkedés',2,'Öntözd meg a virágokat!','flower'],
  ['bubbles','Buborékfújás',2,'Repüljenek a buborékok!','drop'],
@@ -80,6 +81,16 @@ stock(0,'2-es zöld-fehér csíkos focimez',[10],20);
 stock(1,'Focilabdás nyaklánc',[9],20);
 stock(2,'Majom, az ugráló kedvenc|Repkedő kismadár|Karácsonyfa|Telefon|Laptop|Számítógép|Tablet',[12,12,10,10,13,14,13],26);
 stock(3,'Videós baseballsapka|AI-sapka',[9,10],10);
+stock(0,'Rózsaszín póló',[3],21);
+stock(1,'Pici nyaklánc',[3],21);
+stock(2,'Kis vitorlás',[3],33);
+stock(3,'Barack',[3],12);
+stock(4,'Osztályterem',[3],4);
+stock(5,'Fekete szemfesték',[3],6);
+function shopItems(group){
+ return shop.filter(item=>item.group===group).sort((a,b)=>
+  (b.price===3)-(a.price===3)||(group===2?b.id-a.id:0))
+}
 const meals=[
  {name:'Reggeli',action:'Reggelizem'},
  {name:'Ebéd',action:'Ebédelek'},

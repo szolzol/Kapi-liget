@@ -47,6 +47,7 @@ function icon(type, size=32) {
  case 'guitar':line(6,10,13,3,c,2);rect(12,2,4,3,d);oval(3,8,7,7,o);oval(6,6,6,6,h);oval(7,8,3,3,ink);line(5,11,7,13,w);break;
  case 'piano':rect(2,4,14,10,u);for(let x=3;x<16;x+=2){rect(x,7,1,6,w);rect(x+1,7,1,4,ink)}break;
  case 'brush':line(3,13,12,4,t,3);line(3,12,11,4,b,2);rect(10,2,5,4,w);rect(11,1,1,3,p);rect(13,1,1,3,p);break;
+ case 'shower':rect(12,2,3,13,t);rect(5,2,9,2,t);rect(3,4,6,3,b);for(const [x,z] of [[4,8],[7,9],[5,12],[8,13]])rect(x,z,2,3,b);break;
  case 'fish':oval(5,5,11,9,o);line(2,5,6,9,y,2);line(2,12,6,8,y,2);rect(12,7,2,2,ink);rect(8,10,3,2,w);break;
  case 'wand':line(3,13,12,4,u,2);oval(10,2,5,5,y);rect(3,4,3,1,p);rect(4,3,1,3,p);oval(12,11,2,2,b);break;
  case 'pan':oval(2,11,10,4,t);line(11,12,15,9,c,2);oval(3,4,9,4,o);rect(5,4,3,2,y);break;

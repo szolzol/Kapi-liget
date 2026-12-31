@@ -68,6 +68,49 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
   }
   for(const width of [320,390,430]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:700,deviceScaleFactor:1,mobile:true});
+   for(let group=0;group<6;group++){
+    const treasure=await evaluate(`(()=>{
+     if(tour.open)tour.close();data=startState();meal=0;entryMeal=0;category=${group};tab='chest';shopPage();
+     const first=document.querySelector('.grid button'),rect=first.getBoundingClientRect();
+     return {id:first.dataset.go,width:document.documentElement.scrollWidth,large:rect.width>=44&&rect.height>=44};
+    })()`);
+    assert.deepEqual(treasure,{id:'item:'+(97+group),width,large:true},width+' px kincs '+group);
+    await evaluate(`itemDialog(${97+group})`);
+    const detail=await evaluate(`(()=>({open:modal.open,name:inside.textContent.includes(shop[${97+group}].name),price:inside.textContent.includes('3'),overflow:document.documentElement.scrollWidth>innerWidth}))()`);
+    assert.deepEqual(detail,{open:true,name:true,price:true,overflow:false});
+    if(width===390&&process.env.KAPI_SCREENSHOTS){
+     const shot=await call('Page.captureScreenshot',{format:'png'});
+     fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'kincs-'+group+'.png'),Buffer.from(shot.data,'base64'));
+    }
+    const purchased=await evaluate(`(()=>{
+     inside.querySelector('[data-go="buy:${97+group}"]').click();
+     return {owned:me().owned.includes(${97+group}),wear:me().wear[${group}],stars:state().stars};
+    })()`);
+    assert.deepEqual(purchased,{owned:true,wear:97+group,stars:7},width+' px vásárlás');
+   }
+   const lesson=await evaluate(`(()=>{
+    data=startState();meal=0;entryMeal=0;tab='hobbies';me().entries.push({id:'pelda',day,meal:0,food:'c539',amount:1,mode:'count',noReward:false,approved:true});
+    hobbyPage();const first=[...document.querySelectorAll('.poster button')].find(b=>b.dataset.go==='lesson:shower');
+    first.click();return {open:modal.open,one:inside.textContent.includes('1'),overflow:document.documentElement.scrollWidth>innerWidth};
+   })()`);
+   assert.deepEqual(lesson,{open:true,one:true,overflow:false},width+' px zuhanyzás');
+   if(width===390&&process.env.KAPI_SCREENSHOTS){
+    const shot=await call('Page.captureScreenshot',{format:'png'});
+    fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'zuhany.png'),Buffer.from(shot.data,'base64'));
+   }
+   const learned=await evaluate(`(()=>{
+    inside.querySelector('[data-go="begin:shower"]').click();
+    return {learned:!!me().learned.shower,course:me().course,active:activeActivity(me(),day,meal),night:activeActivity(me(),day,-1)};
+   })()`);
+   assert.deepEqual(learned,{learned:true,course:null,active:'shower',night:''},width+' px tanulás');
+   const frames=await evaluate(`(()=>{const c=document.createElement('canvas');c.width=192;c.height=144;
+    const ctx=c.getContext('2d');actor(ctx,me(),'happy','shower',.3);const first=c.toDataURL();
+    ctx.clearRect(0,0,192,144);actor(ctx,me(),'happy','shower',1.1);return first!==c.toDataURL()})()`);
+   assert.equal(frames,true,width+' px zuhany mozgás');
+   if(width===390&&process.env.KAPI_SCREENSHOTS){
+    const shot=await call('Page.captureScreenshot',{format:'png'});
+    fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'zuhany-aktiv.png'),Buffer.from(shot.data,'base64'));
+   }
    const icons=await evaluate(`(()=>{
     data=startState();tab='home';meal=0;entryMeal=0;draw();
     const matches=type=>{const template=document.createElement('template');template.innerHTML=icon(type,35);return document.querySelector('.feed .big svg')?.outerHTML===template.content.firstElementChild.outerHTML};

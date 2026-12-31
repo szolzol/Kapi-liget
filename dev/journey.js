@@ -1,6 +1,6 @@
 function setScene(el,p,night){
  const index=shop[p.wear[4]]?.i;
- for(let i=0;i<4;i++)el.classList.toggle('bg'+i,index===i);
+ for(let i=0;i<5;i++)el.classList.toggle('bg'+i,index===i);
  el.classList.toggle('night',night);
 }
 const progressBar=c=>`<span class="meter" role="progressbar" aria-label="Egymást követő egészséges napok" aria-valuenow="${c.points/3}" aria-valuemin="0" aria-valuemax="${c.h.need/3}">${Array.from({length:c.h.need/3},(_,i)=>'<i class="'+(i<c.points/3?'full':'')+'"></i>').join('')}</span>`;

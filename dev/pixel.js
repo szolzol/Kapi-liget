@@ -72,11 +72,12 @@ function pixel(ctx){
    case 30:poly([-12,-10,12,-10,9,7,-9,7],D);poly([-9,-7,9,-7,7,4,-7,4],B);block(-15,8,30,4,D,1);for(let x=-11;x<12;x+=5)box(x,9,3,1,W);break;
    case 31:block(-11,-11,22,18,D,2);block(-8,-8,16,12,B,1);for(let x=-5;x<6;x+=5)box(x,-5,2,2,[P,Y,G][(x+5)/5]);block(-3,8,6,4,N);block(-9,12,18,3,D,1);block(13,-6,5,18,D,1);box(14,-2,3,2,R);break;
    case 32:block(-11,-13,22,26,D,2);block(-8,-9,16,18,L,1);oval(0,11,2,2,W);star(0,0,B);break;
+   case 33:poly([-12,4,12,4,8,11,-8,11],D);poly([-10,5,10,5,7,9,-7,9],T);box(-1,-12,2,16,D);poly([1,-11,9,1,1,1],W);box(-6,6,9,1,B);break;
    }
   })
  }
  const clothColors=[
- [T,B,W],[R,P,W],[O,Y,D],['#e68624',Y,W],[T,'#549df5',Y],[U,L,Y],[V,G,W],[U,P,W],[V,'#62ca99',Y],[T,W,T],[P,W,B],[R,W,G],[R,'#ff6165',W],[N,O,H],[U,L,P],[T,B,W],[V,'#98e6cd',W],['#483596',U,Y],[D,'#60516f',W],[T,'#f0eef9',B], [V,W,G]];
+ [T,B,W],[R,P,W],[O,Y,D],['#e68624',Y,W],[T,'#549df5',Y],[U,L,Y],[V,G,W],[U,P,W],[V,'#62ca99',Y],[T,W,T],[P,W,B],[R,W,G],[R,'#ff6165',W],[N,O,H],[U,L,P],[T,B,W],[V,'#98e6cd',W],['#483596',U,Y],[D,'#60516f',W],[T,'#f0eef9',B], [V,W,G],[R,'#ff9bb5',W]];
  function outfit(i){
   if(i==null)return;
   const [sh,f,g]=clothColors[i];
@@ -116,6 +117,9 @@ function pixel(ctx){
     if(i===0)heart(49,75);else if(i===1)star(49,75);else if(i===3){oval(49,75,4,4,L);oval(51,74,3,3,D)}
     else if(i===4)flower(49,75);else if(i===10){heart(49,75,R);box(47,71,5,2,G);box(48,75,1,1,W)}else gem(49,75,f)
    }
+  }else if(i===21){
+   for(let j=0;j<15;j++){const x=33+j*2.2,y=69+5*Math.sin(j/14*Math.PI);oval(x,y,1,1,Y)}
+   heart(49,75,P)
   }else if(i===20){
    for(let j=0;j<17;j++){const x=27+j*2.1,y=21+8*Math.sin(j/16*Math.PI);oval(x,y,2,2,j%2?Y:W,1)}
    ball(44,31,7,B);oval(44,31,2,2,D)
