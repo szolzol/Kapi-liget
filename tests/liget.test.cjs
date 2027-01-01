@@ -147,6 +147,22 @@ test('Javítás vagy törlés után nincs dupla vagy negatív csillag',()=>{
  approve(p,'s1');assert.equal(stats(p,D).stars,0);assert.equal(stats(p,D).energy,6);
  const q=series(3);q.seed=8;assert.ok(buy(q,0,D));assert.ok(buy(q,40,D));revise(q,'s2',null);assert.equal(stats(q,D).stars,2);assert.deepEqual(q.credit,[])
 });
+test('Negatív egyenlegű mentés javítása megőrzi a naplót, a költést és a PIN-beállítást',()=>{
+ const d=withSecondProfile(),[p,q]=d.profiles,key='kapiliget.family.v3';
+ const pin={salt:Array(16).fill(1),check:Array(32).fill(2)};
+ d.pin=pin;p.entries=[e()];p.owned=[0];p.wear[0]=0;p.spent=30;p.bonusStars=-10;
+ startLesson(p,'magic',D);p.course.bonusDays=-3;q.seed=-2;q.spent=-3;q.creditStars=-1;
+ assert.equal(stats(p,D).stars,0);assert.equal(stats(p,shift(D,1)).stars,0);
+ assert.equal(progress(p,D).points,3);assert.equal(progress(p,shift(D,-1)).points,0);
+ assert.equal(buy(p,40,D),false);
+ const restored=JSON.parse(lib.importLocalStorage(lib.exportLocalStorage(new MemoryStorage({[key]:JSON.stringify(d)})))[key]);
+ const [a,b]=restored.profiles;
+ assert.deepEqual([a.spent,a.owned,a.wear,a.entries,restored.pin],[30,p.owned,p.wear,p.entries,pin]);
+ assert.deepEqual([a.creditStars,a.bonusStars,a.course.bonusDays],[17,0,0]);
+ assert.deepEqual([b.seed,b.spent,b.creditStars],[0,0,0]);
+ assert.equal(stats(a,D).stars,0);a.bonusStars+=10;assert.equal(stats(a,D).stars,10);
+ assert.ok(lib.validFamily(restored))
+});
 test('Adagonkénti és napi becslés, hiányos és függő adatok',()=>{
  const a=e(0,'c544',2),b=e(0,'c539',0.5,false);
  assert.equal(qty(a,foodById.c544),236);assert.equal(Math.round(kcal(a,foodById.c544)),210);
@@ -754,7 +770,7 @@ test('A főoldal az aktuális játék és a tanulás nevét egymástól függetl
  assert.ok(startLesson(p,'ball',D));html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
  assert.match(html,/Gitározik/);assert.match(html,/<strong>Labdázás<\/strong>/);
  p.course.start=shift(D,-2);html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
- assert.match(html,/data-go="break"/);assert.match(html,/Nem ettél egészségeset\. Újrakezded\?/);assert.doesNotMatch(html,/Megszakadt a sorozat|RESTART_INLINE/);
+ assert.match(html,/data-go="break"/);assert.match(html,/Kimaradt egy nap\. Újrakezded\?/);assert.doesNotMatch(html,/Megszakadt a sorozat|RESTART_INLINE/);
  assert.match(src('events.js'),/case 'break':pop\(heading\('Folytassuk\?'\)\+interruption\(state\(\)\)/);
 });
 test('PIN-ablak követi a mobil billentyűzet látható területét, a csillag éjjel színesen inaktív',()=>{

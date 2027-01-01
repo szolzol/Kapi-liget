@@ -7,7 +7,7 @@ function countNavTap(key,at){
   navTaps=null;
   if(key==='hobbies'&&!progress(me(),day)){msg('Nincs aktív tanulás. Előbb válassz egy tevékenységet!','learn');return}
   if(!save(p=>{
-   if(key==='chest')p.bonusStars=(p.bonusStars||0)+10;
+   if(key==='chest')p.bonusStars=Math.max(0,p.bonusStars||0)+10;
    else grantLessonBonus(p,day,meal)
   }))return;
   draw();

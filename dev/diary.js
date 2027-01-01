@@ -66,7 +66,6 @@ function portion(id,forEdit='',amountOnly=false,draft=null){
  <div class="soft" id="portionTotal" aria-live="polite"></div>
  ${sub('1 '+esc(f.unit)+' ≈ '+fmt(f.size)+' '+f.base+' · '+fmt(f.k)+' kcal / 100 '+f.base)}
  ${old?'':eligible(f)?rewardNote(rewardInfo(me(),targetDay,targetMeal)):sub('Ezt beírhatod a naplóba. Ezért nem jár csillag.')}
- ${unknownPlant(f)?sub('A zöldség és gyümölcs aránya ennél az ételnél nem ismert.'):''}
  <details><summary>Honnan tudjuk?</summary>${sub(provenance(f))}</details>
  ${okButton(data.requireApproval===false?'Tényleg megettem!':forEdit?'Javítom':f.base==='ml'?'Ezt ittam!':'Ezt ettem!')}</form>`+
  (food(id)?btn('portionCatalog',icon('lock',22)+'Étel szerkesztése','action lav'):'')+back('close','Vissza'));

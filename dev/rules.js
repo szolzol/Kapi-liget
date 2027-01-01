@@ -194,8 +194,9 @@ function mealStars(p,key){
 }
 function earnedStars(p){
  const keys=new Set([...p.credit,...p.entries.filter(e=>e.approved&&!e.noReward||e.rewardStars>0).map(rewardKey)]);
- return (p.creditStars||0)+(p.bonusStars||0)+[...keys].reduce((total,key)=>total+mealStars(p,key),0)
+ return Math.max(0,p.creditStars||0)+Math.max(0,p.bonusStars||0)+[...keys].reduce((total,key)=>total+mealStars(p,key),0)
 }
+const starBalance=p=>Math.max(0,p.seed)+earnedStars(p)-Math.max(0,p.spent);
 function stats(p,day,meal=0){
  const days=new Set(p.entries.filter(e=>e.approved&&!e.noReward&&e.day<=day).map(e=>e.day));
  const periods=new Set(p.entries.filter(e=>e.approved&&!e.noReward&&e.day===day&&e.meal>=0).map(e=>e.meal));
@@ -203,7 +204,7 @@ function stats(p,day,meal=0){
  const awake=periods.has(meal);
  let cursor=days.has(day)?day:shift(day,-1),energy=0;
  while(days.has(cursor)){energy++;cursor=shift(cursor,-1)}
- const stars=p.seed+earnedStars(p)-p.spent;
+ const stars=Math.max(0,starBalance(p));
  const learned=Object.keys(p.learned).filter(k=>hobbies[k]?.need>0&&!hobbies[k].retired),lesson=learned.find(k=>p.learned[k]===day);
  return {day,meal,days,awake,periods,recorded,night:meal<0,energy:energy*3,streak:energy,stars,lesson,learned,pending:p.entries.filter(e=>!e.approved)};
 }
@@ -222,7 +223,7 @@ function progress(p,day){
  let next=p.course.start,points=0;
  const qualifies=d=>days.has(d);
  while(next<=day&&qualifies(next)&&points<h.need){next=shift(next,1);points+=3}
- const bonusDays=p.course.bonusDays||0;
+ const bonusDays=Math.max(0,p.course.bonusDays||0);
  points=Math.min(h.need,points+bonusDays*3);
  return {h,points,next,bonusDays,broken:next<day&&points<h.need,done:points>=h.need}
 }
@@ -256,7 +257,7 @@ function approve(p,id,day=today(),period=null){
  e.approved=true;advance(p,day,period);return true;
 }
 function preserveSpent(p){
- const balance=p.seed+earnedStars(p)-p.spent;
+ const balance=starBalance(p);
  if(balance<0)p.creditStars=(p.creditStars||0)-balance;
 }
 function revise(p,id,changes){

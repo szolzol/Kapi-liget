@@ -54,7 +54,7 @@ Az előző körben felvett édes keksz forrása 100 grammonként 8,2 g fehérjé
 
 Például egy referencia-banán ehető része 118 g és 105 kcal. Két ilyen banán 236 g és nagyjából 210 kcal. Ha 80 g volt az adag, a grammos mező megadása pontosabb. A főtt vagy nyers állapot, a víztartalom és a recept egyaránt számít.
 
-A `pr` mező hiányos lehet, amikor csak nyomnyi vagy ismeretlen fehérjéről van adat. Ilyenkor a program az ismert részt összesíti, és részadatot jelez. A `fv` egy helyi becslési szabály. A külön naplózott gyümölcsöt és a kijelölt nem keményítős zöldségeket számítja be. A burgonya, kukorica, zöldborsó és gomba kimarad. A mintareceptből az ismert összetevők aránya számít. Ismeretlen összetételű készételből a program nem talál ki grammokat: az adagválasztóban jelzi az ismeretlen arányt, az útmutatóban pedig részösszegként és az érintett tételek számával mutatja. Saját ételnél csak a grammban rögzített, tisztán zöldség vagy gyümölcs kategóriájú tétel számít teljes tömegével. Ez a közelítés nem hivatalos WHO-besorolás.
+A `pr` mező hiányos lehet, amikor csak nyomnyi vagy ismeretlen fehérjéről van adat. Ilyenkor a program az ismert részt összesíti, és részadatot jelez. A `fv` egy helyi becslési szabály. A külön naplózott gyümölcsöt és a kijelölt nem keményítős zöldségeket számítja be. A burgonya, kukorica, zöldborsó és gomba kimarad. A mintareceptből az ismert összetevők aránya számít. Ismeretlen összetételű készételből a program nem talál ki grammokat: csak az útmutatóban jelzi a részösszeget és az érintett tételek számát, étel felvitelekor nem figyelmeztet. Saját ételnél csak a grammban rögzített, tisztán zöldség vagy gyümölcs kategóriájú tétel számít teljes tömegével. Ez a közelítés nem hivatalos WHO-besorolás.
 
 ## Szülői korosztályi útmutató
 
@@ -72,5 +72,7 @@ A profilűrlap csak a születési évet kérdezi. A program a kiválasztott évb
 ## Kiadás ellenőrzése
 
 A fejlesztői csalókódok bónuszai nem részei a táplálkozási adatoknak. A 3-as mentésben a profil `bonusStars`, illetve a folyamatban lévő tanulás `bonusDays` mezője opcionális; hiányuk 0 bónuszt jelent. A bónusz nem hoz létre ételhez vagy dátumhoz köthető naplóbejegyzést, és a napló összesítéseit sem módosítja.
+
+A csillagegyenleg és a tanulási napok száma nem lehet negatív. Betöltéskor és visszaállításkor a negatív egész bónuszértékek nullára állnak. Ha a korábbi költés nagyobb az addigi csillagoknál, a program a meglévő jóváírási mezőben kiegyenlíti a különbséget. A vásárlások, a napló és a PIN-beállítás ettől nem változnak; más hibás mentési adatokat a program továbbra sem fogad el.
 
 A `tests/liget.test.cjs` ellenőrzi az összes forrásadag energiakonverzióját, a 23 recept összetevőinek összegét, a számolt energia-, fehérje- és növényi arányt, illetve a játékszabályokat. A számítások tesztje nem helyettesíti a gyártói címkék ellenőrzését. Az alkalmazásban végzett ételmódosítás megőrzi a korábbi bejegyzésekhez tartozó adatokat. A fejlesztői forrásban módosított gyári adat a még saját másolattal nem rendelkező bejegyzéseket érintheti. Új recepthez új azonosítót használj.

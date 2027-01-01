@@ -1,4 +1,3 @@
-// A mentés tartalma a család állása. A helyi PIN és a próbálkozások kimaradnak.
 function validFamily(d){
  const inRange=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
  const txt=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n;
@@ -35,6 +34,20 @@ function validFamily(d){
  }
  return true
 }
+function validateAndRepairFamily(d){
+ let changed=false;
+ const clearNegative=(obj,key)=>{
+  if(Number.isSafeInteger(obj[key])&&obj[key]<0){obj[key]=0;changed=true}
+ };
+ if(Array.isArray(d?.profiles))for(const p of d.profiles){
+  if(!p||typeof p!=='object')continue;
+  for(const key of ['seed','spent','creditStars','bonusStars'])clearNegative(p,key);
+  if(p.course&&typeof p.course==='object')clearNegative(p.course,'bonusDays')
+ }
+ if(!validFamily(d))throw Error('Érvénytelen családi mentés');
+ for(const p of d.profiles)if(starBalance(p)<0){preserveSpent(p);changed=true}
+ return changed
+}
 const STORAGE_PREFIX='kapiliget.',STORAGE_LIMIT=24000000;
 const STORAGE_FORMAT='kapiliget-localstorage',FAMILY_KEY='kapiliget.family.v3';
 function appStorage(storage){
@@ -51,13 +64,13 @@ function exportLocalStorage(storage){
 }
 function validateSavedState(entries){
  if(entries[FAMILY_KEY]!==undefined){
-  const d=JSON.parse(entries[FAMILY_KEY]);if(!validFamily(d)||d.ver!==3)throw Error()
+  const d=JSON.parse(entries[FAMILY_KEY]);if(validateAndRepairFamily(d))entries[FAMILY_KEY]=JSON.stringify(d)
  }
  if(entries['kapiliget.family.v2']!==undefined){
-  const d=upgrade(JSON.parse(entries['kapiliget.family.v2']));if(!validFamily(d))throw Error()
+  validateAndRepairFamily(upgrade(JSON.parse(entries['kapiliget.family.v2'])))
  }
  if(entries['kapiliget.prototype.v1']!==undefined){
-  const d=migrate(JSON.parse(entries['kapiliget.prototype.v1']));if(!validFamily(d))throw Error()
+  validateAndRepairFamily(migrate(JSON.parse(entries['kapiliget.prototype.v1'])))
  }
 }
 function importLocalStorage(bytes){
@@ -83,7 +96,7 @@ async function importLegacyFamily(bytes,code){
  if(bytes.length>STORAGE_LIMIT||bytes.length<33||!isLegacyBackup(bytes))throw Error();
  const key=await archiveKey(code,'decrypt');
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(4,16)},key,bytes.slice(16));
- const d=upgrade(JSON.parse(new TextDecoder().decode(raw)));if(!validFamily(d))throw Error();
+ const d=upgrade(JSON.parse(new TextDecoder().decode(raw)));validateAndRepairFamily(d);
  const {ver,profiles,who,custom,hidden}=d;
  return {ver,profiles,who,custom,hidden,requireApproval:d.requireApproval!==false}
 }

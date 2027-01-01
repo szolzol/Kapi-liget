@@ -108,6 +108,54 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    assert.deepEqual(await evaluate('[!!me().learned.magic,me().course,state().streak,me().entries.length]'),[true,null,0,0]);
   }
   await call('Emulation.setTouchEmulationEnabled',{enabled:false});
+  for(const width of [320,390,430])for(const height of [500,568,915]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:Math.max(height,568)});
+   const top=height===500?0:47,bottom=height===500?0:34;
+   await call('Emulation.setSafeAreaInsetsOverride',{insets:{top,bottom}});
+   const result=await evaluate(`(()=>{
+    data=startState();data.schedule.sleepEnabled=false;day=today();meal=currentClock().meal;tab='home';
+    const p=me();p.pet='Fagyi';p.learned.dance=day;activateActivity(p,'dance',day,meal);
+    p.entries.push({id:'minta',day,meal,food:'c539',amount:1,mode:'count',noReward:false,approved:true},
+     {id:'varakozo',day,meal,food:'c544',amount:1,mode:'count',noReward:false,approved:false});
+    p.course={id:'magic',start:shift(day,-2)};draw();window.scrollTo(0,1000);
+    const box=q=>document.querySelector(q).getBoundingClientRect();
+    const name=$('.petname .trunc'),badge=$('.activityBadge'),pix=badge.querySelector('.pix'),label=badge.querySelector('span');
+    const css=getComputedStyle(badge),wanted=pix.getBoundingClientRect().width+label.scrollWidth+
+     ['columnGap','paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((n,k)=>n+parseFloat(css[k]),0);
+    return {fits:document.documentElement.scrollHeight<=visualViewport.height+1&&scrollY===0&&
+     box('.home .adventure').bottom<=box('nav').top&&box('nav').bottom<=visualViewport.height+1,
+     safe:parseFloat(getComputedStyle($('nav')).paddingBottom)>${bottom}&&parseFloat(getComputedStyle($('header')).paddingTop)>${top},
+     name:name.textContent==='Fagyi'&&name.scrollWidth<=name.clientWidth,
+     compact:badge.textContent==='Táncol'&&box('.activityBadge').width<=wanted+1,
+     targets:[...document.querySelectorAll('header button,.home button,nav button,.homeScene>.speak')].every(b=>b.getBoundingClientRect().height>=44),
+     scene:box('.homeScene').height>=box('.homeScene>.speak').height+2,
+     dimensions:[document.documentElement.scrollHeight,visualViewport.height,scrollY,box('header').height,box('.home .adventure').bottom,box('nav').top,box('nav').bottom,box('.homeScene').height,...[...$('.home').children].map(el=>el.getBoundingClientRect().height)]};
+   })()`);
+   const {dimensions,...checks}=result;
+   assert.deepEqual(checks,{fits:true,safe:true,name:true,compact:true,targets:true,scene:true},width+'×'+height+' px biztonsági peremmel: '+dimensions);
+  }
+  await call('Emulation.setSafeAreaInsetsOverride',{insets:{}});
+  const repaired=await evaluate(`(()=>{
+   const d=startState(),p=d.profiles[0];p.pet='Minta';p.owned=[0];p.wear[0]=0;p.spent=40;p.bonusStars=-10;
+   p.course={id:'magic',start:today(),bonusDays:-3};
+   localStorage.setItem(KEY,JSON.stringify(d));read();
+   const saved=JSON.parse(localStorage.getItem(KEY)).profiles[0];
+   return [me().pet,state().stars,progress(me(),today()).points,saved.spent,saved.creditStars,saved.bonusStars,saved.course.bonusDays,saved.owned[0]];
+  })()`);
+  assert.deepEqual(repaired,['Minta',0,0,40,30,0,0,0]);
+  const foodNotices=await evaluate(`(()=>{
+   data.schedule.sleepEnabled=false;meal=currentClock().meal;move('menu');
+   const result=[];
+   const noWarning=()=>!inside.textContent.includes('aránya ennél az ételnél nem ismert');
+   for(const parent of [false,true]){
+    data.requireApproval=!parent;
+    if(parent)adultUntil=Date.now()+120000;
+    portion('x-veg-soup');result.push(noWarning()&&!!$('#quantity'));closePop();
+   }
+   adultUntil=Date.now()+120000;customDialog();result.push(noWarning()&&!!$('#customForm'));exitModal();
+   return result;
+  })()`);
+  assert.deepEqual(foodNotices,[true,true,true],'Új ételnél nincs külön figyelmeztetés az ismeretlen arányról');
   await checkStatusLayout();
   if(liveCheatUrl)return;
   for(const width of [320,390,430]){
@@ -500,13 +548,12 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
      me().course=busy?{id:'guitar',start:shift(day,-2)}:null;
      me().learned[h.id]=day;me().activity=h.id;me().activityPeriod={day,meal,until:Date.now()+60000};draw();
      const state=document.querySelector('.stateBadge'),badge=document.querySelector('.activityBadge'),name=document.querySelector('.petname'),a=state.getBoundingClientRect(),b=badge.getBoundingClientRect(),n=name.getBoundingClientRect(),text=badge.querySelector('span');
-     const range=document.createRange();range.selectNodeContents(text);
      const last=document.querySelector('.home').lastElementChild.getBoundingClientRect(),nav=document.querySelector('nav').getBoundingClientRect();
      const caption=fed||h.id==='brush'?h.now:hobbies.rest.now;
      if(state.textContent.trim()!==(fed?'Boldog':'Éhes')||text.textContent!==caption||
        Math.abs((a.top+a.bottom)-(b.top+b.bottom))>2||Math.abs((a.top+a.bottom)-(n.top+n.bottom))>2||
-       n.right>a.left+1||a.right>b.left+1||n.width<44||n.height<44||!name.getAttribute('aria-label')?.includes('Mazsolka')||range.getClientRects().length!==1||
-       document.documentElement.scrollWidth>${width}||b.right>${width}||text.scrollWidth>text.clientWidth+1||text.scrollHeight>text.clientHeight+1||last.bottom>nav.top+1)
+       n.right>a.left+1||a.right>b.left+1||n.width<44||n.height<44||!name.getAttribute('aria-label')?.includes('Mazsolka')||
+       document.documentElement.scrollWidth>${width}||b.right>${width}||text.getBoundingClientRect().width<1||text.scrollHeight>text.clientHeight+1||last.bottom>nav.top+1)
       errors.push({fed,busy,id:h.id,state:state.textContent.trim(),caption:text.textContent,width:document.documentElement.scrollWidth,inner:innerWidth,font:getComputedStyle(badge).fontSize,textWidth:text.scrollWidth,textClient:text.clientWidth,home:document.querySelector('.home').getBoundingClientRect().toJSON(),row:document.querySelector('.home>.row').getBoundingClientRect().toJSON(),line:document.querySelector('.statusline').getBoundingClientRect().toJSON(),bottom:last.bottom,nav:nav.top,n:n.toJSON(),a:a.toJSON(),b:b.toJSON()});
     }
     meal=-1;draw();
@@ -527,8 +574,9 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
     for(const h of Object.values(hobbies).filter(h=>!h.retired)){
      me().learned[h.id]=day;me().activity=h.id;me().activityPeriod={day,meal,until:Date.now()+60000};draw();
      const badge=document.querySelector('.activityBadge'),text=badge.querySelector('span'),r=badge.getBoundingClientRect(),name=document.querySelector('.petname .trunc');
-     const split=[...text.textContent.matchAll(/\\S+/g)].some(match=>{const range=document.createRange();range.setStart(text.firstChild,match.index);range.setEnd(text.firstChild,match.index+match[0].length);return range.getClientRects().length>1});
-     if(text.textContent!==h.now||split||text.scrollWidth>text.clientWidth+1||text.scrollHeight>text.clientHeight+1||r.right>innerWidth||name.clientWidth<1)errors.push({id:h.id,split,scrollWidth:text.scrollWidth,clientWidth:text.clientWidth,scrollHeight:text.scrollHeight,clientHeight:text.clientHeight,right:r.right,nameWidth:name.scrollWidth,nameClient:name.clientWidth});
+     const style=getComputedStyle(text),truncated=text.scrollWidth>text.clientWidth+1;
+     if(text.textContent!==h.now||badge.getAttribute('aria-label')!=='Aktuális tevékenység: '+h.now||text.clientWidth<1||text.scrollHeight>text.clientHeight+1||
+       truncated&&style.textOverflow!=='ellipsis'||r.right>innerWidth||name.scrollWidth>name.clientWidth+1)errors.push({id:h.id,truncated,scrollWidth:text.scrollWidth,clientWidth:text.clientWidth,right:r.right,nameWidth:name.scrollWidth,nameClient:name.clientWidth});
     }
     return errors;
    })()`);

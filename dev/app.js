@@ -83,6 +83,7 @@ modal.addEventListener('click',e=>{
  if(backdropDown&&outside)dismissModal();backdropDown=false
 });
 function read(){
+ let repaired=false;
  try{
   raw=localStorage.getItem(KEY);
   if(raw!==null)data=JSON.parse(raw);
@@ -91,13 +92,14 @@ function read(){
    const prev=localStorage.getItem(PREV);
    if(prev){data=migrate(JSON.parse(prev))}
   }
-  if(!validFamily(data))throw Error();
+  repaired=validateAndRepairFamily(data);
   if(data.ver!==3||!Array.isArray(data.profiles)||!Array.isArray(data.custom)||!Number.isInteger(data.rev)||data.profiles.length&&!me())throw Error();
   if(data.pin&&(data.pin.salt?.length!==16||data.pin.check?.length!==32))throw Error();
   for(let p of data.profiles){
    if(!Array.isArray(p.wear)||!p.wear.every((v,i)=>v===null||shop[v]?.group===i)||!p.entries.every(e=>/^[a-z0-9-]+$/.test(e.id)&&/^\d{4}-\d{2}-\d{2}$/.test(e.day))||!icons.includes(p.icon)||!p.credit||!p.learned||!Array.isArray(p.owned))throw Error()
   }
- }catch(e){raw=undefined;data=startState();warn('A mentés nem olvasható. A program nem írja felül. Ellenőrizd a böngésző tárhelyét.')}
+ }catch(e){raw=undefined;data=startState();warn('A mentés nem olvasható. A program nem írja felül. Ellenőrizd a böngésző tárhelyét.');return}
+ if(repaired)save(()=>true)
 }
 function save(change){
  try{
