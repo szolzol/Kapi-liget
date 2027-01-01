@@ -17,7 +17,7 @@ function pantry(reset=false,focusId=''){
    norm(f.name+' '+f.group+' '+(aliases[f.id]||'')).includes(norm(pantryQuery)))
    .sort((a,b)=>a.name.localeCompare(b.name,'hu'));
   $('#pantryRows').innerHTML=sub(list.length+' találat')+'<div class="list">'+list.map(f=>btn('custom:'+f.id,img(artCode(f),34)+
-   '<span class="grow">'+esc(f.name)+'<small>'+fmt(f.k,2)+' kcal / 100 '+f.base+' · '+(f.src==='family'?(foodById[f.id]?'Módosított':'Saját'):'Gyári')+'</small></span>'+icon('pencil',21),'frame'+(eligible(f)?' rewardFood':''))).join('')+'</div>';
+   '<span class="grow">'+esc(f.name)+'<small>'+fmt(f.k,2)+' kcal / 100 '+f.base+' · '+(f.src==='family'?(foodById[f.id]?'Módosított':'Saját'):f.replaced?'Korábbi, szerkesztés után választható':'Gyári')+'</small></span>'+icon('pencil',21),'frame'+(eligible(f)?' rewardFood':''))).join('')+'</div>';
  }
  rows();
  const row=focusId&&inside.querySelector('[data-go="custom:'+focusId+'"]');

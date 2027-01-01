@@ -98,6 +98,11 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     return {pin:!!document.querySelector('#gate'),notEditing:!inside.querySelector('#profileForm')};
    })()`);
    assert.deepEqual(protectedProfile,{pin:true,notEditing:true},width+' px új profil védelme');
+   const retiredFoods=await evaluate(`(()=>{
+    closePop();pantry(true);document.querySelector('#pantryQuery').value='Tej 2%';document.querySelector('#pantryQuery').dispatchEvent(new Event('input'));
+    return {marked:inside.textContent.includes('Korábbi, szerkesztés után választható'),overflow:document.documentElement.scrollWidth>innerWidth};
+   })()`);
+   assert.deepEqual(retiredFoods,{marked:true,overflow:false},width+' px korábbi étel');
    const background=await evaluate(`(()=>{
     mealGrant={who:data.who,day,meal,until:Date.now()+120000};
     Object.defineProperty(document,'hidden',{configurable:true,value:true});
@@ -298,7 +303,7 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     const canReview=modal.open&&inside.textContent.includes('Jóváhagyva')&&!!inside.querySelector('[data-go="adjust:same-banana"]');
     if(modal.open)closePop();
     let pages=0;while(document.querySelector('[data-go="more"]')&&pages++<20)document.querySelector('[data-go="more"]').click();
-    const allVisible=document.querySelectorAll('.foodTile').length===catalog(data).filter(f=>!data.hidden.includes(f.id)).length&&
+    const allVisible=document.querySelectorAll('.foodTile').length===selectFoods(data,'','','az',me()).length&&
      !!document.querySelector('[data-go="food:virsli"]')&&!!document.querySelector('[data-go="review:same-pending"]');
     document.querySelector('[data-go="review:same-pending"]').click();
     const pending=!!inside.querySelector('[data-go="approve:same-pending"]');closePop();
@@ -412,17 +417,48 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
   })()`);
   assert.equal(brush.shown,true);assert.equal(brush.retired,true);assert.equal(brush.available,true);assert.equal(brush.hungry,true);
   assert.equal(brush.activity,'brush');assert.equal(brush.saved,true);assert.ok(brush.duration>=180000&&brush.duration<180100);
-  assert.equal(brush.stars,true);assert.equal(brush.badge,'Fogmosás');
+  assert.equal(brush.stars,true);assert.equal(brush.badge,'Fogat mos');
   for(const width of [320,390,430])for(const height of [568,640,700]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
    const fit=await evaluate(`(()=>{draw();const badge=document.querySelector('.activityBadge').getBoundingClientRect(),nav=document.querySelector('nav').getBoundingClientRect(),last=document.querySelector('.home').lastElementChild.getBoundingClientRect();return {width:document.documentElement.scrollWidth,badgeFits:badge.left>=0&&badge.right<=innerWidth,bottom:last.bottom,nav:nav.top}})()`);
    assert.ok(fit.width<=width&&fit.badgeFits&&fit.bottom<=fit.nav+1,width+'×'+height+' px fogmosás');
   }
+  for(const width of [320,390,430]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:700,deviceScaleFactor:1,mobile:true});
+   const labels=await evaluate(`(()=>{
+    const errors=[];me().pet='Mazsolka';
+    me().entries=[{id:'minta',day,meal,food:'c539',amount:1,mode:'count',noReward:false,approved:true}];
+    for(const h of Object.values(hobbies).filter(h=>!h.retired)){
+     me().learned[h.id]=day;me().activity=h.id;me().activityPeriod={day,meal,until:Date.now()+60000};draw();
+     const badge=document.querySelector('.activityBadge'),text=badge.querySelector('span'),r=badge.getBoundingClientRect(),name=document.querySelector('.petname .trunc');
+     const split=[...text.textContent.matchAll(/\\S+/g)].some(match=>{const range=document.createRange();range.setStart(text.firstChild,match.index);range.setEnd(text.firstChild,match.index+match[0].length);return range.getClientRects().length>1});
+     if(text.textContent!==h.now||split||text.scrollWidth>text.clientWidth+1||text.scrollHeight>text.clientHeight+1||r.right>innerWidth||name.scrollWidth>name.clientWidth+1)errors.push({id:h.id,split,scrollWidth:text.scrollWidth,clientWidth:text.clientWidth,scrollHeight:text.scrollHeight,clientHeight:text.clientHeight,right:r.right,nameWidth:name.scrollWidth,nameClient:name.clientWidth});
+    }
+    return errors;
+   })()`);
+   assert.deepEqual(labels,[],width+' px minden tevékenység olvasható');
+   if(process.env.KAPI_SCREENSHOTS){
+    await evaluate(`(()=>{me().activity='plane';me().activityPeriod={day,meal,until:Date.now()+60000};draw()})()`);
+    const shot=await call('Page.captureScreenshot',{format:'png'});
+    fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'tevekenyseg-'+width+'.png'),Buffer.from(shot.data,'base64'));
+   }
+   await evaluate(`(()=>{me().activity='brush';me().activityPeriod={day,meal,until:Date.now()+60000};draw()})()`);
+  }
+  if(process.env.KAPI_SCREENSHOTS){
+   await call('Emulation.setDeviceMetricsOverride',{width:390,height:700,deviceScaleFactor:1,mobile:true});
+   await evaluate(`(()=>{me().learned.dance=day;me().activity='dance';me().activityPeriod={day,meal,until:Date.now()+60000};draw()})()`);
+   const dance=await call('Page.captureScreenshot',{format:'png'});
+   fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'tanc-aktiv.png'),Buffer.from(dance.data,'base64'));
+   await evaluate(`(()=>{move('menu');query='kenyér';menuPage()})()`);
+   const foods=await call('Page.captureScreenshot',{format:'png'});
+   fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'kenyerek.png'),Buffer.from(foods.data,'base64'));
+   await evaluate(`(()=>{move('home');me().activity='brush';me().activityPeriod={day,meal,until:Date.now()+60000};draw()})()`);
+  }
   const expiry=await evaluate(`(async()=>{
    me().activityPeriod.until=Date.now()+80;draw();await new Promise(r=>setTimeout(r,150));
    return {activity:me().activity,badge:document.querySelector('.activityBadge').textContent.trim()};
   })()`);
-  assert.deepEqual(expiry,{activity:null,badge:'Lustálkodás'});
+  assert.deepEqual(expiry,{activity:null,badge:'Lustálkodik'});
   const legacy=await evaluate(`(()=>{
    data=startState();data.schedule.sleepEnabled=false;day=today();meal=currentClock().meal;me().course={id:'catdollhouse',start:day};
    raw=JSON.stringify(data);localStorage.setItem(KEY,raw);tab='hobbies';draw();

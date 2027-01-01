@@ -16,7 +16,7 @@ const hobbyRows=[
  ['bubbles','Buborékfújás',2,'Repüljenek a buborékok!','drop'],
  ['hoop','Hulahoppozás',3,'Pörögjön a karika!','hoop'],
  ['paint','Festés',3,'Fess szivárványt!','paint'],
- ['dance','Tánc',3,'Lépjünk együtt!','bow'],
+ ['dance','Tánc',3,'Lépjünk együtt!','dance'],
  ['drum','Dobolás',4,'Üssük a ritmust!','drum'],
  ['tramp','Trambulin',4,'Ugorjunk magasra!','tramp'],
  ['swim','Úszás',4,'Csobbanjunk a tóba!','swim'],
@@ -47,6 +47,16 @@ const hobbies=Object.fromEntries(hobbyRows.map(([id,name,need,tip,ico])=>[id,{id
 hobbies.rest={id:'rest',name:'Lustálkodás',need:0,tip:'Pihenjünk egy kicsit!',ico:'moon'};
 hobbies.brush={id:'brush',name:'Fogmosás',need:0,tip:'Mossunk együtt fogat!',ico:'brush'};
 hobbies.catdollhouse={id:'catdollhouse',name:'Cicás babaházi játék',need:9,tip:'',ico:'catdoll',retired:true};
+const activityWords={
+ rest:'Lustálkodik',brush:'Fogat mos',shower:'Zuhanyzik',ball:'Labdázik',garden:'Kertészkedik',
+ bubbles:'Buborékot fúj',hoop:'Hulahoppozik',paint:'Fest',dance:'Táncol',drum:'Dobol',
+ tramp:'Trambulinozik',swim:'Úszik',juggle:'Zsonglőrködik',skate:'Gördeszkázik',ski:'Síel',
+ guitar:'Gitározik',piano:'Zongorázik',fish:'Horgászik',magic:'Varázsol',pancake:'Palacsintát süt',
+ plane:'Papírrepülőt röptet',skating:'Korcsolyázik',space:'Űrsétál',bouquet:'Virágot köt',
+ balloon:'Lufin repül',keepup:'Dekázik',boardgame:'Társasjátékozik',goalcelebrate:'Gólt ünnepel',
+ dollhouse:'Babaházzal játszik',catdollhouse:'Cicás babaházzal játszik'
+};
+for(const [id,word] of Object.entries(activityWords))hobbies[id].now=word;
 const activityDuration=5*60*1000;
 const defaultSchedule=Object.freeze({breakfast:420,lunch:660,dinner:960,sleep:1260,sleepEnabled:true});
 function validSchedule(s){
@@ -140,7 +150,7 @@ function selectFoods(o,query,group,sort,p,day=null,meal=null,except=''){
  const recency=new Map([...latest].sort((a,b)=>b[1]-a[1]).map(([id],i)=>[id,i]));
  const recent=f=>recency.get(f.id)??Infinity;
  const delta=(a,b)=>sort==='recent'?recent(a)-recent(b):sort==='gyakori'?(freq.get(b.id)||0)-(freq.get(a.id)||0):0;
- return catalog(o).filter(f=>!o.hidden.includes(f.id)&&(!used||!used.has(f.id))&&(!group||group===f.group||group==='Saját'&&f.src==='family'||group==='@healthy'&&eligible(f)||group==='@other'&&!eligible(f))&&norm(f.name+' '+(aliases[f.id]||'')+' '+f.group).includes(q))
+ return catalog(o).filter(f=>!o.hidden.includes(f.id)&&(!foodById[f.id]?.replaced||f.src==='family')&&(!used||!used.has(f.id))&&(!group||group===f.group||group==='Saját'&&f.src==='family'||group==='@healthy'&&eligible(f)||group==='@other'&&!eligible(f))&&norm(f.name+' '+(aliases[f.id]||'')+' '+f.group).includes(q))
  .sort((a,b)=>delta(a,b)||(sort==='za'?-1:1)*a.name.localeCompare(b.name,'hu'));
 }
 function hasMealFood(p,id,day,meal,except=''){
@@ -262,7 +272,7 @@ function toggle(p,id){
 }
 const qty=(e,f)=>e.amount==null?null:e.amount*(e.mode==='count'?f.size:1);
 const kcal=(e,f)=>e.amount==null?null:qty(e,f)*f.k/100;
-const unknownPlantFoods=new Set(['c1185','c1186','c1190','c1181','c1204','c1222','c1227','c1234','x-hotdog','x-burger','x-ketchup','x-veg-soup','x-chicken-soup','x-fruit-soup']);
+const unknownPlantFoods=new Set(['c1185','c1186','c1190','c1181','c1204','c1222','c1227','c1234','x-hotdog','x-burger','x-ketchup','x-veg-soup','x-chicken-soup','x-fruit-soup','bread-jam']);
 const unknownPlant=f=>f.fv===0&&f.group==='Készételek'&&(unknownPlantFoods.has(f.id)||f.id.startsWith('u'));
 function summary(entries,lookup){
  const a={n:0,missing:0,kcal:0,pr:0,trace:false,fv:0,fvMissing:0};

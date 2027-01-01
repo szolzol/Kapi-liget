@@ -155,7 +155,7 @@ test('Adagonkénti és napi becslés, hiányos és függő adatok',()=>{
  assert.ok(summary([e(0,'r135')],id=>foodById[id]).trace)
 });
 test('Egyedi ételek, név és mérték, 111 forrásadag és 23 mintarecept',()=>{
- assert.equal(FOODS.length,187);for(let field of ['id','name'])assert.equal(new Set(FOODS.map(f=>f[field])).size,FOODS.length);
+ assert.equal(FOODS.length,194);for(let field of ['id','name'])assert.equal(new Set(FOODS.map(f=>f[field])).size,FOODS.length);
  assert.equal(FOODS.filter(f=>f.src==='ca').length,111);assert.equal(FOODS.filter(f=>f.src==='r').length,23);
  for(let f of FOODS){
   assert.ok(f.size>0&&f.ico&&f.k>=0&&f.fv>=0&&f.fv<=1&&['g','ml'].includes(f.base),f.id);
@@ -167,7 +167,7 @@ test('Egyedi ételek, név és mérték, 111 forrásadag és 23 mintarecept',()=
 });
 test('Ékezetfüggetlen keresés, szűrés, gyakoriság és szülői étel',()=>{
  let d=startState(),p=d.profiles[0],find=(q,g='',s='az')=>selectFoods(d,q,g,s,p);
- assert.equal(find('').length,187);assert.equal(find('banan','Gyümölcs')[0].name,'Banán');assert.equal(find('fozelek').length,8);
+ assert.equal(find('').length,192);assert.equal(find('banan','Gyümölcs')[0].name,'Banán');assert.equal(find('fozelek').length,8);
  assert.equal(foodById.c544.group,'Gyümölcs');assert.equal(lib.eligible(foodById.c544),true);assert.ok(find('').slice(0,18).some(f=>f.id==='c544'));
  d.hidden.push('c544');assert.equal(find('banan','Gyümölcs').length,0);d.hidden.pop();
  assert.equal(find('virsli').length,1);d.hidden.push('virsli');assert.equal(find('virsli').length,0);d.hidden=[];
@@ -183,6 +183,35 @@ test('Új hétköznapi ételek és a korábban elrejtett virsli megőrzése',()=
  d.hidden.push('virsli');assert.ok(lib.validFamily(lib.upgrade(JSON.parse(JSON.stringify(d)))));
  assert.equal(selectFoods(d,'virsli','','az',p).length,0);
  for(const id of ['meat-sausage','meat-liver','meat-parizsi','bread-white','snack-wafer'])assert.equal(lib.eligible(foodById[id]),false)
+});
+test('Új ételek és a lecserélt tej és joghurt történetének megőrzése',()=>{
+ const d=startState(),p=d.profiles[0],find=q=>selectFoods(d,q,'','az',p);
+ for(const name of ['Lekváros kenyér','Májkrémes kenyér','Zsíros kenyér','Tonhal','Tej 1,5%','Növényi tej','Gyümölcsjoghurt','Sárgadinnye','Édes péksütemény'])assert.ok(find(name).length,name);
+ assert.equal(find('Tej 2%').length,0);assert.equal(find('Banános joghurt').length,0);
+ p.entries=[e(0,'c635'),e(1,'r136'),{...e(2,'c635'),snapshot:lib.snapshot(foodById.c635)}];
+ const loaded=lib.upgrade(JSON.parse(JSON.stringify(d)));
+ assert.ok(lib.validFamily(loaded));assert.equal(loaded.ver,3);
+ assert.equal(lib.extract(loaded,'c635').name,'Tej 2%');assert.equal(lib.extract(loaded,'r136').name,'Banános joghurt');
+ assert.equal(summary(loaded.profiles[0].entries,id=>lib.extract(loaded,id)).kcal,314.52);
+ const own={...lib.snapshot(foodById.c635),name:'Saját tej',src:'family',reward:true};lib.editFood(loaded,own);
+ assert.equal(selectFoods(loaded,'Saját tej','','az',loaded.profiles[0]).length,1);
+ assert.equal(summary(loaded.profiles[0].entries,id=>lib.extract(loaded,id)).kcal,314.52);
+ for(const [id,k,pr] of [['bread-jam',269.6,8.72],['bread-liver',267.6,11.64],['bread-lard',335,9.72],['milk-15',45,3.2],['plant-milk',46,.3],['fruit-yogurt',87,3.8],['sweet-pastry',319,6.61]]){
+  const f=foodById[id];assert.equal(f.k,k,id);assert.equal(f.pr,pr,id);assert.match(f.url,/^https:\/\//);
+ }
+ assert.equal(summary([e(0,'bread-jam')],id=>foodById[id]).fvMissing,1);
+});
+test('A generált ételtár a valódi alapláthatóságot írja ki',()=>{
+ const csv=fs.readFileSync(path.join(__dirname,'..','Eteltar.csv'),'utf8');
+ for(const [id,visible] of [['c635','nem'],['r136','nem'],['milk-15','igen'],['fruit-yogurt','igen'],['virsli','igen']]){
+  const row=csv.split(/\r?\n/).find(line=>line.startsWith('"'+id+'";'));
+  assert.ok(row,id);assert.equal(row.split(';').at(-2),'"'+visible+'"',id);
+ }
+});
+test('Minden tevékenység folyamatban lévő magyar alakot és saját táncikont kap',()=>{
+ const forms={rest:'Lustálkodik',brush:'Fogat mos',shower:'Zuhanyzik',ball:'Labdázik',garden:'Kertészkedik',bubbles:'Buborékot fúj',hoop:'Hulahoppozik',paint:'Fest',dance:'Táncol',drum:'Dobol',tramp:'Trambulinozik',swim:'Úszik',juggle:'Zsonglőrködik',skate:'Gördeszkázik',ski:'Síel',guitar:'Gitározik',piano:'Zongorázik',fish:'Horgászik',magic:'Varázsol',pancake:'Palacsintát süt',plane:'Papírrepülőt röptet',skating:'Korcsolyázik',space:'Űrsétál',bouquet:'Virágot köt',balloon:'Lufin repül',keepup:'Dekázik',boardgame:'Társasjátékozik',goalcelebrate:'Gólt ünnepel',dollhouse:'Babaházzal játszik'};
+ for(const h of Object.values(lib.hobbies).filter(h=>!h.retired))assert.equal(h.now,forms[h.id],h.id);
+ assert.equal(lib.hobbies.dance.ico,'dance');assert.notEqual(lib.icon('dance'),lib.icon('bow'));
 });
 test('Zöldséges alapbesorolás, szülői felülírás és étkezési egészségszűrő',()=>{
  const d=startState(),p=d.profiles[0],find=(q,g)=>selectFoods(d,q,g,'az',p,D,0);
@@ -508,13 +537,13 @@ test('V2 állás, ovis jel, korábbi saját étel, tárgy, csillag és megtanult
  const v=lib.upgrade(d);assert.ok(lib.validFamily(v));assert.equal(v.profiles[0].wear.length,6);assert.equal(v.custom[0].ico,'c544');
  assert.equal(stats(v.profiles[0],D).stars,12);assert.ok(v.profiles[0].learned.ball);assert.equal(v.profiles[0].entries[0].meal,-1)
 });
-test('Mind a 187 ételhez betölthető, különböző rajz, három paprikaszín',()=>{
+test('Mind a 194 ételhez betölthető, különböző rajz, három paprikaszín',()=>{
  const colors=new Map(),draws=[];
  for(const f of FOODS){
   let a=[],ctx={fillRect(...b){a.push([this.fillStyle,...b])},clearRect(){},save(){},restore(){},translate(...b){a.push(b)}};
   assert.equal(lib.artCode(f),f.id);lib.foodArt(ctx,f.id);assert.ok(a.length);draws.push(JSON.stringify(a));colors.set(f.id,a.map(t=>t[0]))
  }
- assert.equal(new Set(draws).size,187);
+ assert.equal(new Set(draws).size,194);
  assert.ok(colors.get('c471').includes('#ff4747'));assert.ok(colors.get('c469').includes('#44b947'));assert.ok(colors.get('c474').includes('#ffcc40'))
 });
 test('Hat felszerelési hely és a spórolást igénylő hat kiskedvenc',()=>{
@@ -631,7 +660,7 @@ test('Letisztult címkék, ceruzás szerkesztés és szürke előnézetek',()=>{
 });
 test('Középre zárt állapotjelzések, alaptevékenység és új pixelgrafikás tartalmak',()=>{
  assert.match(src('journey.js'),/mood=s\.night\?'Alszik':s\.awake\?'Boldog':'Éhes'/);
- assert.match(src('journey.js'),/currentActivity=s\.night\?null:act\|\|hobbies\.rest/);
+ assert.match(src('journey.js'),/currentActivity=s\.night\?null:\(s\.awake\|\|active==='brush'\?act:null\)\|\|hobbies\.rest/);
  assert.match(src('first.css'),/\.home \.statusline\{[^}]*justify-content:flex-end/);
  assert.equal(lib.hobbyRows.length,27);
  assert.deepEqual(lib.shop.slice(86,97).map(i=>[i.id,i.name,i.group,i.i]),[
@@ -697,9 +726,11 @@ test('A főoldal az aktuális játék és a tanulás nevét egymástól függetl
  `);
  const p=p0();p.learned.guitar=D;lib.activateActivity(p,'guitar',D,0);
  let html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
- assert.match(html,/Gitározás/);assert.match(html,/<strong>Kalandra fel!<\/strong>/);
+ assert.match(html,/Lustálkodik/);assert.doesNotMatch(html,/Gitározik/);
+ p.entries.push(e(0,'c539'));html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
+ assert.match(html,/Gitározik/);assert.match(html,/<strong>Kalandra fel!<\/strong>/);
  assert.ok(startLesson(p,'ball',D));html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
- assert.match(html,/Gitározás/);assert.match(html,/<strong>Labdázás<\/strong>/);
+ assert.match(html,/Gitározik/);assert.match(html,/<strong>Labdázás<\/strong>/);
  p.course.start=shift(D,-2);html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
  assert.match(html,/data-go="break"/);assert.match(html,/Nem ettél egészségeset\. Újrakezded\?/);assert.doesNotMatch(html,/Megszakadt a sorozat|RESTART_INLINE/);
  assert.match(src('events.js'),/case 'break':pop\(heading\('Folytassuk\?'\)\+interruption\(state\(\)\)/);

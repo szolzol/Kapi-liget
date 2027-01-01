@@ -39,6 +39,13 @@ function foodArt(ctx,id){
  function cubes(f,z){plate();for(let [x,y] of [[5,13],[15,15],[11,8]]){k(x,y,11,10,z);b(x+1,y+1,7,7,f);b(x+2,y+2,5,1,white);b(x+3,y+5,2,1,z)}}
  function blob(f,z){pearl(16,17,11,11,f,z);stem(15,9)}
  switch(id){
+ case 'milk-15':k(8,9,16,19,milk,2);k(10,4,12,6,sky);b(9,15,14,9,sky);b(11,17,10,3,white);b(13,20,6,2,milk);break;
+ case 'plant-milk':k(8,9,16,19,cream,2);k(10,4,12,6,leaf);b(9,15,14,10,mint);l(15,23,17,16,forest,1);o(14,18,3,2,leaf);o(19,16,3,2,leaf);break;
+ case 'fruit-yogurt':k(7,10,18,17,milk,2);k(6,7,20,4,pink);b(9,15,14,9,pink);o(16,19,4,4,red,1);b(14,14,4,2,leaf);break;
+ case 'bread-jam':toast(cream,brown);o(16,17,8,6,wine,1);o(16,16,6,4,red);b(12,14,5,1,white);break;
+ case 'bread-liver':toast(cream,brown);o(16,17,8,6,brown,1);o(16,16,6,4,shade);b(11,15,8,1,cream);break;
+ case 'bread-lard':toast(cream,brown);o(16,17,8,6,shade,1);o(16,16,6,4,milk);b(12,14,6,1,white);break;
+ case 'sweet-pastry':o(16,18,12,10,brown,1);o(16,17,10,8,egg);for(let j=0;j<3;j++)l(8+j*4,13,12+j*4,21,tan,2);for(let x of [10,16,22])b(x,12,2,1,white);break;
  case 'cheese-smoked':plate();q([4,13,22,6,28,14,26,23,5,24],brown);q([6,14,22,8,26,15,24,21,6,22],egg);b(9,15,11,2,sand);break;
  case 'cheese-trappista':plate();q([4,14,23,7,28,15,26,24,5,24],tan);q([6,15,23,9,26,15,25,22,6,22],sand);for(const [x,y] of [[12,18],[21,15],[19,20]])o(x,y,2,2,O);break;
  case 'cheese-cream':k(5,12,22,14,sky,2);o(16,12,11,5,D);o(16,11,10,4,cream);b(11,10,8,2,white);b(8,19,16,3,milk);break;

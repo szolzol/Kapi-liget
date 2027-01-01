@@ -31,6 +31,6 @@ const cell=x=>'"'+(typeof x==='number'?String(x).replace('.',','):String(x??''))
 const rows=[['Azonosító','Étel','Csoport','Egység','Egységenként','Alapegység','kcal / 100 g vagy ml','Fehérje g / 100 g vagy ml','Zöldség és gyümölcs aránya','Forrás','Eredeti mennyiség g vagy ml','Eredeti kcal','Eredeti fehérje g','Összetevők 100 g ételben','Alapból látható','Kalandnapot adhat']];
 for(const f of data){
  const parts=f.recipe?.map(([id,w])=>data.find(x=>x.id===id).name+' '+w+' g').join(' + ');
- rows.push([f.id,f.name,f.group,f.unit,f.size,f.base,f.k,f.pr,f.fv,f.src==='example'?f.example+' · '+f.url+(f.url2?' · '+f.url2:''):sources[f.src],...(f.ref||[null,null,null]),parts,f.id==='virsli'?'nem':'igen',f.reward===false?'nem':'igen'])
+ rows.push([f.id,f.name,f.group,f.unit,f.size,f.base,f.k,f.pr,f.fv,f.src==='example'?f.example+' · '+f.url+(f.url2?' · '+f.url2:''):sources[f.src],...(f.ref||[null,null,null]),parts,f.replaced?'nem':'igen',f.reward===false?'nem':'igen'])
 }
 fs.writeFileSync(path.join(base,'..','Eteltar.csv'),'\uFEFF'+rows.map(r=>r.map(cell).join(';')).join('\r\n')+'\r\n');

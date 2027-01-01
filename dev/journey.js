@@ -11,16 +11,16 @@ const sunCount=(n,total=null)=>{
 function homePage(m,s,el){
  const c=progress(m,day),active=activeActivity(m,day,meal),act=hobbies[active],h=c?.h;
  const sleepLocked=s.night?'disabled aria-disabled="true"':'';
- const mood=s.night?'Alszik':s.awake?'Boldog':'Éhes',currentActivity=s.night?null:act||hobbies.rest;
+ const mood=s.night?'Alszik':s.awake?'Boldog':'Éhes',currentActivity=s.night?null:(s.awake||active==='brush'?act:null)||hobbies.rest;
  const caption=meal<0?'Jó éjszakát!':meals[meal].action;
  const desc=c?.broken?'Nem ettél egészségeset. Újrakezded?':h?sunCount(c.points/3,h.need/3):'Mit tanuljunk?';
  const reward=meal<0?null:rewardInfo(m,day,meal),logged=meal>=0&&s.recorded.has(meal);
  const pending=s.pending.find(e=>e.day===day&&e.meal===meal)||s.pending[0];
  const title=h?h.name:'Kalandra fel!';
- el.innerHTML=`<div class="scene homeScene"><canvas width="192" height="144" aria-hidden="true"></canvas><button type="button" class="sceneTouch" data-go="pet" ${aria(m.pet+' · '+mood+(s.awake&&act?' · '+act.name:''))}></button>${s.awake&&!act?'<span class="float">'+icon('heart',32)+'</span>':''}${sayBtn(narration(m,s,c))}</div>
+ el.innerHTML=`<div class="scene homeScene"><canvas width="192" height="144" aria-hidden="true"></canvas><button type="button" class="sceneTouch" data-go="pet" ${aria(m.pet+' · '+mood+(currentActivity?' · '+currentActivity.now:''))}></button>${s.awake&&!act?'<span class="float">'+icon('heart',32)+'</span>':''}${sayBtn(narration(m,s,c))}</div>
  <div class="home"><div class="row"><button class="petname" data-go="petedit" ${aria('Kapibara becenevének és bundájának szerkesztése, '+m.pet)}><span class="trunc">${esc(m.pet)}</span>${icon('pencil',21)}</button>
  <div class="statusline"><span class="pill stateBadge ${s.awake?'green':s.night?'':'peach'}">${icon(s.night?'moon':s.awake?'heart':'basket',20)}<span>${mood}</span></span>
- ${currentActivity?`<span class="pill activityBadge" ${aria('Aktuális tevékenység: '+currentActivity.name)}>${icon(currentActivity.ico,20)}<span>${esc(currentActivity.name)}</span></span>`:''}</div></div>
+ ${currentActivity?`<span class="pill activityBadge" ${aria('Aktuális tevékenység: '+currentActivity.now)}>${icon(currentActivity.ico,20)}<span>${esc(currentActivity.now)}</span></span>`:''}</div></div>
  <div class="feed">
  ${btn(s.night?'sleep':'meal:'+meal,icon(s.night?'moon':logged?'check':'cutlery',35)+caption+(s.night||logged?'':`<span class="mealPotential">${icon('star',26)}</span>`),'big '+(s.night?'sleepbtn':logged?'green':''),aria(caption+(s.night?'':logged?'. Étkezés rögzítve.':'. Még '+reward.remaining+' csillag szerezhető.')))}
  </div>
