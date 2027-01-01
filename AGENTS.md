@@ -2,7 +2,8 @@
 
 A család a játékot telefonon, magyarul használja. Az óvodás képről választ. A szülő ellenőrzi a naplót. Először olvasd el a README.md és az ADATOK.md fájlt. A 4.0 működéséből indulj ki. A mentési séma változatlanul 3-as verziójú.
 
-- A dev könyvtár a forrás. A docs/index.html előállított fájl. A kiadás egyetlen önálló HTML, nincs szerveroldali kód, távoli adatlekérés vagy betöltött külső betűtípus.
+- A dev könyvtár a forrás. A docs/index.html a játék önálló HTML-je; a docs/admin/index.html külön előállított aloldal. Nincs szerveroldali kód, távoli adatlekérés vagy betöltött külső betűtípus.
+- Az admin maradjon link nélküli aloldal, a játék service workerének gyorsítótárán és navigációs helyettesítésén kívül. Az admin a `kapiliget-admin.*` kulcsokat használja, amelyek nem részei a `kapiliget.*` játékmentésnek.
 - A menü, az adatmezők és a visszajelzések maradjanak magyarul. Tartsd meg a nagy érintési célokat és a csökkentett mozgás támogatását.
 - A főképernyő a támogatott 320–430 px széles és 568–915 px magas telefonokon minden játékállapotban görgetésmentes marad, böngészőben és telepített appban is. A kijelző biztonsági pereme mellett előbb a jelenet igazodjon; a név és a tartalomhoz igazodó kapszulák egy sorban maradjanak, a név elsőbbségével.
 - A tanulás a kiválasztásakor 0-ról indul, a haladás egymást követő napokra épül; az aznapi egészséges étel a tanulás kiválasztása előtt is beleszámít. Egy naphoz elég egy jóváhagyott, jutalmazható étel. Egy étkezésben legfeljebb 3 különböző jutalmazható étel ad 1-1 csillagot, naponta legfeljebb 9. A PIN-es étel-jóváhagyás alapból bekapcsolt, a szülői menüből kikapcsolható. Alapból 21 és 7 óra között Kapi alszik; a szülő a napirendet beállíthatja. A kiválasztott tevékenység legfeljebb 5 percig tart; alvás közben Kapi csak aludhat. Ne vezess be kalóriacélhoz, mennyiséghez vagy testsúlyhoz kötött jutalmat, büntetést vagy rangsort.

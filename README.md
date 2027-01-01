@@ -118,6 +118,17 @@ A törlés minden profil listájára érvényes. A **Törölt ételek** szűrőb
 - Új webcímre vagy telefonra váltás előtt **a még működő korábbi példányból** készíts biztonsági mentést. A HTML feltöltése önmagában nem viszi át a telefonon tárolt adatokat.
 - Privát böngészőablak bezárásakor vagy webhelyadatok törlésekor elveszhet a helyi állás. A közvetlenül megnyitott HTML fájl tárhelykezelése böngészőfüggő. Online szinkronizálás nincs.
 
+## Szerkesztői ételjavaslatok
+
+A [Pages admin aloldalát](https://szolzol.github.io/Kapi-liget/admin/) a játék címéhez írt `/admin` útvonalon éred el. A játékban nincs rá hivatkozás. Helyben a [127.0.0.1:5500/admin/](http://127.0.0.1:5500/admin/) címen működik. Az admin oldal online külön nyílik meg; a játék service workere nem gyorsítótárazza és offline nem helyettesíti a játék kezdőoldalával.
+
+1. Első megnyitáskor válassz 4–8 számjegyű **admin PIN-t**. Böngészőprofilonként és webcímenként külön állítható be; frissítéskor, újranyitáskor vagy **Zárolás** után ismét meg kell adni. A böngésző véletlen sóval számolt PBKDF2-ellenőrzőértéket tárol, nem a PIN-t. Nyilvános, statikus oldalról van szó: a PIN **csak elrejtés**, nem valódi hozzáférés-védelem vagy titkosítás.
+2. Az **Ételtárban** kereshetsz névre vagy azonosítóra, és szűrhetsz kategóriára. Az étel adatlapján egymás mellett látszik a kérés alapjául szolgáló eredeti és a javasolt érték. A név, kategória, adag, tápérték, forrás, recept, képjel és a játék szerinti „egészséges” jelölés mind javasolható. Az azonosító meglévő ételnél nem módosítható. Törléshez válaszd a **Törlés kérése** gombot; új ételnél elég a név és a kategória.
+3. A **Kérések** nézetben az egyes javaslatok megnyithatók, szerkeszthetők vagy törölhetők. Egyenként és együtt is kimásolhatók olvasható szövegként, letölthetők JSON-fájlba, vagy GitHub-űrlapra vihetők. A hosszú URL-eket a felület nem nyitja meg: küldd egyenként, vagy illeszd be a másolt szöveget az üres űrlapra.
+4. A GitHub-link előre kitölti az issue címét és leírását a `szolzol/Kapi-liget` tárolóban. A beküldést te fejezed be a GitHubon bejelentkezve. Az admin nem használ tokent, nem törli a helyi kérést beküldéskor, és nem változtatja meg a játék katalógusát.
+
+A kérések csak az adott böngésző `kapiliget-admin.*` helyi tárhelyén vannak. Nem szinkronizálódnak, és nem részei a játék biztonsági mentésének. A szerkesztő nem olvassa és nem módosítja a szülői PIN-t, a naplókat vagy a családi ételfelülírásokat. Ne írj személyes adatot vagy PIN-t a javaslatokba; a GitHub-issue nyilvános lehet. A webhelyadatok törlése a játékmenetet is érintheti, ezért előtte exportáld a játék mentését és külön az admin kéréseit.
+
 ## Fejlesztés VS Code-ban
 
 Node.js 22 vagy frissebb szükséges a fejlesztői parancsokhoz. Nincs telepítendő npm-függőség. A kész HTML megnyitásához Node.js sem kell.
@@ -125,7 +136,7 @@ Node.js 22 vagy frissebb szükséges a fejlesztői parancsokhoz. Nincs telepíte
 1. Csomagold ki a projektet, majd a **File → Open Folder** menüvel nyisd meg a `package.json` mappáját.
 2. A **Terminal → Run Task → Kapi • Helyi előnézet** automatikusan lefuttatja a teszteket, felépíti az oldalt és indítja a szervert.
 3. Nyisd meg a [helyi előnézetet](http://127.0.0.1:5500/). Változtatás után indítsd a **Run Build Task** feladatot, majd frissítsd a böngészőt. A szerver leállítása Ctrl+C.
-4. A chathez a `PROMPTOK.md` feladatai közül válassz egyet. A `dev` mappán dolgozz. A `docs/index.html` és az `Eteltar.csv` a következő összeállításkor felülíródik.
+4. A chathez a `PROMPTOK.md` feladatai közül válassz egyet. A `dev` mappán dolgozz. A `docs/index.html`, a `docs/admin/index.html` és az `Eteltar.csv` a következő összeállításkor felülíródik.
 
 ```sh
 node --test tests/liget.test.cjs
@@ -134,7 +145,7 @@ node --test tests/home-layout.test.cjs
 node dev/preview.cjs
 ```
 
-A főoldal elrendezési tesztje telepített Chrome-ot vagy Chromiumot használ; eltérő hely esetén a `CHROME_BIN` környezeti változóval adható meg. Böngésző hiányában a teszt kimarad. A build után futtatva különböző méreteken a függő jóváhagyást és a megszakadt tanulást is ellenőrzi.
+A böngészős teszt telepített Chrome-ot vagy Chromiumot használ; eltérő hely esetén a `CHROME_BIN` környezeti változóval adható meg. Böngésző hiányában a teszt kimarad. Ellenőrzi a játék és az admin mobilos elrendezését, valamint a PIN és a kérések kezelését. A `KAPI_SCREENSHOTS` változóval megadott mappába az adminról is készülnek képek.
 
 ### Android-emulátor minden kiadáshoz
 
@@ -142,7 +153,8 @@ Az Android Studio **SDK Manager** alatt telepítsd a Platform-Tools és Android 
 
 1. Kiadás előtt futtasd az `npm run build`, majd az `npm start` parancsot. Másik terminálban: `npm run test:android -- local`. A szkript az `adb reverse` segítségével éri el a helyi előnézetet az Android Chrome-ból.
 2. A Pages telepítésének befejezése után futtasd az `npm run test:android -- pages` parancsot is.
-3. A szkript a tesztpéldában ellenőrzi a név méretét, a kapszulákat és a görgetésmentes főoldalt; az adott frissítés érintett funkcióját is próbáld ki az emulátorban. Nézd meg a `.android-screenshots/` mappába írt képet (másik mappa: `KAPI_SCREENSHOTS`). A képek nem kerülnek a repóba.
+3. A szkript ellenőrzi a név méretét, a kapszulákat, a görgetésmentes főoldalt és az admin útvonalat bekapcsolt service workerrel. Az adott frissítés érintett funkcióját is próbáld ki az emulátorban. Nézd meg a `.android-screenshots/` mappába írt képeket (másik mappa: `KAPI_SCREENSHOTS`). A képek nem kerülnek a repóba.
+4. A telepített PWA-ból induló navigáció tesztjéhez telepítsd a játékot a Chrome menüjéből, és indítsd el a kezdőképernyőről. Ezután futtasd a megfelelő parancsot `--standalone` kapcsolóval is, például `npm run test:android -- pages --standalone`. Helyi telepítésnél az `adb reverse tcp:5500 tcp:5500` szükséges a játék megnyitása előtt.
 
 | Fájl | Feladat |
 | --- | --- |
@@ -157,6 +169,7 @@ Az Android Studio **SDK Manager** alatt telepítsd a Platform-Tools és Android 
 | dev/install.js, dev/manifest.json, dev/sw.js | Telepítés, relatív Pages-útvonal, offline gyorsítótár és frissítési stratégia |
 | dev/pwa-icon.cjs | Saját pixelgrafikás SVG- és PNG-alkalmazásikonok |
 | dev/preview.cjs | Helyi HTTP-előnézet a PWA-erőforrások kiszolgálásával |
+| dev/admin.tpl, dev/admin.css, dev/admin.js, dev/admin-model.js | Külön szerkesztői aloldal; a bővíthető kérésmodellben jelenleg csak az ételtípus szerepel |
 | dev/feedback.js | Étkezésjelzés, felolvasandó szöveg, előnézeti állapot és gombikonok |
 | dev/foodart.js | Ételek pixelgrafikái és az ételválasztó ikonjai |
 | dev/voice.js | A hosszú lenyomás felismerése, a normál kattintás elnyomása |

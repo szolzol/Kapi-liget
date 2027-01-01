@@ -5,6 +5,56 @@ const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
 const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
  ';return {FOODS,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
+const admin=Function(src('admin-model.js')+';return {adminKinds,adminStorage,adminChanges,adminIssueUrl,adminSearch,parseAdminField}')();
+test('Az admin ismeri a teljes gyári ételsémát, és a játék szerinti alapértékeket mutatja',()=>{
+ const food=admin.adminKinds.food;
+ assert.deepEqual(new Set(['id',...food.fields.map(([key])=>key)]),new Set(FOODS.flatMap(Object.keys)));
+ for(const item of FOODS)assert.equal(food.value(item,'reward'),lib.eligible(item));
+ assert.equal(admin.adminSearch(' Őrölt KÖLES '),'orolt koles');
+ const field=key=>food.fields.find(f=>f[0]===key);
+ assert.equal(admin.parseAdminField(field('pr'),'0'),0);
+ assert.equal(admin.parseAdminField(field('pr'),'0,5'),0.5);
+ assert.equal(admin.parseAdminField(field('pr'),''),null);
+ assert.equal(admin.parseAdminField(field('pr'),'',{adding:true}),undefined);
+ assert.throws(()=>admin.parseAdminField(field('fv'),'1,01'));
+ assert.throws(()=>admin.parseAdminField(field('url'),'javascript:alert(1)'));
+ assert.deepEqual(admin.parseAdminField(field('recipe'),'[["c440",100]]'),[['c440',100]]);
+ assert.throws(()=>admin.parseAdminField(field('recipe'),'[["c440",-10]]'));
+});
+test('Az admin kérés megőrzi az eredeti adatot, a GitHub-link kódolt és korlátozott',()=>{
+ const before=FOODS[0],after={...before,name:'Új & más # név',pr:0};
+ const request={kind:'food',action:'edit',before,after,note:'Első sor\n@valaki'};
+ assert.deepEqual(admin.adminChanges(request).map(c=>[c.key,c.before,c.after]),[['name',before.name,after.name],['pr',null,0]]);
+ const url=new URL(admin.adminIssueUrl([request]));
+ assert.equal(url.origin+url.pathname,'https://github.com/szolzol/Kapi-liget/issues/new');
+ assert.equal(url.searchParams.get('title'),'Étel · Módosítás: Új & más # név');
+ assert.match(url.searchParams.get('body'),/Uborka → Új & más # név/);
+ assert.match(url.searchParams.get('body'),/\n    @valaki/);
+ assert.equal(new URL(admin.adminIssueUrl([request,request])).searchParams.get('title'),'Katalógusjavaslatok (2)');
+ assert.equal(admin.adminIssueUrl([{...request,note:'ő'.repeat(2000)}]),null);
+ assert.equal(admin.adminIssueUrl(Array(40).fill(request)),null);
+ assert.ok(Object.values(admin.adminStorage).every(key=>!key.startsWith('kapiliget.')));
+});
+test('A Pages és a helyi admin útvonalat a játék service workere nem kezeli',()=>{
+ for(const scope of ['http://localhost:5500/','https://szolzol.github.io/Kapi-liget/']){
+  let onFetch;
+  vm.runInNewContext(src('sw.js'),{
+   URL,self:{registration:{scope},addEventListener:(type,callback)=>{if(type==='fetch')onFetch=callback}},
+   caches:{open:()=>Promise.resolve({match:()=>null})},fetch:()=>Promise.resolve({ok:false})
+  });
+  const handle=(relative,mode)=>{
+   let result;onFetch({request:{method:'GET',url:new URL(relative,scope).href,mode},respondWith:value=>{result=value}});
+   return result
+  };
+  for(const route of ['admin','admin/','admin/index.html?teszt=1']){
+   assert.equal(handle(route,'navigate'),undefined);
+   assert.equal(handle(route,'cors'),undefined)
+  }
+  assert.equal(typeof handle('?teszt=1','navigate')?.then,'function');
+  assert.equal(typeof handle('index.html','navigate')?.then,'function');
+  assert.equal(handle('nem-letezik','navigate'),undefined)
+ }
+});
 const D='2026-12-28',p0=()=>profile('Minta','Málna','cloud',2022);
 const withSecondProfile=()=>{const d=startState();d.profiles.push(profile('Második','Kapi','flower'));return d};
 const e=(n=0,c='c544',amount=1,approved=true)=>({id:'s'+n,day:shift(D,-n),meal:0,food:c,amount,mode:'count',noReward:c==='water'||c==='virsli',approved,createdAt:100});

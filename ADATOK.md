@@ -10,6 +10,8 @@ A WHO a teljes étrend összetételéről és változatosságáról ad ajánlás
 
 Az alapadat a `dev/foods.json`. A táblázatkezelővel megnyitható `Eteltar.csv` a teljes készlet ellenőrző kivonata. A név, kategória, mérték, forrásadag, receptarány, láthatóság és jutalmazhatóság soronként ellenőrizhető benne. A mentett egyedi ételek a családi készüléken maradnak.
 
+A `/admin/` szerkesztő ugyanezt a gyári katalógust olvassa, a családi módosítások nélkül. A helyi javaslat az eredeti katalógussort és a kívánt állapotot külön őrzi meg; magát a katalógust nem módosítja. A törlési javaslat elbírálásakor a régi azonosítót és a korábbi naplóadatokat meg kell őrizni. A küldés és a helyi tárolás menetét a [README](README.md#szerkesztői-ételjavaslatok) írja le.
+
 | Csoport | Darab | Példák |
 | --- | ---: | --- |
 | Zöldség | 28 | Uborka, retek, paprika, paradicsom, brokkoli |

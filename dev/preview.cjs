@@ -3,6 +3,7 @@ const http=require('node:http'),path=require('node:path'),fs=require('node:fs');
 const docs=path.join(__dirname,'..','docs');
 const files=new Map([
  ['/','index.html'],['/index.html','index.html'],
+ ['/admin','admin/index.html'],['/admin/','admin/index.html'],['/admin/index.html','admin/index.html'],
  ['/manifest.webmanifest','manifest.webmanifest'],['/sw.js','sw.js'],
  ['/icon.svg','icon.svg'],['/icon-192.png','icon-192.png'],['/icon-512.png','icon-512.png'],
  ['/icon-512-maskable.png','icon-512-maskable.png'],['/apple-touch-icon.png','apple-touch-icon.png']

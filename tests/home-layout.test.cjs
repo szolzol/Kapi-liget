@@ -10,6 +10,7 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
  const server=http.createServer((request,response)=>{
   if(request.url==='/'||request.url.startsWith('/?')){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(html)}
   else if(request.url==='/outside'){response.writeHead(200,{'Content-Type':'text/html'});response.end('<!doctype html><title>Másik oldal</title>')}
+  else if(request.url==='/admin/'){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(fs.readFileSync(path.join(__dirname,'..','docs','admin','index.html')))}
   else{response.writeHead(404);response.end()}
  });
  server.listen(0,'127.0.0.1');await once(server,'listening');
@@ -663,6 +664,86 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await evaluate('history.back()');
   assert.equal(await nativeDialog,'Biztosan kilépsz a Kapi-ligetből?');
   assert.equal(await evaluate("location.pathname==='/' && !!history.state?.kapiligetExitGuard"),true);
+  const adminUrl=`http://127.0.0.1:${server.address().port}/admin/`;
+  await call('Page.navigate',{url:adminUrl});
+  const ready=async expression=>{
+   for(let i=0;i<100;i++){
+    if(await evaluate(expression))return;
+    await new Promise(r=>setTimeout(r,50))
+   }
+   assert.fail(expression)
+  };
+  await ready("!!document.querySelector('#pin-form')");
+  const gameState=await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('kapiliget.')))");
+  const screenshot=async name=>{
+   if(!process.env.KAPI_SCREENSHOTS)return;
+   fs.mkdirSync(process.env.KAPI_SCREENSHOTS,{recursive:true});
+   const shot=await call('Page.captureScreenshot',{format:'png'});
+   fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,`admin-${name}.png`),Buffer.from(shot.data,'base64'))
+  };
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate('document.fonts.ready.then(()=>true)');
+  await screenshot('belepes');
+  await evaluate("document.querySelector('#pin').value='987654';document.querySelector('#confirm-pin').value='987654';document.querySelector('#pin-form').requestSubmit()");
+  await ready("!document.querySelector('#desk').hidden");
+  for(const width of [320,390,430,1280]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:width===1280?800:700,deviceScaleFactor:1,mobile:width!==1280});
+   assert.equal(await evaluate('document.documentElement.scrollWidth===innerWidth'),true,`${width} px: túl széles admin oldal`);
+   assert.ok(await evaluate("document.querySelector('#add-food').getBoundingClientRect().height>=44"));
+  }
+  await screenshot('asztali-eteltar');
+  await evaluate("const q=id=>document.getElementById(id);const set=(id,value)=>{q(id).value=value;q(id).dispatchEvent(new Event('input',{bubbles:true}))};set('search','UBORKA')");
+  assert.ok(await evaluate("q('foods').textContent.includes('Uborka')&&!q('foods').textContent.includes('Paradicsom')"));
+  assert.equal(await evaluate(`(()=>{
+   q('category').value='Gyümölcs';q('category').dispatchEvent(new Event('change'));
+   const empty=q('foods').children.length===0;
+   q('category').value='';q('category').dispatchEvent(new Event('change'));return empty
+  })()`),true);
+  await evaluate("q('foods').querySelector('button').click();set('proposal-name','Kígyóuborka');set('proposal-pr','0,5');set('note','Gyári adat ellenőrzése')");
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await screenshot('mobil-szerkesztes');
+  await evaluate("set('proposal-name','Minta <b>uborka</b>');q('request-form').requestSubmit()");
+  await ready("q('draft-count').textContent==='1'");
+  assert.equal(await evaluate("!!q('draft-list').querySelector('b')"),false);
+  assert.match(await evaluate("new URL(q('draft-list').querySelector('a').href).searchParams.get('body')"),/Ismeretlen → 0,5/);
+  await evaluate("q('draft-list').querySelector('summary').click()");
+  await screenshot('keres');
+  await evaluate("q('draft-list').querySelector('details > .actions:last-child > button:first-child').click()");
+  await ready("q('editor').open");
+  await evaluate("set('proposal-name','Uborka');q('request-form').requestSubmit()");
+  await ready("!q('editor').open");
+  assert.doesNotMatch(await evaluate("q('draft-list').textContent"),/Minta <b>/);
+  await evaluate("q('show-catalog').click();q('foods').querySelector('button').click();q('type-remove').click();q('request-form').requestSubmit()");
+  await ready("q('draft-count').textContent==='2'");
+  await evaluate("q('show-catalog').click();q('add-food').click();set('proposal-name','Tesztétel');set('proposal-group','Tesztkategória');q('request-form').requestSubmit()");
+  await ready("q('draft-count').textContent==='3'");
+  assert.match(await evaluate("q('all-actions').querySelector('a').href"),/issues\/new\?title=/);
+  const exported=await evaluate(`(async()=>{
+   let clipboard,blob;
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{clipboard=text}}});
+   const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
+   URL.createObjectURL=file=>{blob=file;return create(file)};
+   HTMLAnchorElement.prototype.click=function(){};
+   try{
+    const [copy,download]=q('all-actions').querySelectorAll('button');
+    copy.click();download.click();
+    return {clipboard,download:JSON.parse(await blob.text())}
+   }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click}
+  })()`);
+  assert.match(exported.clipboard,/Felvétel: Tesztétel/);
+  assert.deepEqual(exported.download.requests.map(request=>request.action),['add','remove','edit']);
+  assert.deepEqual(Object.keys(exported.download).sort(),['requests','version']);
+  await evaluate("q('draft-list').querySelector('details > .actions:last-child > button:last-child').click();q('delete-dialog').querySelector('[value=delete]').click()");
+  await ready("q('draft-count').textContent==='2'");
+  await evaluate("q('lock').click();q('pin').value='0000';q('pin-form').requestSubmit()");
+  await ready("q('gate-error').textContent==='A PIN nem egyezik.'");
+  await evaluate("q('pin').value='987654';q('pin-form').requestSubmit()");
+  await ready("!q('desk').hidden && q('draft-count').textContent==='2'");
+  assert.equal(await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('kapiliget.')))"),gameState);
+  await call('Page.reload');
+  await ready("document.readyState==='complete' && document.querySelector('#desk')?.hidden && !document.querySelector('#pin-form').hidden");
+  await evaluate("document.querySelector('#pin').value='987654';document.querySelector('#pin-form').requestSubmit()");
+  await ready("!document.querySelector('#desk').hidden && document.querySelector('#draft-count').textContent==='2'")
  }finally{
   ws?.close();proc.kill('SIGTERM');
   if(proc.exitCode===null&&proc.signalCode===null)await once(proc,'exit');

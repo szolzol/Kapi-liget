@@ -3,6 +3,7 @@ const {mkdirSync,writeFileSync}=require('node:fs'),{join}=require('node:path');
 const {setTimeout:sleep}=require('node:timers/promises');
 
 const mode=process.argv[2]||'local';
+const standalone=process.argv[3]==='--standalone';
 const urls={local:'http://127.0.0.1:5500/',pages:'https://szolzol.github.io/Kapi-liget/'};
 const chrome='com.android.chrome';
 const adb=(...args)=>execFileSync(process.env.ADB||'adb',args,{encoding:'utf8',timeout:15000}).trim();
@@ -34,7 +35,7 @@ async function openDevTools(url){
  return {ws,call}
 }
 async function main(){
- if(!Object.hasOwn(urls,mode))throw Error('Használat: npm run test:android -- local|pages');
+ if(!Object.hasOwn(urls,mode))throw Error('Használat: npm run test:android -- local|pages [--standalone]');
  assert.equal(adb('shell','getprop','ro.kernel.qemu'),'1','Android-emulátort válassz (ANDROID_SERIAL).');
  if(mode==='local'){
   const response=await fetch(urls.local,{signal:AbortSignal.timeout(5000)}).catch(()=>null);
@@ -46,14 +47,23 @@ async function main(){
   if(mode==='local'&&!adb('reverse','--list').split('\n').some(line=>line.endsWith('tcp:5500 tcp:5500'))){
    adb('reverse','--no-rebind','tcp:5500','tcp:5500');reverse=true
   }
-  adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d',urls[mode],chrome);
+  if(!standalone)adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d',urls[mode],chrome);
   port=adb('forward','tcp:0','localabstract:chrome_devtools_remote');
   assert.match(port,/^\d+$/);
   const devtoolsUrl=`http://127.0.0.1:${port}/json/list`;
   const target=await until(async()=>{
    const response=await fetch(devtoolsUrl,{signal:AbortSignal.timeout(1000)}).catch(()=>null);
    if(!response?.ok)return null;
-   return (await response.json()).find(t=>t.type==='page'&&t.url===urls[mode]);
+   const targets=(await response.json()).filter(t=>t.type==='page'&&t.url===urls[mode]);
+   if(!standalone)return targets[0];
+   for(const candidate of targets){
+    const probe=await openDevTools(candidate.webSocketDebuggerUrl);
+    try{
+     const {result}=await probe.call('Runtime.evaluate',{returnByValue:true,
+      expression:"!document.hidden && matchMedia('(display-mode: standalone)').matches"});
+     if(result.value)return candidate
+    }finally{probe.ws.close()}
+   }
   },'Nyisd meg az emulátorban a Chrome-ot, fejezd be az első indítást, majd ismételd meg a tesztet.');
   const {ws:socket,call}=await openDevTools(target.webSocketDebuggerUrl);ws=socket;
   const evaluate=async expression=>{
@@ -61,9 +71,11 @@ async function main(){
    if(exceptionDetails)throw Error(exceptionDetails.exception?.description||exceptionDetails.text);
    return result.value
   };
-  await call('Page.bringToFront');
-  await call('Network.setBypassServiceWorker',{bypass:true});
-  await call('Page.reload',{ignoreCache:true});
+  if(!standalone){
+   await call('Page.bringToFront');
+   await call('Network.setBypassServiceWorker',{bypass:true})
+  }
+  await call('Page.reload',{ignoreCache:!standalone});
   await until(()=>evaluate("document.readyState==='complete' && typeof draw==='function'"),'A Kapi-liget nem töltődött be.');
   const info=await evaluate(`(async()=>{
    await document.fonts.ready;
@@ -89,12 +101,41 @@ async function main(){
   assert.ok(info.android&&info.width>=320&&info.width<=499,JSON.stringify(info));
   assert.ok(info.name==='Fagyi'&&info.nameSize>=28&&info.nameFits&&info.activity==='Táncol'&&info.activityWidth<100&&info.rowFits,JSON.stringify(info));
   assert.ok(info.homeFits,'A főoldal nem fér el: '+JSON.stringify(info));
-  const out=process.env.KAPI_SCREENSHOTS||'.android-screenshots';
+  const out=process.env.KAPI_SCREENSHOTS||'.android-screenshots',suffix=mode+(standalone?'-standalone':'');
   mkdirSync(out,{recursive:true});
-  const png=execFileSync(process.env.ADB||'adb',['exec-out','screencap','-p'],{timeout:15000,maxBuffer:16*1024*1024});
-  assert.equal(png.subarray(1,4).toString(),'PNG');
-  writeFileSync(join(out,`android-chrome-${mode}.png`),png);
-  console.log(`Android Chrome · ${mode} · ${info.width}×${info.height} CSS px · Fagyi ${info.nameSize} px · ${join(out,`android-chrome-${mode}.png`)}`)
+   const screenshot=name=>{
+    const png=execFileSync(process.env.ADB||'adb',['exec-out','screencap','-p'],{timeout:15000,maxBuffer:16*1024*1024});
+    assert.equal(png.subarray(1,4).toString(),'PNG');
+    writeFileSync(join(out,name),png)
+   };
+   screenshot(`android-chrome-${suffix}.png`);
+   console.log(`Android Chrome · ${mode} · ${info.width}×${info.height} CSS px · Fagyi ${info.nameSize} px`);
+   if(!standalone){
+    await call('Network.setBypassServiceWorker',{bypass:false});
+    await call('Page.reload')
+   }
+   await until(()=>evaluate('Boolean(navigator.serviceWorker.controller)'), 'A játék service workere nem vette át az irányítást.');
+   const admin=new URL('admin/',urls[mode]).href;
+   await call('Page.navigate',{url:admin.slice(0,-1)});
+   await until(()=>evaluate("document.readyState==='complete' && !!document.querySelector('#pin-form')"),'Az /admin címen nem az admin oldal töltődött be.');
+   const adminInfo=await evaluate(`(async()=>{
+    const names=(await caches.keys()).filter(name=>name.startsWith('kapiliget-shell-'));
+    const routes=(await Promise.all(names.map(async name=>(await (await caches.open(name)).keys()).map(r=>new URL(r.url).pathname)))).flat();
+    const pin=document.querySelector('#pin');
+    return {title:document.title,width:innerWidth,fits:innerWidth===document.documentElement.scrollWidth,
+     locked:document.querySelector('#desk').hidden,gate:!document.querySelector('#pin-form').hidden,
+     numeric:pin.inputMode==='numeric',cached:routes.some(path=>/\\/admin(?:\\/|$)/.test(path)),
+     standalone:matchMedia('(display-mode: standalone)').matches};
+   })()`);
+   assert.match(adminInfo.title,/Ételjavaslatok/);
+   assert.ok(adminInfo.fits&&adminInfo.locked&&adminInfo.gate&&adminInfo.numeric&&!adminInfo.cached,JSON.stringify(adminInfo));
+   assert.equal(adminInfo.standalone,standalone,JSON.stringify(adminInfo));
+   await evaluate('document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))');
+   await sleep(200);
+   screenshot(`android-admin-${suffix}.png`);
+   await evaluate('location.assign('+JSON.stringify(admin)+');true');
+   await until(()=>evaluate("document.readyState==='complete' && location.href==="+JSON.stringify(admin)+" && !!document.querySelector('#pin-form')"),'Az /admin/ cím nem érhető el.');
+   console.log(`Android Chrome · ${mode} · /admin és /admin/ · zárolt, nem a PWA gyorsítótárából`)
  }finally{
   ws?.close();
   if(port)adb('forward','--remove',`tcp:${port}`);
