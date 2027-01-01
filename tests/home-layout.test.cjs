@@ -125,7 +125,7 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
     return {fits:document.documentElement.scrollHeight<=visualViewport.height+1&&scrollY===0&&
      box('.home .adventure').bottom<=box('nav').top&&box('nav').bottom<=visualViewport.height+1,
      safe:parseFloat(getComputedStyle($('nav')).paddingBottom)>${bottom}&&parseFloat(getComputedStyle($('header')).paddingTop)>${top},
-     name:name.textContent==='Fagyi'&&name.scrollWidth<=name.clientWidth,
+     name:name.textContent==='Fagyi'&&name.scrollWidth<=name.clientWidth&&parseFloat(getComputedStyle(name).fontSize)>=28,
      compact:badge.textContent==='Táncol'&&box('.activityBadge').width<=wanted+1,
      targets:[...document.querySelectorAll('header button,.home button,nav button,.homeScene>.speak')].every(b=>b.getBoundingClientRect().height>=44),
      scene:box('.homeScene').height>=box('.homeScene>.speak').height+2,

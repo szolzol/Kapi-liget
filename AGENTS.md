@@ -13,4 +13,5 @@ A család a játékot telefonon, magyarul használja. Az óvodás képről vála
 - Saját étel és profilnév soha ne kerüljön nyers HTML-be. Valós családi napló, kulcs, PIN és biztonsági másolat ne kerüljön a projektbe vagy a tesztekbe.
 - A napi határ Europe/Budapest szerinti. Csak az ismert mennyiségű, jóváhagyott étel számít az összegbe. Az ismeretlen adatot jelöld külön.
 - A módosításhoz adj regressziós tesztet. Futtasd a `node --test tests/liget.test.cjs` és a `node dev/build.cjs` parancsot. Nézetmódosításnál ellenőrizd a 320, 390 és 430 px széles elrendezést.
+- Minden frissítést Android-emulátor Chrome-jában is ellenőrizz: kiadás előtt a helyi buildet, publikálás után a Pages-verziót. Futtasd az `npm run test:android` parancsot a README szerint, készíts képernyőképet, és külön jelezd, ha a valódi Android-böngészős ellenőrzés elmaradt. Az asztali mobil-emuláció ezt nem helyettesíti.
 - Írd le magyarul, mely fájlokat módosítottad, mit próbáltál ki és mi maradt ellenőrizetlen. Frissítsd a kész HTML-t is.

@@ -136,6 +136,14 @@ node dev/preview.cjs
 
 A főoldal elrendezési tesztje telepített Chrome-ot vagy Chromiumot használ; eltérő hely esetén a `CHROME_BIN` környezeti változóval adható meg. Böngésző hiányában a teszt kimarad. A build után futtatva különböző méreteken a függő jóváhagyást és a megszakadt tanulást is ellenőrzi.
 
+### Android-emulátor minden kiadáshoz
+
+Az Android Studio **SDK Manager** alatt telepítsd a Platform-Tools és Android Emulator csomagokat; a **Device Manager** alatt hozz létre egy Pixel telefont Chrome-ot tartalmazó **Google Play** rendszerképpel. Apple Siliconon `arm64-v8a` képet válassz. Indítsd el az emulátort, nyisd meg a Chrome-ot, és fejezd be az első indítást. Teszteléshez külön, családi adatok nélküli emulátort használj. Ha több eszköz fut, az `adb devices` listájából állítsd be az `ANDROID_SERIAL` értékét. Ha az `adb` nincs a `PATH`-on, teljes útvonala az `ADB` változóban adható meg.
+
+1. Kiadás előtt futtasd az `npm run build`, majd az `npm start` parancsot. Másik terminálban: `npm run test:android -- local`. A szkript az `adb reverse` segítségével éri el a helyi előnézetet az Android Chrome-ból.
+2. A Pages telepítésének befejezése után futtasd az `npm run test:android -- pages` parancsot is.
+3. A szkript a tesztpéldában ellenőrzi a név méretét, a kapszulákat és a görgetésmentes főoldalt; az adott frissítés érintett funkcióját is próbáld ki az emulátorban. Nézd meg a `.android-screenshots/` mappába írt képet (másik mappa: `KAPI_SCREENSHOTS`). A képek nem kerülnek a repóba.
+
 | Fájl | Feladat |
 | --- | --- |
 | dev/rules.js | Katalógusok, profilok, napok, jutalmak, életkor, számítások |
