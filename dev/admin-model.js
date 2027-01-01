@@ -63,7 +63,7 @@ const adminKinds={
   value:(item,key)=>key==='anim'?(item.anim??(item.id===undefined?undefined:'A jelenlegi játékbeli animáció')):item[key]
  }
 };
-const adminStorage={pin:'kapiliget-admin.pin.v1',requests:'kapiliget-admin.requests.v1'};
+const adminStorage={pin:'kapiliget-admin.pin.v1',requests:'kapiliget-admin.requests.v1',sent:'kapiliget-admin.sent.v1'};
 const adminUrlLimit=6000;
 const sameValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const adminCreates=request=>!['edit','remove'].includes(request.action);
@@ -187,6 +187,18 @@ function adminStatusOf(request,status){
  for(const issue of status.issues)for(const item of issue.items)if(item.text===block)found={...item,issue:issue.number};
  return found
 }
+// Beküldött-e a kérés: a fejlesztő közös rögzítése, vagy a felhasználó saját, ezen a böngészőn tett visszaigazolása.
+// Mindkettő a kérés pontos szövegére vonatkozik: a beküldés után szerkesztett változat új, be nem küldött kérés.
+function validAdminSent(list){
+ return Array.isArray(list)&&list.every(item=>!!item&&typeof item.text==='string'&&item.text.length>0&&typeof item.at==='string'&&!Number.isNaN(Date.parse(item.at)))
+}
+function adminSubmission(request,status,sent){
+ const shared=adminStatusOf(request,status);
+ if(shared)return {source:'shared',...shared};
+ const block=adminBlock(request),own=sent.find(item=>item.text===block);
+ return own?{source:'self',at:own.at,text:block}:null
+}
+function adminUnsent(requests,status,sent){return requests.filter(request=>!adminSubmission(request,status,sent))}
 function adminIssueUrl(requests){
  if(!requests.length)return null;
  const url=new URL('https://github.com/szolzol/Kapi-liget/issues/new');

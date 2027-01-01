@@ -169,7 +169,7 @@ async function main(){
    screenshot(`android-admin-${suffix}.png`);
    // Az új fülek kipróbálása ideiglenes PIN-nel; a meglévő admin adatok utána változatlanul visszakerülnek.
    const flow=await evaluate(`(async()=>{
-    const keys=['kapiliget-admin.pin.v1','kapiliget-admin.requests.v1'],saved=keys.map(key=>localStorage.getItem(key));
+    const keys=['kapiliget-admin.pin.v1','kapiliget-admin.requests.v1','kapiliget-admin.sent.v1'],saved=keys.map(key=>localStorage.getItem(key));
     const q=id=>document.getElementById(id),wait=async test=>{for(let i=0;i<60&&!test();i++)await new Promise(r=>setTimeout(r,50));return test()};
     const set=(id,value)=>{q(id).value=value;q(id).dispatchEvent(new Event('input',{bubbles:true}))};
     const result={};
@@ -199,19 +199,28 @@ async function main(){
      result.count=await wait(()=>q('draft-count').textContent==='3')&&q('draft-count').textContent;
      result.draftsVisible=!q('drafts').hidden&&q('draft-list').children.length===3;
      result.body=new URL(q('all-actions').querySelector('a').href).searchParams.get('body');
+     // Csak a be nem küldött kérés kerül az űrlapra; megszakítás nem, a megerősítés igen számít beküldésnek.
+     document.addEventListener('click',e=>{if(e.target.closest('a[target=_blank]'))e.preventDefault()});
+     const blocks=()=>{const a=q('all-actions').querySelector('a.primary');return a?adminIssueBlocks(new URL(a.href).searchParams.get('body')).length:0};
+     [...q('draft-list').querySelectorAll('button')].find(b=>b.textContent==='Beküldöttnek jelölöm').click();
+     result.afterOne=blocks();
+     q('all-actions').querySelector('a.primary').click();result.asked=!q('send-check').hidden;q('send-no').click();
+     result.interrupted=blocks();
+     q('all-actions').querySelector('a.primary').click();q('send-yes').click();
+     result.confirmed=blocks()+' '+q('all-actions').querySelector('strong').textContent+' '+q('draft-list').querySelectorAll('.state.pending').length;
      return result
     }finally{
      keys.forEach((key,i)=>saved[i]===null?localStorage.removeItem(key):localStorage.setItem(key,saved[i]));
      result.restored=keys.every((key,i)=>localStorage.getItem(key)===saved[i])
     }
    })()`);
-   assert.ok(flow.unlocked&&flow.generalFirst&&flow.fits&&flow.count==='3'&&flow.draftsVisible&&flow.restored&&flow.foodPictures&&flow.optionalCategory&&flow.treasurePictures&&flow.activityIcons,JSON.stringify(flow));
+   assert.ok(flow.unlocked&&flow.generalFirst&&flow.fits&&flow.count==='3'&&flow.draftsVisible&&flow.restored&&flow.foodPictures&&flow.optionalCategory&&flow.treasurePictures&&flow.activityIcons&&flow.afterOne===2&&flow.asked&&flow.interrupted===2&&flow.confirmed==='0 Nincs beküldésre váró kérés 3',JSON.stringify(flow));
    assert.match(flow.body,/Általános · Hibajelzés: Android próba/);
    assert.match(flow.body,/Ár \(csillag\): 3 csillag → 5 csillag/);
    assert.match(flow.body,/Tanulás · Törlés: Úszás/);
    await sleep(200);
    screenshot(`android-admin-keresek-${suffix}.png`);
-   console.log(`Android Chrome · ${mode} · admin fülek és kérések működnek, tesztadatok visszaállítva`);
+   console.log(`Android Chrome · ${mode} · admin fülek, kérések és csak be nem küldött GitHub-előtöltés működnek, tesztadatok visszaállítva`);
    await evaluate(`(async()=>{const q=id=>document.getElementById(id);q('show-items').click();q('items-treasure').click();q('item-group').value='4';q('item-group').dispatchEvent(new Event('change'));q('items-title').scrollIntoView();await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})));return true})()`);
    await sleep(400);
    screenshot(`android-admin-kepek-${suffix}.png`);

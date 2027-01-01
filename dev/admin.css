@@ -79,6 +79,7 @@ summary{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem}
 .state.reviewed,.state.pending{background:#fff3c4;border-color:#b68a00}.state.reviewed .mark,.state.pending .mark{background:#f4c21f;color:var(--ink)}
 .state.local{background:var(--sheet);border-color:#997a83;border-style:dashed;color:var(--muted)}.state.local .mark{border:2px dashed #997a83;width:1.15rem;height:1.15rem;margin:.15rem}
 .state-note{color:var(--muted)}
+.send-check{margin:0 0 1rem;padding:.9rem 1rem;background:#fff3c4;border:1px solid #b68a00;border-radius:12px}.send-check h3{margin:0 0 .35rem;font-size:1.1rem}.send-check .actions{margin-top:.7rem}
 #shared{margin-top:1.6rem;padding-top:1.2rem;border-top:2px solid var(--line)}
 #shared>p{margin:.45rem 0 .8rem}
 #shared h3{margin:.2rem 0 .1rem;font-size:1.1rem}

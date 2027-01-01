@@ -961,6 +961,56 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    {drafts:'0',empty:true,items:19,applied:18});
   await send('Target.disposeBrowserContext',{browserContextId});
   assert.equal(await evaluate("document.querySelector('#draft-count').textContent"),'11','A másik tároló nem érinti az első böngésző kéréseit');
+  // GitHub-űrlap: csak a be nem küldött kérések; megnyitás vagy megszakítás nem beküldés, a saját jelölés igen.
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate("document.addEventListener('click',e=>{if(e.target.closest('a[target=_blank]'))e.preventDefault()});document.getElementById('show-drafts').click();true");
+  const sendInfo=()=>evaluate(`(()=>{const all=document.getElementById('all-actions'),link=all.querySelector('a.primary');
+   const body=link&&new URL(link.href).searchParams.get('body');
+   return {head:all.querySelector('strong')?.textContent,blocks:body?adminIssueBlocks(body).length:0,alma:!!body&&adminIssueBlocks(body).includes(adminBlock(JSON.parse(localStorage.getItem('kapiliget-admin.requests.v1')).find(r=>r.id==='issue1-alma'))),
+    helyi:!!body&&adminIssueBlocks(body).includes(adminBlock(JSON.parse(localStorage.getItem('kapiliget-admin.requests.v1')).find(r=>r.id==='helyi-alma'))),rantott:!!body&&body.includes('Rántott hús'),
+    title:link&&new URL(link.href).searchParams.get('title'),check:!document.getElementById('send-check').hidden,
+    self:document.querySelectorAll('#draft-list .state.pending').length,local:document.querySelectorAll('#draft-list .state.local').length,
+    rowLinks:document.querySelectorAll('#draft-list a.primary').length,sent:(()=>{try{return JSON.parse(localStorage.getItem('kapiliget-admin.sent.v1')||'[]').length}catch{return -1}})()}})()`);
+  assert.deepEqual(await sendInfo(),{head:'Beküldésre vár: 9 kérés',blocks:9,alma:false,helyi:true,rantott:false,title:'Kapi-liget javaslatok (9)',check:false,self:0,local:9,rowLinks:9,sent:0});
+  await evaluate("document.querySelector('#all-actions a.primary').click();true");
+  assert.equal((await sendInfo()).check,true);
+  await evaluate("document.getElementById('send-check').scrollIntoView({block:'center'});true");
+  await screenshot('bekuldes-kerdes');
+  await evaluate("document.getElementById('send-no').click();true");
+  assert.deepEqual(await sendInfo(),{head:'Beküldésre vár: 9 kérés',blocks:9,alma:false,helyi:true,rantott:false,title:'Kapi-liget javaslatok (9)',check:false,self:0,local:9,rowLinks:9,sent:0},'megszakított beküldés');
+  // Egyenként: egy kérés saját jelölése csak azt veszi ki a csomagból.
+  await evaluate("[...document.querySelectorAll('#draft-list li')].find(li=>li.querySelector('.state.local')).querySelector('details').open=true;[...document.querySelectorAll('#draft-list button')].find(b=>b.textContent==='Beküldöttnek jelölöm').click();true");
+  assert.deepEqual(await sendInfo(),{head:'Beküldésre vár: 8 kérés',blocks:8,alma:false,helyi:true,rantott:false,title:'Kapi-liget javaslatok (8)',check:false,self:1,local:8,rowLinks:8,sent:1});
+  await evaluate("document.querySelector('#all-actions a.primary').click();document.getElementById('send-yes').click();true");
+  const done=await sendInfo();
+  assert.deepEqual(done,{head:'Nincs beküldésre váró kérés',blocks:0,alma:false,helyi:false,rantott:false,title:null,check:false,self:9,local:0,rowLinks:0,sent:9});
+  assert.equal(await evaluate("[...document.querySelectorAll('#all-actions button')].map(b=>b.textContent).join()"),'JSON letöltése');
+  await evaluate("document.querySelector('#draft-list .state.pending').closest('details').open=true;document.getElementById('all-actions').scrollIntoView();true");
+  await screenshot('bekuldes-kesz');
+  // Saját jelölés visszavonása, majd beküldés után szerkesztett változat: mindkettő újra beküldendő.
+  await evaluate("[...document.querySelectorAll('#draft-list button')].find(b=>b.textContent==='Mégsem küldtem be').click();true");
+  assert.equal((await sendInfo()).blocks,1);
+  await evaluate(`(()=>{const key='kapiliget-admin.requests.v1',list=JSON.parse(localStorage.getItem(key));
+   const row=list.find(r=>r.id==='helyi-alma');row.note='Beküldés után pontosítva';localStorage.setItem(key,JSON.stringify(list));return true})()`);
+  const relogin=async()=>{
+   await call('Page.reload');
+   await new Promise(r=>setTimeout(r,300));await ready("document.readyState==='complete' && !!document.querySelector('#pin') && !document.querySelector('#pin-form').hidden");
+   await evaluate("document.querySelector('#pin').value='987654';document.querySelector('#pin-form').requestSubmit()");
+   await ready("!document.querySelector('#desk').hidden && document.querySelector('#draft-count').textContent==='11'");
+   await evaluate("document.addEventListener('click',e=>{if(e.target.closest('a[target=_blank]'))e.preventDefault()});document.getElementById('show-drafts').click();true");
+  };
+  await relogin();
+  const after=await sendInfo();
+  assert.ok(after.blocks===2&&after.helyi&&!after.alma&&after.self===7&&after.sent===8,JSON.stringify(after));
+  // Sérült jelöléslista: figyelmeztet, nem írja felül, minden nem rögzített kérés beküldendőnek látszik.
+  await evaluate("localStorage.setItem('kapiliget-admin.sent.v1','{sérült');true");
+  await relogin();
+  assert.ok(await evaluate("document.querySelector('#all-actions .error').textContent.includes('nem olvashatók')"));
+  assert.equal((await sendInfo()).blocks,9);
+  await evaluate("[...document.querySelectorAll('#draft-list button')].find(b=>b.textContent==='Beküldöttnek jelölöm').click();true");
+  assert.equal(await evaluate("localStorage.getItem('kapiliget-admin.sent.v1')"),'{sérült');
+  await evaluate("localStorage.removeItem('kapiliget-admin.sent.v1');true");
+  await relogin();
   // Egészséges ételek: zöld kép háttér és mosolygó jel, szöveges besorolás, külön szűrő a keresővel és kategóriával együtt.
   const healthView=(search,category,health)=>evaluate(`(()=>{const q=id=>document.getElementById(id);q('show-catalog').click();
    q('search').value=${JSON.stringify(search)};q('category').value=${JSON.stringify(category)};q('health').value=${JSON.stringify(health)};

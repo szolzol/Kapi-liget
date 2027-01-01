@@ -6,7 +6,7 @@ const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup
  ';return {FOODS,kinds,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const adminCatalog=require('../dev/admin-catalog.cjs')();
-const admin=Function('ADMIN_CATALOG','FOODS',src('admin-model.js')+';return {adminIssueBlocks,adminBlock,adminStatusOf,validAdminStatus,adminStates,adminKinds,adminStorage,adminChanges,adminLines,adminText,adminIssueUrl,adminSearch,parseAdminField,validAdminRequest}')(adminCatalog,JSON.parse(src('foods.json')));
+const admin=Function('ADMIN_CATALOG','FOODS',src('admin-model.js')+';return {adminIssueBlocks,adminBlock,adminSubmission,adminUnsent,validAdminSent,adminStatusOf,validAdminStatus,adminStates,adminKinds,adminStorage,adminChanges,adminLines,adminText,adminIssueUrl,adminSearch,parseAdminField,validAdminRequest}')(adminCatalog,JSON.parse(src('foods.json')));
 test('Az admin ismeri a teljes gyári ételsémát, és a játék szerinti alapértékeket mutatja',()=>{
  const food=admin.adminKinds.food;
  assert.deepEqual(new Set(['id',...food.fields.map(([key])=>key)]),new Set(FOODS.flatMap(Object.keys)));
@@ -94,6 +94,33 @@ test('Kincs-, tanulási és általános kérés a játék egységével, régi é
  assert.equal(admin.validAdminRequest({...treasure,action:'bug'}),false);
  assert.equal(admin.validAdminRequest({...added,before:swim}),false);
  assert.equal(admin.validAdminRequest({...general,after:{area:'Napló'}}),false)
+});
+test('GitHub-űrlapra csak a be nem küldött kérés kerül: közös állapot vagy saját jelölés szűr, az űrlap megnyitása nem',()=>{
+ const status=JSON.parse(src('admin-status.json'));
+ const before={...adminCatalog.treasures.find(t=>t.id===46)};delete before.retired;
+ const mk=(id,after,note='')=>({id,kind:'treasure',action:'edit',before,after:{...before,...after},note});
+ const fresh=mk('f',{price:1}),mine=mk('m',{price:2}),edited=mk('e',{price:2},'Mégis más');
+ const bug={id:'b',kind:'general',action:'bug',before:null,after:{title:'Elcsúszik',area:'Napló',text:'Sor'},note:''};
+ const [issue1]=status.issues[0].items;
+ const shared=status.issues[0].items.map(item=>item.text);
+ assert.ok(admin.validAdminSent([]));
+ assert.ok(!admin.validAdminSent([{text:'x'}]));
+ assert.ok(!admin.validAdminSent({}));
+ const sent=[{text:admin.adminBlock(mine),at:'2025-01-02T10:00:00.000Z'}];
+ assert.ok(admin.validAdminSent(sent));
+ // Régi piszkozat, amely az #1-ben szerepelt: a szövege alapján közösen beküldöttnek számít.
+ const old={id:'o',kind:'food',action:'add',before:null,after:{name:'Rántott sajt',group:'Házi receptek'},note:''};
+ assert.ok(shared.includes(admin.adminBlock(old)));
+ assert.equal(admin.adminSubmission(old,status,[]).source,'shared');
+ assert.equal(admin.adminSubmission(mine,status,sent).source,'self');
+ assert.equal(admin.adminSubmission(fresh,status,sent),null);
+ assert.equal(admin.adminSubmission(edited,status,sent),null,'beküldés után szerkesztett változat újra beküldendő');
+ const unsent=admin.adminUnsent([old,fresh,mine,edited,bug],status,sent);
+ assert.deepEqual(unsent.map(r=>r.id),['f','e','b']);
+ const body=new URL(admin.adminIssueUrl(unsent)).searchParams.get('body');
+ assert.deepEqual(admin.adminIssueBlocks(body),unsent.map(admin.adminBlock));
+ assert.ok(!body.includes('Rántott sajt'));
+ assert.ok(issue1);
 });
 test('Beküldött kérés állapota: pontos szövegpárosítás, az #1 issue 19 régi piszkozata felismerhető',()=>{
  const status=JSON.parse(src('admin-status.json'));

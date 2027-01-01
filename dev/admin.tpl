@@ -75,7 +75,12 @@ FORM: Általános, étel-, kincs- és tanulási kérések külön fülön, fóku
   </section>
   <section id="drafts" class="sheet" hidden aria-labelledby="drafts-title">
    <h2 id="drafts-title">Mentett kérések</h2>
-   <p class="muted">A kérések itt maradnak, amíg nem törlöd őket. A GitHub-link csak kitölti az űrlapot. Beküldéshez jelentkezz be a GitHubon, és küldd el kézzel. Ne adj meg személyes adatot vagy PIN-t.</p>
+   <p class="muted">A kérések itt maradnak, amíg nem törlöd őket. A GitHub-űrlapra és a másolt szövegbe csak a még be nem küldött kérések kerülnek. A link csak kitölti az űrlapot: jelentkezz be a GitHubon, küldd el kézzel, majd itt jelöld beküldöttnek. Ne adj meg személyes adatot vagy PIN-t.</p>
+   <div id="send-check" class="send-check" role="region" aria-labelledby="send-check-title" hidden>
+    <h3 id="send-check-title">Beküldted a GitHubon?</h3>
+    <p id="send-check-text"></p>
+    <div class="actions"><button type="button" class="primary" id="send-yes">Igen, beküldtem</button><button type="button" id="send-no">Nem küldtem be</button></div>
+   </div>
    <div class="actions" id="all-actions"></div>
    <p id="empty-drafts" class="muted">Még nincs kérés. Jelezz egy hibát, vagy válassz egy ételt, kincset vagy tanulást.</p>
    <ul class="rows" id="draft-list"></ul>
