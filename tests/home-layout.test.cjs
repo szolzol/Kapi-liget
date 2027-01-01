@@ -487,7 +487,7 @@ test(liveCheatUrl?'Csalókódok az éles oldalon, mobil érintéssel':'Mobil elr
    const fit=await evaluate(`(()=>{draw();const badge=document.querySelector('.activityBadge').getBoundingClientRect(),nav=document.querySelector('nav').getBoundingClientRect(),last=document.querySelector('.home').lastElementChild.getBoundingClientRect();return {width:document.documentElement.scrollWidth,badgeFits:badge.left>=0&&badge.right<=innerWidth,bottom:last.bottom,nav:nav.top}})()`);
    assert.ok(fit.width<=width&&fit.badgeFits&&fit.bottom<=fit.nav+1,width+'×'+height+' px fogmosás');
   }
-  for(const width of [320,390,430])for(const height of [568,640,700,780]){
+  for(const width of [320,360,390,430,460,499])for(const height of [568,640,700,780]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
    const errors=await evaluate(`(()=>{
     data=startState();data.schedule.sleepEnabled=false;day=today();meal=0;entryMeal=meal;tab='home';me().pet='Mazsolka';
