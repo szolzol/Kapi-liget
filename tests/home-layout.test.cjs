@@ -828,7 +828,7 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await evaluate("q('type-bug').click();q('request-form').requestSubmit()");
   await ready("q('draft-count').textContent==='3'");
   assert.equal(await evaluate("!q('drafts').hidden && q('general').hidden && q('show-drafts').getAttribute('aria-pressed')==='true' && q('draft-list').children.length===3"),true);
-  assert.match(await evaluate("q('draft-list').querySelector('summary').textContent"),/^Általános · Hibajelzés: Elcsúszik a naplógomb$/);
+  assert.match(await evaluate("q('draft-list').querySelector('summary > span:last-child').textContent"),/^Általános · Hibajelzés: Elcsúszik a naplógomb$/);
   assert.match(await evaluate("new URL(q('draft-list').querySelector('a').href).searchParams.get('body')"),/Leírás: Megnyitom a naplót\.\n    A gomb kilóg\./);
   // Kincs: a valódi katalógusból választott elem ára és animációja.
   await evaluate("q('show-items').click();q('items-treasure').click();set('item-search','esőkabát')");
@@ -905,7 +905,63 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await call('Page.reload');
   await ready("document.readyState==='complete' && document.querySelector('#desk')?.hidden && !document.querySelector('#pin-form').hidden");
   await evaluate("document.querySelector('#pin').value='987654';document.querySelector('#pin-form').requestSubmit()");
-  await ready("!document.querySelector('#desk').hidden && document.querySelector('#draft-count').textContent==='8'")
+  await ready("!document.querySelector('#desk').hidden && document.querySelector('#draft-count').textContent==='8'");
+  // Közös állapot: az #1-ben beküldött piszkozatok jelölést kapnak, a módosított és a csak helyi kérés nem.
+  await evaluate(`(()=>{const key='kapiliget-admin.requests.v1',list=JSON.parse(localStorage.getItem(key));
+   const {retired,...alma}={...ADMIN_CATALOG.treasures.find(t=>t.id===66),price:5};
+   list.push({id:'issue1-alma',kind:'treasure',action:'edit',before:alma,after:{...alma,price:2},note:''},
+    {id:'issue1-rantott',kind:'food',action:'add',before:null,after:{name:'Rántott hús',group:'Hús, hal és tojás'},note:''},
+    {id:'helyi-alma',kind:'treasure',action:'edit',before:alma,after:{...alma,price:1},note:''});
+   localStorage.setItem(key,JSON.stringify(list));return true})()`);
+  await call('Page.reload');
+  await new Promise(r=>setTimeout(r,300));await ready("document.readyState==='complete' && !!document.querySelector('#pin') && !document.querySelector('#pin-form').hidden");
+  await evaluate("document.querySelector('#pin').value='987654';document.querySelector('#pin-form').requestSubmit()");
+  await ready("!document.querySelector('#desk').hidden && document.querySelector('#draft-count').textContent==='11'");
+  await evaluate("document.getElementById('show-drafts').click();true");
+  const badges=()=>evaluate(`([...document.querySelectorAll('#draft-list > li')].map(li=>{
+   const s=li.querySelector('summary');return [s.querySelector(':scope > span:last-child').textContent+'|'+li.querySelector('.state-note').textContent.slice(0,40),s.querySelector('.state').className]}))`);
+  const marked=await badges(),having=state=>marked.filter(([,c])=>c===state).map(([k])=>k);
+  assert.deepEqual(having('state applied'),['Kincs · Módosítás: Alma|A kérés bekerült a játékba. Beküldve: #1'],JSON.stringify(marked));
+  assert.deepEqual(having('state reviewed'),['Étel · Felvétel: Rántott hús|A fejlesztő átnézte, de nem így került a'],JSON.stringify(marked));
+  assert.equal(having('state local').length,9,JSON.stringify(marked));
+  assert.deepEqual(await evaluate(`(()=>{const b=stateBadge('pending');return [b.className,b.querySelector('.mark').textContent,b.textContent]})()`),['state pending','?','?Pending']);
+  const sharedInfo=()=>evaluate(`({issues:[...document.querySelectorAll('#shared-list > li h3 a')].map(a=>a.textContent+' '+a.href),
+   items:document.querySelectorAll('#shared-list .shared-items > li').length,
+   applied:document.querySelectorAll('#shared-list .state.applied').length,reviewed:document.querySelectorAll('#shared-list .state.reviewed').length,
+   summary:document.querySelector('#shared-list > li > p').textContent,visible:!document.querySelector('#shared').closest('[hidden]'),wide:document.documentElement.scrollWidth>innerWidth})`);
+  const expectedShared={issues:['#1 Kapi-liget javaslatok (19) https://github.com/szolzol/Kapi-liget/issues/1'],items:19,applied:18,reviewed:1,
+   summary:'19 tétel: 18 átvezetve, 1 átnézve, nem átvezetve, 0 pending.',visible:true,wide:false};
+  for(const width of [320,390]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
+   assert.deepEqual(await sharedInfo(),expectedShared,width+' px');
+  }
+  await evaluate("document.querySelector('#draft-list details').open=true;document.querySelector('#shared-list details').open=true;document.querySelector('#draft-list').scrollIntoView();true");
+  await screenshot('allapot-kerések');
+  await evaluate("document.querySelector('#shared').scrollIntoView();true");
+  await screenshot('allapot-kozos');
+  // Másik böngészőtároló (másik eszköz): saját PIN, nincs helyi kérés, a közös állapot ugyanaz.
+  const {browserContextId}=await send('Target.createBrowserContext');
+  const otherTarget=await send("Target.createTarget",{url:"about:blank",browserContextId});
+  const otherSession=(await send('Target.attachToTarget',{targetId:otherTarget.targetId,flatten:true})).sessionId;
+  const otherEval=async expression=>{
+   const result=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},otherSession);
+   if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);
+   return result.result.value
+  };
+  await send('Page.enable',{},otherSession);
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true},otherSession);
+  await send('Page.navigate',{url:adminUrl},otherSession);
+  for(let i=0;i<100&&!await otherEval("!!document.querySelector('#pin-form') && !document.querySelector('#pin-form').hidden").catch(()=>false);i++)await new Promise(r=>setTimeout(r,50));
+  assert.equal(await otherEval("localStorage.length"),0);
+  await otherEval("document.querySelector('#pin').value='13579';document.querySelector('#confirm-pin').value='13579';document.querySelector('#pin-form').requestSubmit();true");
+  for(let i=0;i<100&&await otherEval("document.querySelector('#desk').hidden");i++)await new Promise(r=>setTimeout(r,50));
+  await otherEval("document.getElementById('show-drafts').click();true");
+  assert.deepEqual(await otherEval(`({drafts:document.querySelector('#draft-count').textContent,empty:!document.querySelector('#empty-drafts').hidden,
+   items:document.querySelectorAll('#shared-list .shared-items > li').length,applied:document.querySelectorAll('#shared-list .state.applied').length})`),
+   {drafts:'0',empty:true,items:19,applied:18});
+  await send('Target.disposeBrowserContext',{browserContextId});
+  assert.equal(await evaluate("document.querySelector('#draft-count').textContent"),'11','A másik tároló nem érinti az első böngésző kéréseit');
+  assert.equal(await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('kapiliget.')))"),gameState)
  }finally{
   ws?.close();proc.kill('SIGTERM');
   if(proc.exitCode===null&&proc.signalCode===null)await once(proc,'exit');

@@ -1,0 +1,98 @@
+{
+ "version": 1,
+ "issues": [
+  {
+   "number": 1,
+   "title": "Kapi-liget javaslatok (19)",
+   "items": [
+    {
+     "text": "Étel · Felvétel: Húsgolyó (IKEA)\nNév: Húsgolyó (IKEA)\nKategória: Hús, hal és tojás",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Felvétel: Rántott sajt\nNév: Rántott sajt\nKategória: Házi receptek",
+     "state": "applied",
+     "note": "A meglévő Rántott sajt átkerült a Házi receptek közé; nem lett belőle második tétel."
+    },
+    {
+     "text": "Kincs · Felvétel: Öltöny\nNév: Öltöny\nKincsfajta: Ruhák\nÁr (csillag): 5 csillag",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Felvétel: Rántott hús\nNév: Rántott hús\nKategória: Hús, hal és tojás",
+     "state": "reviewed",
+     "note": "Már szerepelt a Hús, hal és tojás csoportban, ezért nem került be második példány."
+    },
+    {
+     "text": "Kincs · Törlés: Vitorlás\nAzonosító: 48\nNév: Vitorlás\nKincsfajta: Extrák\nÁr (csillag): 10 csillag\nKép és animáció: A jelenlegi játékbeli rajz",
+     "state": "applied",
+     "note": "Kivezetve: nem vehető meg, de akinek megvan, megtartja."
+    },
+    {
+     "text": "Kincs · Törlés: Telefon\nAzonosító: 91\nNév: Telefon\nKincsfajta: Extrák\nÁr (csillag): 10 csillag\nKép és animáció: A jelenlegi játékbeli rajz",
+     "state": "applied",
+     "note": "Kivezetve: nem vehető meg, de akinek megvan, megtartja."
+    },
+    {
+     "text": "Kincs · Módosítás: Építőkockák\nAzonosító: 46\nÁr (csillag): 9 csillag → 3 csillag",
+     "state": "applied"
+    },
+    {
+     "text": "Kincs · Módosítás: Alma\nAzonosító: 66\nÁr (csillag): 5 csillag → 2 csillag",
+     "state": "applied"
+    },
+    {
+     "text": "Kincs · Módosítás: Téli pulóver\nAzonosító: 12\nÁr (csillag): 9 csillag → 3 csillag",
+     "state": "applied"
+    },
+    {
+     "text": "Tanulás · Módosítás: Gólöröm\nAzonosító: goalcelebrate\nNév: Góljöröm → Gólöröm",
+     "state": "applied"
+    },
+    {
+     "text": "Kincs · Módosítás: Pillangó\nAzonosító: 80\nÁr (csillag): 6 csillag → 4 csillag",
+     "state": "applied"
+    },
+    {
+     "text": "Kincs · Törlés: AI-sapka\nAzonosító: 96\nNév: AI-sapka\nKincsfajta: Sapkák\nÁr (csillag): 10 csillag\nKép és animáció: A jelenlegi játékbeli rajz",
+     "state": "applied",
+     "note": "Kivezetve: nem vehető meg, de akinek megvan, megtartja."
+    },
+    {
+     "text": "Kincs · Törlés: Laptop\nAzonosító: 92\nNév: Laptop\nKincsfajta: Extrák\nÁr (csillag): 13 csillag\nKép és animáció: A jelenlegi játékbeli rajz",
+     "state": "applied",
+     "note": "Kivezetve: nem vehető meg, de akinek megvan, megtartja."
+    },
+    {
+     "text": "Kincs · Törlés: Ugró béka\nAzonosító: 58\nNév: Ugró béka\nKincsfajta: Extrák\nÁr (csillag): 10 csillag\nKép és animáció: A jelenlegi játékbeli rajz",
+     "state": "applied",
+     "note": "Kivezetve: nem vehető meg, de akinek megvan, megtartja."
+    },
+    {
+     "text": "Kincs · Törlés: Tablet\nAzonosító: 94\nNév: Tablet\nKincsfajta: Extrák\nÁr (csillag): 13 csillag\nKép és animáció: A jelenlegi játékbeli rajz",
+     "state": "applied",
+     "note": "Kivezetve: nem vehető meg, de akinek megvan, megtartja."
+    },
+    {
+     "text": "Kincs · Törlés: Számítógép\nAzonosító: 93\nNév: Számítógép\nKincsfajta: Extrák\nÁr (csillag): 14 csillag\nKép és animáció: A jelenlegi játékbeli rajz",
+     "state": "applied",
+     "note": "Kivezetve: nem vehető meg, de akinek megvan, megtartja."
+    },
+    {
+     "text": "Kincs · Törlés: Focimez\nAzonosító: 6\nNév: Focimez\nKincsfajta: Ruhák\nÁr (csillag): 11 csillag\nKép és animáció: A jelenlegi játékbeli rajz",
+     "state": "applied",
+     "note": "Kivezetve: nem vehető meg, de akinek megvan, megtartja."
+    },
+    {
+     "text": "Kincs · Módosítás: Csíkos focimez\nAzonosító: 86\nNév: 2-es zöld-fehér csíkos focimez → Csíkos focimez\nÁr (csillag): 10 csillag → 4 csillag",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Törlés: Barna zsemle\nAzonosító: c156\nNév: Barna zsemle\nKategória: Gabonák és köretek\nEgészséges (a játékban jutalmazható): Igen\nEnergia (kcal / 100 g vagy ml): 267,86\nFehérje (g / 100 g vagy ml): 7,14\nZöldség és gyümölcs aránya (0–1): 0\nAdag egysége: db\nEgy adag tömege vagy térfogata: 28\nAlapegység: g\nForráskód: ca\nReferenciaadag (mennyiség, kcal, fehérje): [28,75,2]\nAlapból rejtett (történeti tétel): Nem\nKép azonosítója: c156\nKorábbi képjel: 🥯",
+     "state": "applied",
+     "note": "Új választásnál rejtett; a régi naplóbejegyzések és a családi módosítás megmarad."
+    }
+   ]
+  }
+ ]
+}

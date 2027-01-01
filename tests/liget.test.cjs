@@ -6,7 +6,7 @@ const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup
  ';return {FOODS,kinds,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const adminCatalog=require('../dev/admin-catalog.cjs')();
-const admin=Function('ADMIN_CATALOG','FOODS',src('admin-model.js')+';return {adminKinds,adminStorage,adminChanges,adminLines,adminText,adminIssueUrl,adminSearch,parseAdminField,validAdminRequest}')(adminCatalog,JSON.parse(src('foods.json')));
+const admin=Function('ADMIN_CATALOG','FOODS',src('admin-model.js')+';return {adminIssueBlocks,adminBlock,adminStatusOf,validAdminStatus,adminStates,adminKinds,adminStorage,adminChanges,adminLines,adminText,adminIssueUrl,adminSearch,parseAdminField,validAdminRequest}')(adminCatalog,JSON.parse(src('foods.json')));
 test('Az admin ismeri a teljes gyári ételsémát, és a játék szerinti alapértékeket mutatja',()=>{
  const food=admin.adminKinds.food;
  assert.deepEqual(new Set(['id',...food.fields.map(([key])=>key)]),new Set(FOODS.flatMap(Object.keys)));
@@ -94,6 +94,68 @@ test('Kincs-, tanulási és általános kérés a játék egységével, régi é
  assert.equal(admin.validAdminRequest({...treasure,action:'bug'}),false);
  assert.equal(admin.validAdminRequest({...added,before:swim}),false);
  assert.equal(admin.validAdminRequest({...general,after:{area:'Napló'}}),false)
+});
+test('Beküldött kérés állapota: pontos szövegpárosítás, az #1 issue 19 régi piszkozata felismerhető',()=>{
+ const status=JSON.parse(src('admin-status.json'));
+ assert.ok(admin.validAdminStatus(status));
+ const T=(id,over={})=>({...adminCatalog.treasures.find(t=>t.id===id),...over});
+ const plain=item=>{const {retired,...rest}=item;return rest};
+ const add=(kind,after)=>({id:'a'+kind+after.name,kind,action:'add',before:null,after,note:''});
+ const rm=(kind,before)=>({id:'r'+before.id,kind,action:'remove',before,after:null,note:''});
+ const ed=(kind,before,changes)=>({id:'e'+before.id,kind,action:'edit',before,after:{...before,...changes},note:''});
+ const bun={...JSON.parse(src('foods.json')).find(f=>f.id==='c156')};delete bun.replaced;
+ const goal={...adminCatalog.activities.find(a=>a.id==='goalcelebrate'),name:'Góljöröm'};
+ // Az #1 beküldésekor mentett piszkozatok (akkori árak és nevek) a helyi tárolóban.
+ const old=[add('food',{name:'Húsgolyó (IKEA)',group:'Hús, hal és tojás'}),add('food',{name:'Rántott sajt',group:'Házi receptek'}),
+  add('treasure',{name:'Öltöny',group:0,price:5}),add('food',{name:'Rántott hús',group:'Hús, hal és tojás'}),
+  rm('treasure',plain(T(48))),rm('treasure',plain(T(91))),ed('treasure',plain(T(46,{price:9})),{price:3}),ed('treasure',plain(T(66,{price:5})),{price:2}),
+  ed('treasure',plain(T(12,{price:9})),{price:3}),ed('activity',goal,{name:'Gólöröm'}),ed('treasure',plain(T(80,{price:6})),{price:4}),
+  rm('treasure',plain(T(96))),rm('treasure',plain(T(92))),rm('treasure',plain(T(58))),rm('treasure',plain(T(94))),rm('treasure',plain(T(93))),
+  rm('treasure',plain(T(6))),ed('treasure',plain(T(86,{name:'2-es zöld-fehér csíkos focimez',price:10})),{name:'Csíkos focimez',price:4}),rm('food',bun)];
+ assert.ok(old.every(admin.validAdminRequest));
+ const issue=status.issues.find(i=>i.number===1);
+ assert.equal(issue.items.length,19);
+ assert.deepEqual(old.map(r=>admin.adminStatusOf(r,status)?.state),issue.items.map(i=>i.state));
+ assert.deepEqual(issue.items.map(i=>i.state).filter(x=>x!=='applied'),['reviewed']);
+ assert.match(admin.adminStatusOf(old[3],status).note,/Már szerepelt/);
+ // Beküldés után szerkesztett vagy csak helyben mentett kérés nem kap állapotot.
+ assert.equal(admin.adminStatusOf({...old[7],note:'Mégis 1 csillag'},status),null);
+ assert.equal(admin.adminStatusOf(ed('treasure',plain(T(66,{price:5})),{price:1}),status),null);
+ // Oda-vissza: az issue-szövegből ugyanazok a blokkok jönnek vissza, a megjegyzés belső üres sorával is.
+ const bug={id:'b',kind:'general',action:'bug',before:null,after:{title:'Elcsúszik',area:'Napló',text:'Első sor\n\nKincsek · nem új blokk'},note:''};
+ const list=[bug,old[7],{...old[18],note:'Első bekezdés\n\nMásodik bekezdés'}];
+ const body=new URL(admin.adminIssueUrl(list)).searchParams.get('body');
+ assert.deepEqual(admin.adminIssueBlocks(body),list.map(admin.adminBlock));
+ assert.deepEqual(admin.adminIssueBlocks(body.replaceAll('\n','\r\n')),list.map(admin.adminBlock));
+ assert.deepEqual(admin.adminIssueBlocks('Kézzel írt issue'),[]);
+ // A későbbi rögzítés felülírja a korábbit, és hibás állapot nem érvényes.
+ const twice={version:1,issues:[{number:2,title:'A',items:[{text:admin.adminBlock(bug),state:'pending'}]},{number:3,title:'B',items:[{text:admin.adminBlock(bug),state:'applied'}]}]};
+ assert.deepEqual(admin.adminStatusOf(bug,twice),{text:admin.adminBlock(bug),state:'applied',issue:3});
+ assert.equal(admin.validAdminStatus({version:1,issues:[{number:4,title:'C',items:[{text:'x',state:'kész'}]}]}),false)
+});
+test('A fejlesztői állapotszkript pendingként importál, és tételenként rögzít',()=>{
+ const os=require('node:os'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'kapi-status-')),file=path.join(dir,'status.json'),bodyFile=path.join(dir,'body.txt');
+ fs.writeFileSync(file,'{"version":1,"issues":[]}');
+ const req=(name,price)=>({id:name,kind:'treasure',action:'add',before:null,after:{name,group:1,price},note:''});
+ fs.writeFileSync(bodyFile,new URL(admin.adminIssueUrl([req('Próbakincs',4),req('Másik kincs',6)])).searchParams.get('body'));
+ const before=process.env.KAPI_ADMIN_STATUS,log=console.log;process.env.KAPI_ADMIN_STATUS=file;console.log=()=>{};
+ try{
+  delete require.cache[require.resolve('../dev/admin-status.cjs')];
+  const {run}=require('../dev/admin-status.cjs');
+  run(['import','7','--file',bodyFile,'--title','Próba']);
+  run(['import','7','--file',bodyFile,'--title','Próba']);
+  let saved=JSON.parse(fs.readFileSync(file,'utf8'));
+  assert.deepEqual(saved.issues[0].items.map(i=>i.state),['pending','pending']);
+  run(['set','7','2','reviewed','--note','Már van hasonló']);
+  saved=JSON.parse(fs.readFileSync(file,'utf8'));
+  assert.deepEqual(saved.issues[0].items.map(i=>[i.state,i.note]),[['pending',undefined],['reviewed','Már van hasonló']]);
+  assert.equal(admin.adminStatusOf(req('Másik kincs',6),saved).state,'reviewed');
+  assert.throws(()=>run(['set','7','3','applied']),/Érvénytelen sorszám/);
+  assert.throws(()=>run(['set','7','1','kész']),/Állapot/)
+ }finally{
+  console.log=log;if(before===undefined)delete process.env.KAPI_ADMIN_STATUS;else process.env.KAPI_ADMIN_STATUS=before;
+  fs.rmSync(dir,{recursive:true,force:true})
+ }
 });
 test('A Pages és a helyi admin útvonalat a játék service workere nem kezeli',()=>{
  for(const scope of ['http://localhost:5500/','https://szolzol.github.io/Kapi-liget/']){

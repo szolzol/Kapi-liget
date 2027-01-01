@@ -215,6 +215,16 @@ async function main(){
    await evaluate(`(async()=>{const q=id=>document.getElementById(id);q('show-items').click();q('items-treasure').click();q('item-group').value='4';q('item-group').dispatchEvent(new Event('change'));q('items-title').scrollIntoView();await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})));return true})()`);
    await sleep(400);
    screenshot(`android-admin-kepek-${suffix}.png`);
+   const shared=await evaluate(`(async()=>{const q=id=>document.getElementById(id);q('show-drafts').click();
+    const first=q('shared-list').querySelector('.shared-items details');first.open=true;q('shared-list').scrollIntoView();
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    return {issue:q('shared-list').querySelector('h3 a')?.textContent,items:q('shared-list').querySelectorAll('.shared-items > li').length,
+     applied:q('shared-list').querySelectorAll('.state.applied').length,reviewed:q('shared-list').querySelectorAll('.state.reviewed').length,
+     fits:document.documentElement.scrollWidth===innerWidth,mark:getComputedStyle(q('shared-list').querySelector('.state.applied .mark')).backgroundColor}})()`);
+   assert.deepEqual(shared,{issue:'#1 Kapi-liget javaslatok (19)',items:19,applied:18,reviewed:1,fits:true,mark:'rgb(47, 125, 53)'});
+   await sleep(300);
+   screenshot(`android-admin-allapot-${suffix}.png`);
+   console.log(`Android Chrome · ${mode} · közös kérésállapot: 19 tétel, 18 átvezetve, 1 átnézve`);
    await evaluate('location.assign('+JSON.stringify(admin)+');true');
    await until(()=>evaluate("document.readyState==='complete' && location.href==="+JSON.stringify(admin)+" && !!document.querySelector('#pin-form')"),'Az /admin/ cím nem érhető el.');
    console.log(`Android Chrome · ${mode} · /admin és /admin/ · zárolt, nem a PWA gyorsítótárából`)

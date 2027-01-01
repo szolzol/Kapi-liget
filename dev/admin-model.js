@@ -157,11 +157,41 @@ function adminText(requests){
   return lines.join('\n')
  }).join('\n\n')
 }
+// Közös állapot: a fejlesztő a dev/admin-status.json fájlban rögzíti, a build beégeti (ADMIN_STATUS).
+// A párosítás a kérés teljes, beküldött szövegén alapul; egy betű eltérés már nem számít azonos kérésnek.
+const adminIssueHead='Javaslat a Kapi-liget szerkesztőjéből:';
+const adminStates={
+ applied:{label:'Átvezetve',hint:'A kérés bekerült a játékba.',mark:'✓'},
+ reviewed:{label:'Átnézve, nem átvezetve',hint:'A fejlesztő átnézte, de nem így került a játékba.',mark:'–'},
+ pending:{label:'Pending',hint:'Beküldve, átnézésre vár.',mark:'?'}
+};
+function adminNormalizeBlock(text){
+ return String(text).replace(/\r\n?/g,'\n').split('\n').map(line=>line.replace(/^ {4}/,'').trimEnd()).join('\n').replace(/^\n+|\n+$/g,'')
+}
+function adminBlock(request){return adminNormalizeBlock(adminText([request]))}
+function adminIssueBlocks(body){
+ const text=String(body).replace(/\r\n?/g,'\n'),start=text.indexOf(adminIssueHead);
+ if(start<0)return [];
+ // Új blokk csak üres sor után, egy ismert kérésfajta címsorával kezdődik; a megjegyzés belső üres sora nem vág.
+ const titles=Object.values(adminKinds).map(kind=>kind.label).join('|');
+ return text.slice(start+adminIssueHead.length).split(new RegExp(`\\n[ \\t]*\\n(?= {4}(?:${titles}) · )`)).map(adminNormalizeBlock).filter(Boolean)
+}
+function validAdminStatus(status){
+ const text=x=>typeof x==='string'&&x.trim().length>0;
+ return !!status&&status.version===1&&Array.isArray(status.issues)&&status.issues.every(issue=>
+  Number.isInteger(issue.number)&&issue.number>0&&text(issue.title)&&Array.isArray(issue.items)&&issue.items.length>0&&
+  issue.items.every(item=>text(item.text)&&Object.hasOwn(adminStates,item.state)&&(item.note===undefined||text(item.note))))
+}
+function adminStatusOf(request,status){
+ const block=adminBlock(request);let found=null;
+ for(const issue of status.issues)for(const item of issue.items)if(item.text===block)found={...item,issue:issue.number};
+ return found
+}
 function adminIssueUrl(requests){
  if(!requests.length)return null;
  const url=new URL('https://github.com/szolzol/Kapi-liget/issues/new');
  url.searchParams.set('title',requests.length===1?adminTitle(requests[0]):`Kapi-liget javaslatok (${requests.length})`);
- url.searchParams.set('body',`Javaslat a Kapi-liget szerkesztőjéből:\n\n${adminText(requests)}`);
+ url.searchParams.set('body',`${adminIssueHead}\n\n${adminText(requests)}`);
  return url.href.length<=adminUrlLimit?url.href:null
 }
 function validAdminRequest(r){

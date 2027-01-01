@@ -14,8 +14,10 @@ fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'index.html'),html);
 fs.writeFileSync(path.join(out,'.nojekyll'),'');
 const icon=require('./pwa-icon.cjs'),manifest=JSON.parse(src('manifest.json')),worker=src('sw.js');
-const adminCode=catalog+'const ADMIN_CATALOG='+JSON.stringify(require('./admin-catalog.cjs')()).replaceAll('<','\\u003c')+';\n'+modules(['icons','pin','rules','pixel','wardrobe','actor','foodart','admin-model','admin']);
+const adminStatus=JSON.parse(src('admin-status.json'));
+const adminCode=catalog+'const ADMIN_CATALOG='+JSON.stringify(require('./admin-catalog.cjs')()).replaceAll('<','\\u003c')+';\nconst ADMIN_STATUS='+JSON.stringify(adminStatus).replaceAll('<','\\u003c')+';\n'+modules(['icons','pin','rules','pixel','wardrobe','actor','foodart','admin-model','admin']);
 new Function(adminCode);
+if(!Function('ADMIN_CATALOG','FOODS','ADMIN_STATUS',src('admin-model.js')+';return validAdminStatus(ADMIN_STATUS)')(require('./admin-catalog.cjs')(),JSON.parse(src('foods.json')),adminStatus))throw Error('Hibás dev/admin-status.json: futtasd a node dev/admin-status.cjs list parancsot.');
 // A kincshátterek mintái ugyanazokból a játékbeli CSS-szabályokból készülnek.
 const sampleCss=src('styles.css').split('\n').filter(line=>/^(:is\(\.scene,\.stage,\.sample\)|\.bg0\{)/.test(line)).join('\n').replace('__SCENES__',parts.SCENES);
 const adminParts={OFL:parts.OFL.replace(/[ \t]+$/gm,''),CODE:adminCode,STYLE:src('admin.css').replace('__FONT__',parts.FONT)+'\n'+sampleCss,ICON:Buffer.from(icon.svg()).toString('base64')};

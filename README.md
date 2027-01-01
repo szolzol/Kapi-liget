@@ -129,6 +129,33 @@ A [Pages admin aloldalát](https://szolzol.github.io/Kapi-liget/admin/) a játé
 5. A **Kérések** nézetben az egyes javaslatok megnyithatók, szerkeszthetők vagy törölhetők. Egyenként és együtt is kimásolhatók olvasható szövegként, letölthetők JSON-fájlba, vagy GitHub-űrlapra vihetők. A hosszú URL-eket a felület nem nyitja meg: küldd egyenként, vagy illeszd be a másolt szöveget az üres űrlapra.
 6. A GitHub-link előre kitölti az issue címét és leírását a `szolzol/Kapi-liget` tárolóban. A beküldést te fejezed be a GitHubon bejelentkezve. Az admin nem használ tokent, nem törli a helyi kérést beküldéskor, és nem változtatja meg a játék katalógusát, a kincsek árát vagy a tanulások hosszát.
 
+7. A **Kérések** nézet alján a **Beküldött kérések állapota** minden eszközön ugyanazt mutatja, más böngészőben és helyi kérések nélkül is. Minden issue-hoz link, összesítés és tételenkénti jelölés tartozik, a fejlesztő esetleges megjegyzésével.
+
+### Kérésállapotok
+
+| Jel | Felirat | Jelentés |
+| --- | --- | --- |
+| zöld pipa ✓ | Átvezetve | A kérés bekerült a játékba. |
+| sárga vonás – | Átnézve, nem átvezetve | A fejlesztő átnézte, de nem így került be; az indoklás a megjegyzésben olvasható. |
+| sárga kérdőjel ? | Pending | A fejlesztő rögzítette, hogy a kérés beérkezett, de még nem nézte át. |
+| szaggatott kör | Helyi piszkozat | Nincs visszaigazolt beküldés. |
+
+A jelölés nem csak színből áll: a felirat és a jel szövegesen is olvasható. Az állapotot kizárólag a fejlesztő rögzíti a tárolóban lévő `dev/admin-status.json` fájlban, és a következő kiadással minden eszközön megjelenik. Az admin oldal nem kérdezi le a GitHubot, és a GitHub-űrlap megnyitását sem tekinti beküldésnek.
+
+A helyi kérésnél a jelölés csak akkor látszik, ha a szövege **betűre megegyezik** egy beküldött tétellel; nem számít hasonlóság, azonosító vagy cím. Ha egy kérést beküldés után szerkesztesz, az új kérés lesz, és **Helyi piszkozat** marad. A beküldött változat állapota ilyenkor is látszik a közös listában. Az #1 issue 19 tételét ugyanígy rögzítettük: 18 átvezetve, a Rántott hús átnézve, nem átvezetve, mert már szerepelt a katalógusban. Az ellenőrzés szerint a szerkesztő ezekből a kérésekből pontosan az issue szövegét állítja elő, ezért a még meglévő, változatlan #1-es piszkozatok a helyi listában is megkapják a jelölést.
+
+A fejlesztő teendője új issue-nál:
+
+```sh
+node dev/admin-status.cjs import 2                       # az issue minden tétele Pending lesz
+node dev/admin-status.cjs list 2                         # sorszámok
+node dev/admin-status.cjs set 2 1,3 applied              # átvezetve
+node dev/admin-status.cjs set 2 2 reviewed --note "Indoklás"
+node dev/build.cjs                                       # beégetés a docs/admin oldalba
+```
+
+Az `import` a `gh` parancssori eszközzel olvassa az issue-t (vagy `--file törzs.txt --title "Cím"` alapján), és csak a szerkesztő által készített szöveget ismeri fel. Újrafuttatáskor csak az új tételeket veszi fel, a meglévő állapotokat nem írja felül.
+
 A kérések csak az adott böngésző `kapiliget-admin.*` helyi tárhelyén vannak. A korábbi, csak ételes változatban mentett kérések és az admin PIN változatlanul megmaradnak; a JSON-export szerkezete (`version: 1`, `requests`) sem változott, csak új `kind` értékek (`general`, `treasure`, `activity`) és általános kérésnél új `action` értékek (`bug`, `idea`) jelenhetnek meg benne. Nem szinkronizálódnak, és nem részei a játék biztonsági mentésének. A szerkesztő nem olvassa és nem módosítja a szülői PIN-t, a naplókat vagy a családi ételfelülírásokat. Ne írj személyes adatot vagy PIN-t a javaslatokba; a GitHub-issue nyilvános lehet. A webhelyadatok törlése a játékmenetet is érintheti, ezért előtte exportáld a játék mentését és külön az admin kéréseit.
 
 ## Fejlesztés VS Code-ban
@@ -147,7 +174,7 @@ node --test tests/home-layout.test.cjs
 node dev/preview.cjs
 ```
 
-A böngészős teszt telepített Chrome-ot vagy Chromiumot használ; eltérő hely esetén a `CHROME_BIN` környezeti változóval adható meg. Böngésző hiányában a teszt kimarad. Ellenőrzi a játék és az admin mobilos elrendezését, valamint a PIN és a kérések kezelését, a lakat tízkoppintásos belépését, a Vissza a játékba gombot (a `/Kapi-liget/admin` alútvonalon is) és a mentetlen szerkesztés védelmét. A `KAPI_SCREENSHOTS` változóval megadott mappába az adminról is készülnek képek.
+A böngészős teszt telepített Chrome-ot vagy Chromiumot használ; eltérő hely esetén a `CHROME_BIN` környezeti változóval adható meg. Böngésző hiányában a teszt kimarad. Ellenőrzi a játék és az admin mobilos elrendezését, valamint a PIN és a kérések kezelését, a lakat tízkoppintásos belépését, a Vissza a játékba gombot (a `/Kapi-liget/admin` alútvonalon is), a mentetlen szerkesztés védelmét, valamint a kérésállapotokat régi és módosított piszkozattal és egy második, üres böngészőtárolóban is. A `KAPI_SCREENSHOTS` változóval megadott mappába az adminról is készülnek képek.
 
 ### Android-emulátor minden kiadáshoz
 
@@ -173,6 +200,7 @@ Az Android Studio **SDK Manager** alatt telepítsd a Platform-Tools és Android 
 | dev/preview.cjs | Helyi HTTP-előnézet a PWA-erőforrások kiszolgálásával |
 | dev/admin.tpl, dev/admin.css, dev/admin.js, dev/admin-model.js | Külön szerkesztői aloldal; a kérésmodell általános, étel-, kincs- és tanulási kérésfajtát ismer |
 | dev/admin-catalog.cjs | A buildben a játék szabályaiból kinyeri a szerkesztőnek a kincs- és tanuláslistát |
+| dev/admin-status.json, dev/admin-status.cjs | A beküldött kérések közös állapota és a fejlesztői rögzítő szkript |
 | dev/feedback.js | Étkezésjelzés, felolvasandó szöveg, előnézeti állapot és gombikonok |
 | dev/foodart.js | Ételek pixelgrafikái és az ételválasztó ikonjai |
 | dev/voice.js | A hosszú lenyomás felismerése, a normál kattintás elnyomása |

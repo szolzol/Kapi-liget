@@ -355,13 +355,56 @@ function exportActions(requests){
  }
  return actions
 }
+// Közös állapot a buildbe égetett ADMIN_STATUS-ból: minden eszközön ugyanaz, helyi adat nélkül is.
+const sharedStatus=validAdminStatus(ADMIN_STATUS)?ADMIN_STATUS:{version:1,issues:[]};
+const issueLink=number=>`https://github.com/szolzol/Kapi-liget/issues/${number}`;
+function stateBadge(state){
+ const badge=element('span'),mark=element('span',state?adminStates[state].mark:'');
+ badge.className='state '+(state||'local');mark.className='mark';mark.setAttribute('aria-hidden','true');
+ badge.append(mark,state?adminStates[state].label:'Helyi piszkozat');
+ badge.title=state?adminStates[state].hint:'Nincs visszaigazolt beküldés.';
+ return badge
+}
+function statusDetails(found){
+ const box=element('p');box.className='state-note';
+ if(!found){
+  box.textContent='Nincs visszaigazolt beküldés. A GitHub-űrlap megnyitása még nem beküldés; az állapot akkor jelenik meg, amikor a fejlesztő rögzíti. Ha beküldés után módosítod a kérést, az már új kérésnek számít.';
+  return box
+ }
+ const link=element('a',`#${found.issue}`);link.href=issueLink(found.issue);link.target='_blank';link.rel='noopener noreferrer';
+ box.append(`${adminStates[found.state].hint} Beküldve: `,link,found.note?`. Fejlesztői megjegyzés: ${found.note}`:'.');
+ return box
+}
+function renderShared(){
+ const list=byId('shared-list');
+ byId('shared-empty').hidden=sharedStatus.issues.length>0;
+ list.replaceChildren(...[...sharedStatus.issues].reverse().map(issue=>{
+  const row=element('li'),head=element('h3'),link=element('a',`#${issue.number} ${issue.title}`);
+  link.href=issueLink(issue.number);link.target='_blank';link.rel='noopener noreferrer';head.append(link);
+  const count=state=>issue.items.filter(item=>item.state===state).length;
+  const summary=element('p',`${issue.items.length} tétel: ${count('applied')} átvezetve, ${count('reviewed')} átnézve, nem átvezetve, ${count('pending')} pending.`);
+  summary.className='muted';
+  const items=element('ul');items.className='rows shared-items';
+  items.append(...issue.items.map(item=>{
+   const li=element('li'),details=element('details'),title=element('summary');
+   const [first,...rest]=item.text.split('\n');
+   title.append(stateBadge(item.state),element('span',first));details.append(title);
+   const body=element('p',rest.join('\n')||first);body.className='draft-note';details.append(body);
+   if(item.note){const note=element('p',`Fejlesztői megjegyzés: ${item.note}`);note.className='state-note';details.append(note)}
+   li.append(details);return li
+  }));
+  row.append(head,summary,items);return row
+ }))
+}
 function renderDrafts(){
  byId('draft-count').textContent=String(drafts.length);
  byId('empty-drafts').hidden=drafts.length>0;
  byId('all-actions').replaceChildren(...(drafts.length?[element('strong','Minden mentett kérés'),exportActions(drafts)]:[]));
  byId('draft-list').replaceChildren(...drafts.map(request=>{
-  const row=element('li'),details=element('details'),summary=element('summary',adminTitle(request));
-  details.append(summary);
+  const found=adminStatusOf(request,sharedStatus);
+  const row=element('li'),details=element('details'),summary=element('summary');
+  summary.append(stateBadge(found?.state),element('span',adminTitle(request)));
+  details.append(summary,statusDetails(found));
   if(request.before)details.append(element('p',`Azonosító: ${request.before.id}`));
   const changes=element('dl');
   for(const {label,text} of adminLines(request))changes.append(element('dt',label),element('dd',text));
@@ -383,4 +426,5 @@ byId('delete-dialog').addEventListener('close',event=>{
   byId('show-drafts').focus();announce('A helyi kérés törölve.')
  }catch{announce('A kérés nem törölhető. Ellenőrizd a böngésző helyi tárhelyét.')}
 });
+renderShared();
 showGate();

@@ -78,6 +78,18 @@ FORM: Általános, étel-, kincs- és tanulási kérések külön fülön, fóku
    <div class="actions" id="all-actions"></div>
    <p id="empty-drafts" class="muted">Még nincs kérés. Jelezz egy hibát, vagy válassz egy ételt, kincset vagy tanulást.</p>
    <ul class="rows" id="draft-list"></ul>
+   <section id="shared" aria-labelledby="shared-title">
+    <h2 id="shared-title">Beküldött kérések állapota</h2>
+    <p class="muted">A fejlesztő a GitHubon beküldött kéréseknél rögzíti, mi lett velük. Ez a lista minden eszközön ugyanaz, helyi mentés nélkül is. A fenti kérésnél akkor látszik az állapot, ha a szövege betűre egyezik a beküldöttel.</p>
+    <ul class="legend" aria-label="Jelmagyarázat">
+     <li><span class="state applied"><span class="mark" aria-hidden="true">✓</span>Átvezetve</span> bekerült a játékba</li>
+     <li><span class="state reviewed"><span class="mark" aria-hidden="true">–</span>Átnézve, nem átvezetve</span> átnézve, de nem így került be</li>
+     <li><span class="state pending"><span class="mark" aria-hidden="true">?</span>Pending</span> beküldve, átnézésre vár</li>
+     <li><span class="state local"><span class="mark" aria-hidden="true"></span>Helyi piszkozat</span> nincs visszaigazolt beküldés</li>
+    </ul>
+    <p id="shared-empty" class="muted">Még nincs rögzített beküldés.</p>
+    <ul class="rows" id="shared-list"></ul>
+   </section>
   </section>
  </section>
 </main>
