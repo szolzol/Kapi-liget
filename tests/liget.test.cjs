@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const vm=require('node:vm'),pwaIcon=require('../dev/pwa-icon.cjs');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
 const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
- ';return {FOODS,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene}')();
+ ';return {FOODS,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const D='2026-12-28',p0=()=>profile('Minta','Málna','cloud',2022);
 const withSecondProfile=()=>{const d=startState();d.profiles.push(profile('Második','Kapi','flower'));return d};
@@ -424,6 +424,28 @@ test('Kimaradt nap után két lehetőség, a megtanult tevékenység megmarad',(
  const p=series(1);p.learned.ball=shift(D,-1);startLesson(p,'guitar',D);
  const d=shift(D,2);assert.ok(progress(p,d).broken);assert.ok(startLesson(p,'guitar',d));assert.equal(progress(p,d).points,0);
  assert.ok(startLesson(p,'piano',d));assert.equal(progress(p,d).h.id,'piano');assert.ok(p.learned.ball)
+});
+test('A tanulási bónusz nem naplózott nap, és jóváhagyott napokkal együtt befejezheti a tanulást',()=>{
+ const p=p0();assert.equal(lib.grantLessonBonus(p,D,0),false);
+ assert.ok(startLesson(p,'piano',D));assert.ok(lib.grantLessonBonus(p,D,0));
+ assert.equal(progress(p,D).points,9);assert.equal(stats(p,D).streak,0);assert.deepEqual(p.entries,[]);
+ p.entries.push(e(0,'c544',1,false));assert.equal(progress(p,D).points,9);
+ assert.ok(approve(p,'s0',D,{day:D,meal:0}));assert.equal(p.learned.piano,D);assert.equal(p.course,null);
+ assert.equal(stats(p,D).streak,1);assert.ok(p.activityPeriod.until-Date.now()<=lib.activityDuration);
+ assert.ok(startLesson(p,'magic',D));assert.equal(progress(p,D).points,0)
+});
+test('A bónuszmezők érvényes 3-as mentésben opcionálisak, és átvihetők',()=>{
+ const d=withSecondProfile(),[p,q]=d.profiles,key='kapiliget.family.v3';
+ assert.ok(startLesson(p,'magic',D));assert.ok(lib.validFamily(d));
+ p.bonusStars=10;assert.ok(lib.grantLessonBonus(p,D,1));
+ const storage=new MemoryStorage({[key]:JSON.stringify(d)});
+ const restored=JSON.parse(lib.importLocalStorage(lib.exportLocalStorage(storage))[key]);
+ assert.equal(stats(restored.profiles[0],D).stars,20);
+ assert.equal(progress(restored.profiles[0],D).points,9);assert.equal(stats(q,D).stars,10);
+ assert.equal(progress(p,shift(D,2)).broken,true);
+ assert.ok(startLesson(p,'magic',shift(D,2)));assert.equal(progress(p,shift(D,2)).points,0);
+ p.bonusStars=-10;assert.equal(lib.validFamily(d),false);
+ p.bonusStars=10;p.course.bonusDays=8;assert.equal(lib.validFamily(d),false)
 });
 test('Este 9 után indított tanulásnál étkezés hiányában a következő nap az első',()=>{
  const p=p0();startLesson(p,'piano',D,true);assert.equal(p.course.start,shift(D,1));assert.equal(progress(p,shift(D,1)).broken,false);

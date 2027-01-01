@@ -45,6 +45,7 @@ header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-are
 .adventure strong{font-size:1.22rem}
 nav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff3ce;gap:3px;border-top:var(--edge);padding:9px 10px calc(11px + env(safe-area-inset-bottom))}
 nav button{font-size:.93rem;position:relative;flex-direction:column;padding:4px 0 5px;gap:3px;border:2px solid transparent}
+nav button[data-go="chest"],nav button[data-go="hobbies"]{touch-action:manipulation}
 nav [aria-current]{background:#ffbfca;border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
 .grid{display:grid;gap:13px 10px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .tile{flex-direction:column;gap:5px;position:relative;font-size:1.025rem;padding:11px 0;min-height:99px;background:#fffef9;box-shadow:0 3px #714456}

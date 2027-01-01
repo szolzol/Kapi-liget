@@ -1,9 +1,32 @@
+const tapWindow=3000,tapGoal=10;
+let navTaps=null;
+function countNavTap(key,at){
+ if(!navTaps||navTaps.key!==key||at-navTaps.start>tapWindow)navTaps={key,start:at,count:0};
+ const left=tapGoal-++navTaps.count;
+ if(left===0){
+  navTaps=null;
+  if(key==='hobbies'&&!progress(me(),day)){msg('Nincs aktív tanulás. Előbb válassz egy tevékenységet!','learn');return}
+  if(!save(p=>{
+   if(key==='chest')p.bonusStars=(p.bonusStars||0)+10;
+   else grantLessonBonus(p,day,meal)
+  }))return;
+  draw();
+  msg(key==='chest'?'+10 csillag!':me().course?'+3 bónusznap a tanuláshoz!':'Tanulási bónusz: megtanultad a tevékenységet!',key==='chest'?'star':'learn')
+ }else if(left<=3)msg(`Még ${left} koppintás…`,key==='chest'?'star':'learn',Math.max(1,tapWindow-(at-navTaps.start)))
+}
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button[data-go]');
+ const shortcut=b&&!b.disabled&&!modal.open&&!tour.open&&b.parentElement===$('nav')&&['chest','hobbies'].includes(b.dataset.go);
+ if(!shortcut)navTaps=null;
  if(!b||refreshDay())return;
  const [key,k]=b.dataset.go.split(':'),i=Number(k),e=me()?slot(k):null;
  if(state().night&&['meal','menu','chest','hobbies','lesson','begin','restart','break','play','category','item','buy','equip','clear','lake'].includes(key))return;
  if(busy&&key!=='close')return;
+ if(shortcut){
+  if(tab!==key)move(key);
+  countNavTap(key,ev.timeStamp);
+  return
+ }
  switch(key){
   case 'home':case 'book':case 'menu':case 'chest':case 'hobbies':move(key);break;
   case 'meal':
@@ -97,10 +120,10 @@ function active(){if(adultUntil&&Date.now()<adultUntil)adultUntil=Date.now()+120
 document.addEventListener('input',active);
 document.addEventListener('pointerdown',active);
 window.addEventListener('storage',e=>{
- if(e.key===KEY||!e.key){if(tour.open)finishTour(false);exitModal();read();move('home');msg('Másik ablakból frissítve.')}
+ if(e.key===KEY||!e.key){navTaps=null;if(tour.open)finishTour(false);exitModal();read();move('home');msg('Másik ablakból frissítve.')}
 });
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){exitModal();window.speechSynthesis?.cancel()}
+ if(document.hidden){navTaps=null;exitModal();window.speechSynthesis?.cancel()}
  else if(!refreshDay()){draw();if(tour.open)positionTour()}
 });
 const exitGuardKey='kapiligetExitGuard';

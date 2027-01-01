@@ -4,7 +4,8 @@ const http=require('node:http'),{spawn}=require('node:child_process'),{once}=req
 const candidates=[process.env.CHROME_BIN,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium','/usr/bin/chromium-browser','/usr/bin/google-chrome'].filter(Boolean);
 const chrome=candidates.find(file=>fs.existsSync(file));
 
-test('A főoldal minden állapota elfér a telefon látható területén',{skip:!chrome,timeout:90000},async()=>{
+const liveCheatUrl=process.env.KAPI_CHEAT_URL;
+test(liveCheatUrl?'Csalókódok az éles oldalon, mobil érintéssel':'Mobil elrendezés, érintéses csalókódok és felületi folyamatok',{skip:!chrome,timeout:90000},async()=>{
  const html=fs.readFileSync(path.join(__dirname,'..','docs','index.html'));
  const server=http.createServer((request,response)=>{
   if(request.url==='/'||request.url.startsWith('/?')){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(html)}
@@ -38,13 +39,76 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
    return result.result.value
   };
   await call('Page.enable');await call('Runtime.enable');
-  await call('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});
+  await call('Page.navigate',{url:liveCheatUrl||`http://127.0.0.1:${server.address().port}/`});
   let loaded=false;
   for(let i=0;i<100&&!loaded;i++){
    loaded=await evaluate("typeof draw==='function' && !!document.querySelector('#screen')");
    if(!loaded)await new Promise(r=>setTimeout(r,50))
   }
   assert.ok(loaded,'Az alkalmazás nem töltődött be');
+  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  const notice=()=>evaluate("document.querySelector('#toast .grow')?.textContent");
+  const tap=async(key,count)=>{
+   const point=await evaluate(`(()=>{const b=document.querySelector('nav [data-go="${key}"]'),r=b.getBoundingClientRect();
+    return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),width:r.width,height:r.height,touch:getComputedStyle(b).touchAction}
+   })()`);
+   assert.ok(point.width>=44&&point.height>=44);
+   if(['chest','hobbies'].includes(key))assert.equal(point.touch,'manipulation');
+   for(let i=0;i<count;i++){
+    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point.x,y:point.y}]});
+    await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+   }
+  };
+  for(const width of [320,390,430]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:700,deviceScaleFactor:1,mobile:true});
+   await evaluate(`(()=>{
+    if(tour.open)finishTour(false);data=startState();data.schedule.sleepEnabled=false;
+    raw=localStorage.getItem(KEY);day=today();meal=currentClock().meal;move('home');
+    window.tapTrace??=[];window.tapTrace.length=0;
+    if(!window.tapObserver){window.tapObserver=true;
+     for(const type of ['touchend','pointerup','click'])document.addEventListener(type,e=>{
+      if(e.isTrusted&&e.target.closest('nav button'))window.tapTrace.push(type);
+     },true);
+    }
+   })()`);
+   const started=performance.now();
+   await tap('chest',7);
+   assert.equal(await notice(),'Még 3 koppintás…',width+' px visszaszámlálás');
+   await tap('chest',2);
+   assert.equal(await notice(),'Még 1 koppintás…');
+   assert.equal(await evaluate('state().stars'),10);
+   await tap('chest',1);
+   assert.ok(performance.now()-started<3000);
+   assert.equal(await notice(),'+10 csillag!');
+   assert.deepEqual(await evaluate(`({
+    stars:state().stars,scale:visualViewport.scale,overflow:document.documentElement.scrollWidth>innerWidth,
+    clicks:tapTrace.filter(t=>t==='click').length,touches:tapTrace.filter(t=>t==='touchend').length,pointers:tapTrace.filter(t=>t==='pointerup').length
+   })`),{stars:20,scale:1,overflow:false,clicks:10,touches:10,pointers:10},width+' px Kincsek');
+   if(width===390){
+    await tap('chest',5);
+    await new Promise(r=>setTimeout(r,3050));
+    await tap('chest',5);
+    assert.equal(await evaluate('state().stars'),20,'A lejárt koppintások nem adódnak össze');
+    await tap('book',1);await tap('chest',5);
+    assert.equal(await evaluate('state().stars'),20,'A fülváltás nullázza a sorozatot');
+   }
+   await tap('hobbies',10);
+   assert.match(await notice(),/^Nincs aktív tanulás/);
+   await evaluate("save(p=>startLesson(p,'magic',day));draw()");
+   await tap('hobbies',10);
+   assert.equal(await notice(),'+3 bónusznap a tanuláshoz!');
+   assert.deepEqual(await evaluate(`({
+    meter:document.querySelector('.studying [role=progressbar]').getAttribute('aria-valuenow'),
+    streak:state().streak,entries:me().entries.length,ver:data.ver
+   })`),{meter:'3',streak:0,entries:0,ver:3},width+' px Tanulás');
+   await evaluate("read();draw()");
+   assert.deepEqual(await evaluate('[state().stars,progress(me(),day).points]'),[20,9]);
+   await tap('hobbies',10);await tap('hobbies',10);
+   assert.match(await notice(),/megtanultad a tevékenységet/);
+   assert.deepEqual(await evaluate('[!!me().learned.magic,me().course,state().streak,me().entries.length]'),[true,null,0,0]);
+  }
+  if(liveCheatUrl)return;
+  await call('Emulation.setTouchEmulationEnabled',{enabled:false});
   for(const width of [320,390,430]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:700,deviceScaleFactor:1,mobile:true});
    const initial=await evaluate(`(async()=>{

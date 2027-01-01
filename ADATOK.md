@@ -71,4 +71,6 @@ A profilűrlap csak a születési évet kérdezi. A program a kiválasztott évb
 
 ## Kiadás ellenőrzése
 
+A fejlesztői csalókódok bónuszai nem részei a táplálkozási adatoknak. A 3-as mentésben a profil `bonusStars`, illetve a folyamatban lévő tanulás `bonusDays` mezője opcionális; hiányuk 0 bónuszt jelent. A bónusz nem hoz létre ételhez vagy dátumhoz köthető naplóbejegyzést, és a napló összesítéseit sem módosítja.
+
 A `tests/liget.test.cjs` ellenőrzi az összes forrásadag energiakonverzióját, a 23 recept összetevőinek összegét, a számolt energia-, fehérje- és növényi arányt, illetve a játékszabályokat. A számítások tesztje nem helyettesíti a gyártói címkék ellenőrzését. Az alkalmazásban végzett ételmódosítás megőrzi a korábbi bejegyzésekhez tartozó adatokat. A fejlesztői forrásban módosított gyári adat a még saját másolattal nem rendelkező bejegyzéseket érintheti. Új recepthez új azonosítót használj.

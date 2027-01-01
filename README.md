@@ -45,7 +45,7 @@ Az órát Budapest ideje vezérli. A határidőpont már a következő sáv rés
 
 A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Éjszaka a **Jó éjszakát! → Napirend** gomb is ide vezet, szülői PIN-azonosítás után. Az **Alvás bekapcsolása** jelölőnégyzettel a szülő kikapcsolhatja az alvást; ilyenkor Kapi nem alszik, az éjszakai órákban is vacsora marad aktív. Alapból az alvás be van kapcsolva. Étkezéssávokon napkelte, déli nap és napnyugta ikonja látszik.
 
-**Étkezéssáv.** A zöld mosoly azt jelzi, hogy az étkezéshez már rögzítettél valamit; a csillag és a tanulási nap csak jóváhagyott, jutalmazható étel után jár. A sárga sávban még rögzíthetsz ételt, a szürke óra későbbi étkezést jelez. Az adott napon a korábbi sávok is megnyithatók.
+**Étkezéssáv.** A zöld mosoly azt jelzi, hogy az étkezéshez már rögzítettél valamit; étkezési csillag és egészséges nap csak jóváhagyott, jutalmazható étel után jár. A sárga sávban még rögzíthetsz ételt, a szürke óra későbbi étkezést jelez. Az adott napon a korábbi sávok is megnyithatók.
 
 **Csillagok.** Minden új játékos 10 csillaggal indul. A korábbi játékállások kezdőkerete és költése megmarad. Egy étkezésben legfeljebb 3 különböző, jutalmazható étel ad 1-1 csillagot; naponta így legfeljebb 9 szerezhető. Ugyanaz az étel ugyanabban az étkezésben csak egyszer rögzíthető. A mennyiség és a kcal nem növeli a jutalmat. A későbbi jóváhagyás az eredeti naphoz és étkezéshez tartozik. A naplójavítás után is megmaradnak a megvett tárgyak.
 
@@ -63,6 +63,8 @@ A négy időpont a **Szülői sarok → Napirend** ablakban módosítható. Éjs
 Összesen 27 különböző tevékenység tanulható meg. A zuhanyzás egy egészséges napot igényel: ha aznapi jutalmazható ételt már jóváhagytak, a kiválasztásakor azonnal megtanulható. A zuhanyrózsából vízcseppek hullanak, szappanbuborékok jelennek meg; csökkentett mozgásnál álló kép látható. A varázslás és az űrséta folyamatban lévő tanulása is hét napig tart; a korábban már megtanult tevékenységek megmaradnak. A kivezetett cicás babaházi játék régi mentésbeli adatai megmaradnak, de már nem jelenik meg és nem akadályozza egy másik tevékenység tanulását. A mozdulatokat saját pixelgrafikák jelenítik meg.
 
 Például hétfőn reggeli után 1/3, kedden az ebéddel 2/3, szerdán a vacsorával 3/3 egészséges nap a gitározás. A többi étkezés ezeken a napokon csillagot adhat. Az utolsó jóváhagyáskor Kapi megtanulja a tevékenységet. A **Már tudom** részből később újra kiválasztható, és a következő tanulás alatt is játszható.
+
+**Csalókódok teszteléshez.** Az alsó **Kincsek** gombra 3 másodpercen belül tízszer koppintva 10 bónuszcsillagot kapsz. A **Tanulás** gomb ugyanígy 3 bónusznapot ad a kiválasztott tanuláshoz, legfeljebb a befejezésig. Ez egy már megszakadt tanulás hiányzó napjait nem pótolja, és új tanulásra nem vihető át. Az aktív fülön is számítanak a koppintások, az utolsó háromnál visszajelzést kapsz. A kódok nem kérnek PIN-t, nem módosítják a naplót vagy az egészségesnap-sorozatot, és alváskor nem érhetők el.
 
 Ha egy teljes nap kimarad, a főoldalon újrakezdheted az aktuális tanulást vagy választhatsz másikat. A megtanult tevékenységek megmaradnak. Az adott napon befejezett tanulás után a következő másnap indul. Ugyanez történik, ha 21 óra után aznap még nincs jóváhagyott jutalmazható étel. A különböző nehézségű leckék egyik ötletforrása a [TeveClub Trükktár](https://www.teveclub.hu/trukktar.pet). Az animációkat a játék saját rajzolókódja készíti.
 

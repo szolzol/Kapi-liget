@@ -3,9 +3,9 @@ function setScene(el,p,night){
  for(let i=0;i<5;i++)el.classList.toggle('bg'+i,index===i);
  el.classList.toggle('night',night);
 }
-const progressBar=c=>`<span class="meter" role="progressbar" aria-label="Egymást követő egészséges napok" aria-valuenow="${c.points/3}" aria-valuemin="0" aria-valuemax="${c.h.need/3}">${Array.from({length:c.h.need/3},(_,i)=>'<i class="'+(i<c.points/3?'full':'')+'"></i>').join('')}</span>`;
-const sunCount=(n,total=null)=>{
- const label=total===null?n+' egymást követő egészséges nap':n+' / '+total+' egymást követő egészséges nap';
+const progressBar=c=>`<span class="meter" role="progressbar" aria-label="${c.bonusDays?'Tanulási napok bónusszal':'Egymást követő egészséges napok'}" aria-valuenow="${c.points/3}" aria-valuemin="0" aria-valuemax="${c.h.need/3}">${Array.from({length:c.h.need/3},(_,i)=>'<i class="'+(i<c.points/3?'full':'')+'"></i>').join('')}</span>`;
+const sunCount=(n,total=null,bonus=false)=>{
+ const label=(total===null?n:n+' / '+total)+(bonus?' tanulási nap bónusszal':' egymást követő egészséges nap');
  return `<span class="sunCount" ${aria(label)}>${n}${total===null?'':' / '+total}${icon('sun',19)}</span>`
 };
 function homePage(m,s,el){
@@ -13,7 +13,7 @@ function homePage(m,s,el){
  const sleepLocked=s.night?'disabled aria-disabled="true"':'';
  const mood=s.night?'Alszik':s.awake?'Boldog':'Éhes',currentActivity=s.night?null:(s.awake||active==='brush'?act:null)||hobbies.rest;
  const caption=meal<0?'Jó éjszakát!':meals[meal].action;
- const desc=c?.broken?'Nem ettél egészségeset. Újrakezded?':h?sunCount(c.points/3,h.need/3):'Mit tanuljunk?';
+ const desc=c?.broken?'Nem ettél egészségeset. Újrakezded?':h?sunCount(c.points/3,h.need/3,c.bonusDays):'Mit tanuljunk?';
  const reward=meal<0?null:rewardInfo(m,day,meal),logged=meal>=0&&s.recorded.has(meal);
  const pending=s.pending.find(e=>e.day===day&&e.meal===meal)||s.pending[0];
  const title=h?h.name:'Kalandra fel!';
@@ -39,7 +39,7 @@ function showStreak(){
  pop(heading('Egészséges napok')+`<div class="topline">${icon('sun',42)}<h2>${sunCount(s.streak)}</h2></div>
  <div class="days">${Array.from({length:7},(_,i)=>{let d=shift(day,i-6);return `<span class="${d===day?'now ':''}${s.days.has(d)?'green':''}">${d===day?'Ma':d.slice(-2)+'.'}${s.days.has(d)?icon('sun',22):'–'}</span>`}).join('')}</div>
  <p>Az egymást követő napok számítanak. Egy naphoz elég egy jóváhagyott, jutalmazható étel.</p>`+
- (c?sub('Most tanulom · '+c.h.name+' · '+sunCount(c.points/3,c.h.need/3)+progressBar(c)):'')+
+ (c?sub('Most tanulom · '+c.h.name+' · '+sunCount(c.points/3,c.h.need/3,c.bonusDays)+progressBar(c)):'')+
  sub('A tanulás elkezdésekor 0-ról indulsz. Egy étkezésben legfeljebb 3 különböző egészséges étel adhat 1-1 csillagot.')+btn('hobbies','Tanulás','action green'))
 }
 function hobbyPage(){
@@ -47,14 +47,14 @@ function hobbyPage(){
  const active=activeActivity(p,day,meal),known=id=>!hobbies[id]?.retired&&(id==='rest'||id==='brush'||!!p.learned[id]);
  const card=h=>{
   const learned=known(h.id),current=h.id===p.course?.id;
-  const info=current?(c.broken?'Újrakezdés':sunCount(c.points/3,h.need/3)):learned?(active===h.id?'Kiválasztva':'Már tudom!'):sunCount(h.need/3);
+  const info=current?(c.broken?'Újrakezdés':sunCount(c.points/3,h.need/3,c.bonusDays)):learned?(active===h.id?'Kiválasztva':'Már tudom!'):sunCount(h.need/3);
   return btn('lesson:'+h.id,icon(h.ico,38)+'<b>'+h.name+'</b><small>'+info+'</small>','action '+(learned?'green':current?'gold':''))
  };
  const list=Object.values(hobbies).filter(h=>!h.retired&&!known(h.id)&&h.id!==p.course?.id).sort((a,b)=>a.need-b.need);
  const learned=[...new Set(['rest','brush',...Object.keys(p.learned)])].filter(known);
  $('#screen').innerHTML=`<section class="pad">
  <div class="row"><h1 class="grow">Tanulás</h1>${btn('streak',icon('sun',22)+s.streak,'frame power',aria(s.streak+' egymást követő egészséges nap'))}</div>
- ${c?btn('lesson:'+c.h.id,studyStage()+'<span class="grow"><span class="tag">Most tanulom</span><strong>'+c.h.name+'</strong>'+progressBar(c)+(c.broken?'Újrakezdés':sunCount(c.points/3,c.h.need/3))+'</span>'+icon('play',22),'frame adventure studying'):
+ ${c?btn('lesson:'+c.h.id,studyStage()+'<span class="grow"><span class="tag">Most tanulom</span><strong>'+c.h.name+'</strong>'+progressBar(c)+(c.broken?'Újrakezdés':sunCount(c.points/3,c.h.need/3,c.bonusDays))+'</span>'+icon('play',22),'frame adventure studying'):
  '<div class="studyIntro">'+icon(list.length?'learn':'star',37)+'<span><b>'+(list.length?'Mit tanuljak?':'Mindent megtanultam!')+'</b><br>'+(list.length?'Bökj egy képre, és megmutatom!':'Válassz egy kedvencet!')+'</span></div>'}
  ${c?.broken?interruption(s):''}
  ${learned.length?'<h2>Már tudom</h2><div class="poster">'+learned.map(id=>card(hobbies[id])).join('')+'</div>':''}
@@ -74,7 +74,7 @@ function lesson(id){
  const details=known?'Már megtanultam!':sunCount(h.need/3)+' egészséges nap kell';
  let action='';
  if(known)action=s.night?sub('Alvás közben csak alszom.'):btn('play:'+id,id==='rest'?'Pihenek':activeActivity(p,day,meal)===id?'Pihenőt kérek':'Ezt csinálom!','action green');
- else if(current)action=progressBar(c)+sub(sunCount(c.points/3,h.need/3))+(c.broken?interruption(s):sub(c.next>day?'Holnap indul a következő nap a sorozatban.':'Ma még elindulhat az egészséges napod.'));
+ else if(current)action=progressBar(c)+sub(sunCount(c.points/3,h.need/3,c.bonusDays))+(c.broken?interruption(s):sub(c.next>day?'Holnap indul a következő nap a sorozatban.':'Ma még elindulhat az egészséges napod.'));
  else action=(c?sub('Ha váltasz, ennél a tanulásnál 0-ról kezdesz.'):sub(s.lesson||(currentClock().late&&!s.days.has(day))?'Az új tanulás holnaptól indul.':'A tanulás elkezdésekor 0-ról indulsz; a mai jóváhagyott étel is beleszámít.'))+
  btn('begin:'+id,c?'Átváltok erre':'Ezt tanulom!','action green');
  pop(heading(h.name)+stage(known?'':'lockedActivityPreview')+sub(details)+(known?sub(s.night?'A ligetben most alszom.':s.awake||id==='brush'?h.tip:'A ligetben étkezés után játszom.'):'')+action+back('close','Vissza'));

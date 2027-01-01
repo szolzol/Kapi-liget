@@ -194,7 +194,7 @@ function mealStars(p,key){
 }
 function earnedStars(p){
  const keys=new Set([...p.credit,...p.entries.filter(e=>e.approved&&!e.noReward||e.rewardStars>0).map(rewardKey)]);
- return (p.creditStars||0)+[...keys].reduce((total,key)=>total+mealStars(p,key),0)
+ return (p.creditStars||0)+(p.bonusStars||0)+[...keys].reduce((total,key)=>total+mealStars(p,key),0)
 }
 function stats(p,day,meal=0){
  const days=new Set(p.entries.filter(e=>e.approved&&!e.noReward&&e.day<=day).map(e=>e.day));
@@ -222,7 +222,16 @@ function progress(p,day){
  let next=p.course.start,points=0;
  const qualifies=d=>days.has(d);
  while(next<=day&&qualifies(next)&&points<h.need){next=shift(next,1);points+=3}
- return {h,points,next,broken:next<day&&points<h.need,done:points>=h.need}
+ const bonusDays=p.course.bonusDays||0;
+ points=Math.min(h.need,points+bonusDays*3);
+ return {h,points,next,bonusDays,broken:next<day&&points<h.need,done:points>=h.need}
+}
+function grantLessonBonus(p,day,meal){
+ const c=progress(p,day);
+ if(!c)return false;
+ p.course.bonusDays=Math.min(c.bonusDays+3,c.h.need/3);
+ advance(p,day,{day,meal});
+ return true
 }
 function advance(p,day,period=null){
  const c=progress(p,day);
