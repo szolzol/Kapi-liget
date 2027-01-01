@@ -59,7 +59,7 @@ function soundAllowed(d,night){
 function scheduleOf(d){
  return validSchedule(d?.schedule)?d.schedule:defaultSchedule
 }
-const kinds=['Ruha','Ékszer','Extrák','Sapkák','Hátterek','Szemfestés'];
+const kinds=['Ruhák','Ékszerek','Extrák','Sapkák','Hátterek','Szemek'];
 const shopPrices=[
  [7,9,11,9,10,11,11,9,8,10,10,10,9,9,11,7,10,13,12,15],
  [7,9,8,10,9,10,12,12,10,11,7,10,8,9,10,11,10,9,14,13],
@@ -87,9 +87,10 @@ stock(2,'Kis vitorlás',[3],33);
 stock(3,'Barack',[3],12);
 stock(4,'Osztályterem',[3],4);
 stock(5,'Fekete szemfesték',[3],6);
+for(const id of [3,10,21,22,41,42,67,68,77,78,82,83])shop[id].price=3;
 function shopItems(group){
  return shop.filter(item=>item.group===group).sort((a,b)=>
-  (b.price===3)-(a.price===3)||(group===2?b.id-a.id:0))
+  (b.id>=97)-(a.id>=97)||(b.price===3)-(a.price===3)||(group===2?b.id-a.id:0))
 }
 const meals=[
  {name:'Reggeli',action:'Reggelizem'},
@@ -149,10 +150,10 @@ function profile(name,pet,icon,year=null,fur=0){
  return {name,pet,icon,year,fur,entries:[],learned:{rest:today(),brush:today()},owned:[],course:null,activity:'rest',activityPeriod:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],creditStars:0,birthday:null}
 }
 function startState(){
- return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,soundEnabled:true,schedule:{...defaultSchedule},custom:[],hidden:['virsli'],attempts:0,wait:0}
+ return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,soundEnabled:true,schedule:{...defaultSchedule},custom:[],hidden:[],attempts:0,wait:0}
 }
 function migrate(old){
- const d=startState();d.who=old.who;d.pin=old.pin||null;
+ const d=startState();d.who=old.who;d.pin=old.pin||null;d.hidden=['virsli'];
  const map={cucumber:'c440',apple:'c539',drop:'water',carrot:'c432',bread:'c149',egg:'c753',berry:'c593',yogurt:'c674',jar:'legacy'};
  const gifts=[40,32,1,16,34],giftNames=['ball','bow','apple','paint','flower'];
  d.profiles=old.profiles.map((prev,j)=>{

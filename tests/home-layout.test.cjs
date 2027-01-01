@@ -45,6 +45,77 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
    if(!loaded)await new Promise(r=>setTimeout(r,50))
   }
   assert.ok(loaded,'Az alkalmazás nem töltődött be');
+  for(const width of [320,390,430]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:700,deviceScaleFactor:1,mobile:true});
+   const initial=await evaluate(`(async()=>{
+    if(tour.open)tour.close();data=startState();data.schedule={breakfast:0,lunch:1,dinner:2,sleep:1439,sleepEnabled:false};
+    day=today();meal=currentClock().meal;entryMeal=meal;entryDay=day;tab='menu';raw=localStorage.getItem(KEY);
+    const salt=Array.from({length:16},(_,i)=>i+1);data.pin={salt,check:await verifier('2468',salt)};
+    menuPage();portion('c539');document.querySelector('#quantity').requestSubmit();
+    return {book:tab==='book',pending:!me().entries[0].approved,review:modal.open};
+   })()`);
+   assert.deepEqual(initial,{book:true,pending:true,review:true},width+' px első étel');
+   await evaluate(`(()=>{inside.querySelector('[data-go^="approve:"]').click();
+    document.querySelector('#gate input').value='2468';document.querySelector('#gate').requestSubmit()})()`);
+   for(let i=0;i<100&&!await evaluate("!!inside.querySelector('[data-go=moreFood]')");i++)await new Promise(r=>setTimeout(r,20));
+   const first=await evaluate(`(()=>{
+    const heading=inside.querySelector('h2'),range=document.createRange();range.selectNodeContents(heading);
+    const close=document.querySelector('#close').getBoundingClientRect();
+    const headingClear=[...range.getClientRects()].every(r=>r.right<=close.left||r.left>=close.right||r.bottom<=close.top||r.top>=close.bottom);
+    return {approved:me().entries[0].approved,book:tab==='book',more:!!inside.querySelector('[data-go=moreFood]'),headingClear};
+   })()`);
+   assert.deepEqual(first,{approved:true,book:true,more:true,headingClear:true},width+' px első PIN');
+   if(process.env.KAPI_SCREENSHOTS){
+    const shot=await call('Page.captureScreenshot',{format:'png'});
+    fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'etkezes-'+width+'.png'),Buffer.from(shot.data,'base64'));
+   }
+   const boundaries=await evaluate(`(()=>{
+    const g=mealGrant, valid=validMealGrant(g),expired=!validMealGrant({...g,until:Date.now()-1});
+    data.profiles.push(profile('Minta','Kapi','berry'));data.who=1;const other=!validMealGrant(g);data.who=0;
+    return {valid,expired,other};
+   })()`);
+   assert.deepEqual(boundaries,{valid:true,expired:true,other:true},width+' px feloldás határai');
+   const second=await evaluate(`(()=>{
+    inside.querySelector('[data-go=moreFood]').click();portion('c544');document.querySelector('#quantity').requestSubmit();
+    return {approved:me().entries[0].approved,same:me().entries[0].meal===me().entries[1].meal,
+     book:tab==='book',more:!!inside.querySelector('[data-go=moreFood]'),pin:!!document.querySelector('#gate')};
+   })()`);
+   assert.deepEqual(second,{approved:true,same:true,book:true,more:true,pin:false},width+' px folytatás');
+   const editProtected=await evaluate(`(()=>{
+    inside.querySelector('[data-go=moreFood]').click();const old=me().entries.find(e=>e.food==='c539');
+    portion(old.food,old.id,true);document.querySelector('#quantity').requestSubmit();
+    return {pin:!!document.querySelector('#gate'),approved:old.approved};
+   })()`);
+   assert.deepEqual(editProtected,{pin:true,approved:true},width+' px régi tétel javítása');
+   const ended=await evaluate(`(()=>{
+    exitModal();move('menu');portion('c593');document.querySelector('#quantity').requestSubmit();
+    return {pending:!me().entries[0].approved,approval:!!inside.querySelector('[data-go^="approve:"]')};
+   })()`);
+   assert.deepEqual(ended,{pending:true,approval:true},width+' px lezárt folyamat');
+   const protectedProfile=await evaluate(`(()=>{
+    closePop();move('home');document.querySelector('[data-go=profiles]').click();
+    inside.querySelector('[data-go=addProfile]').click();
+    return {pin:!!document.querySelector('#gate'),notEditing:!inside.querySelector('#profileForm')};
+   })()`);
+   assert.deepEqual(protectedProfile,{pin:true,notEditing:true},width+' px új profil védelme');
+   const background=await evaluate(`(()=>{
+    mealGrant={who:data.who,day,meal,until:Date.now()+120000};
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;
+    return {cleared:mealGrant===null};
+   })()`);
+   assert.deepEqual(background,{cleared:true},width+' px alkalmazásváltás');
+   const modalCheck=await evaluate(`(()=>{
+    closePop();pop(heading('Próba')+'<form><input value="régi"></form>');let confirms=0;
+    const originalConfirm=window.confirm;window.confirm=()=>{confirms++;return false};const input=inside.querySelector('input');input.value='új';input.dispatchEvent(new Event('input',{bubbles:true}));
+    const outside=()=>{modal.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:0,clientY:0}));modal.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:0,clientY:0}))};
+    outside();const retained=modal.open&&input.value==='új'&&confirms===1;
+    const selectable=getComputedStyle(input).userSelect;
+    window.confirm=()=>true;outside();const closed=!modal.open;window.confirm=originalConfirm;
+    return {retained,closed,selectable};
+   })()`);
+   assert.deepEqual(modalCheck,{retained:true,closed:true,selectable:'text'},width+' px modál');
+  }
   for(const width of [320,390,430])for(const height of [568,640,700,780]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
    for(const state of ['fresh','course','pending','broken','broken-pending','night']){
@@ -228,7 +299,7 @@ test('A főoldal minden állapota elfér a telefon látható területén',{skip:
     if(modal.open)closePop();
     let pages=0;while(document.querySelector('[data-go="more"]')&&pages++<20)document.querySelector('[data-go="more"]').click();
     const allVisible=document.querySelectorAll('.foodTile').length===catalog(data).filter(f=>!data.hidden.includes(f.id)).length&&
-     !document.querySelector('[data-go="food:virsli"]')&&!!document.querySelector('[data-go="review:same-pending"]');
+     !!document.querySelector('[data-go="food:virsli"]')&&!!document.querySelector('[data-go="review:same-pending"]');
     document.querySelector('[data-go="review:same-pending"]').click();
     const pending=!!inside.querySelector('[data-go="approve:same-pending"]');closePop();
     const count=me().entries.length;portion('c544');document.querySelector('#quantity').requestSubmit();

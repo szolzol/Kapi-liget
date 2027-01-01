@@ -14,15 +14,17 @@ Az alapadat a `dev/foods.json`. A táblázatkezelővel megnyitható `Eteltar.csv
 | --- | ---: | --- |
 | Zöldség | 28 | Uborka, retek, paprika, paradicsom, brokkoli |
 | Gyümölcs | 24 | Alma, banán, eper, mandarin |
-| Gabonák és köretek | 21 | Kenyér, zabkása, rizs, bulgur, burgonya |
-| Tejtermék | 11 | Kefir, joghurt, túró, mozzarella, rántott sajt |
-| Hús, hal és tojás | 15 | Csirke, lazac, tojás, bacon, virsli (kezdetben rejtett) |
+| Gabonák és köretek | 24 | Kenyér, kifli, zsemle, zabkása, rizs, bulgur, burgonya |
+| Tejtermék | 15 | Kefir, joghurt, túró, mozzarella, füstölt, trappista, krém- és kockasajt |
+| Hús, hal és tojás | 18 | Csirke, lazac, tojás, bacon, virsli, kolbász, májkrém, párizsi |
 | Hüvelyesek | 9 | Lencse, bab, csicseriborsó, humusz |
 | Készételek | 18 | Zöldségleves, lasagne, hamburger |
-| Italok | 7 | Víz, kakaó, natúr ivójoghurt, 100%-os narancslé, üdítők |
+| Italok | 8 | Víz, kakaó, natúr ivójoghurt, narancslé, almalé, üdítők |
 | Házi receptek | 23 | Nyolcféle főzelék, rakott karfiol, túrós tészta, almás zabkása |
-| Nasik | 17 | Csokoládé, mogyorókrém, Túró Rudi, péksütemények |
-| **Összesen** | **173** | **172 azonnal látható** |
+| Nasik | 20 | Csokoládé, nápolyi, édes keksz, kölesgolyó, Túró Rudi |
+| **Összesen** | **187** | **Új játékban mind látható** |
+
+A korábbi mentésekben elrejtett virsli rejtve marad; a szülő az ételtár szerkesztésében állíthatja vissza. A virsli azonosítója és a korábbi naplóbejegyzések változatlanok.
 
 A válogatás a hétköznapi magyar családi ételeket és az [MDOSZ gyermekeknek szóló OKOSTÁNYÉR anyagait](https://www.okostanyer.hu/okostanyer-gyermek-husok-halak-tojas-tej-es-tejtermekek/) veszi alapul. A szülő szerkesztéskor módosíthatja a játékbeli „egészséges” jelölést; ez a tanulási napot és csillagot adó ételeket jelöli, nem orvosi minősítés. A zöldségek, gyümölcsök, natúr tejtermékek, húsok és a víz alapból jutalmazhatók. A víz is legfeljebb egy csillagot adhat egy étkezésben, és az aznap jóváhagyott víz a tanulási napba is beleszámít. A korábbi vízbejegyzések saját jutalomjelzése változatlan.
 
@@ -40,6 +42,7 @@ A 100%-os narancslé a család kérésére alapból jutalmazható, de ez játék
 - **23 saját mintarecept** 100 g kész ételre, a megnevezett összetevők tömegarányával. Az összetevőket és arányokat az adagválasztó **Honnan tudjuk?** része mutatja. Más sűrítés, hozzáadott olaj vagy víz esetén változik az érték. A napi becslés megbízhatóságát a választott recept és adag határozza meg.
 - **9 konkrét nasi és üdítő példa:** [Tesco Finest tejcsokoládé](https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100889531) 597 kcal és 9,9 g fehérje; [Nutella](https://www.nutella.com/hu/hu/termekek/nutella) 539 és 6,3; [Óriás natúr Pöttyös Túró Rudi](https://www.pottyos.hu/termek-turo-rudi-natur-51g.php) 339 és 11; [Tesco sós chips](https://bevasarlas.tesco.hu/shop/hu-HU/products/209851104) 518 és 4; [Coca-Cola Original](https://www.coca-cola.com/hu/hu/brands/coca-cola) 45 és 0; [Tesco vaníliás jégkrém](https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100569942) 213 és 3,7; [Tempo kakaós krémes keksz](https://bevasarlas.tesco.hu/shop/hu-HU/products/105015756) 462 és 5,4; [Tesco gyümölcsízű gumicukor](https://bevasarlas.tesco.hu/shop/hu-HU/products/2005100937071) 379 és 2; [Csipet Ropi sós kisperec](https://bevasarlas.tesco.hu/shop/hu-HU/products/220336185) 373 és 10. Az értékek 100 g-ra, az üdítőnél 100 ml-re vonatkoznak. A Tesco-oldalak tápértékei keresési találatokból voltak ellenőrizhetők; közvetlen letöltésük korlátozott. A gyártók változtathatnak az összetételen: a tényleges termék címkéje az irányadó.
 - **27 további étel és ital** konkrét termék vagy nyilvános mintarecept adatait használja; a pontos példát és forrást az adagválasztó **Honnan tudjuk?** része és az `Eteltar.csv` minden sorban mutatja. A [100%-os narancslé példája](https://sparwittner.hu/sio-natura-narancsle-1l) 100 ml-re 44 kcal és 0,7 g fehérje; a [cukrozott gyümölcsitalé](https://ecofamily.hu/p/sio-gyumolcsital-1l-oszibarack-narancs-12) 34 kcal és 0,5 g alatti fehérje, ezért az utóbbi pontos fehérjeértéke ismeretlen. Az italok nem számítanak bele a gyümölcs grammos részösszegébe. A mézes kenyér példája 80 g fehér kenyér és 20 g méz súlyozott összetétele. A kakaós csiga fagyasztott termék címkeadata, a grízes tészta lekváros készétel, az ivójoghurt natúr, a rántott hús csirkemell, a torta csokoládés példa. A gyümölcs- és zöldségkeverékek ismeretlen arányához nem találunk ki `fv` értéket. A kész és sütés előtti termék között is lehet eltérés; a tényleges címke vagy családi recept pontosabb.
+- **14 további hétköznapi étel** táblázatos példákon alapul; a soronkénti forrás az ételválasztóban és az `Eteltar.csv` fájlban olvasható. A „Gyümölcslé” almalépélda, a kölesgolyó natúr, a kolbász szárazkolbász. Az adagtömegek csak szerkeszthető becslések; a márka és összetétel eltérhet. A feldolgozott húsok, fehér pékáruk és édes nassolnivalók alapból nem jutalmazhatók; a sajtpéldák, a natúr kölesgolyó és az almalé igen. A szülő az ételtárban módosíthatja a játékbeli besorolást.
 
 `k = 100 × forrásadag kcal / forrásadag g vagy ml`. A tárolt energia és fehérje két tizedesre kerekített adat. Adagos bevitelkor a mennyiség a darabszám és az egységtömeg szorzata. A tétel becsült energiája `mennyiség × k / 100`. A napi összeg a megjelenítés előtt összeadott értékekből készül. A darab vagy adag kiindulási becslés, nem javasolt mennyiség.
 

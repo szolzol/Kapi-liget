@@ -43,7 +43,7 @@ function menuPage(){
  refreshGrid()
 }
 function refreshGrid(){
- const target=slot(editId),targetDay=target?.day||day,targetMeal=target?.meal??entryMeal;
+ const target=slot(editId),targetDay=target?.day||entryDay,targetMeal=target?.meal??entryMeal;
  const used=new Map();
  for(const e of me().entries)if(e.day===targetDay&&e.meal===targetMeal&&e.id!==editId&&!used.has(e.food))used.set(e.food,e);
  const list=selectFoods(data,query,group,sort,me());
@@ -56,7 +56,7 @@ function refreshGrid(){
 }
 const parseNum=v=>Number(String(v).trim().replace(',','.'));
 function portion(id,forEdit='',amountOnly=false,draft=null){
- const old=slot(forEdit),f=amountOnly&&old?recorded(old):food(id),targetDay=old?.day||day,targetMeal=old?.meal??entryMeal;if(!f||(!old&&targetMeal<0))return;
+ const old=slot(forEdit),f=amountOnly&&old?recorded(old):food(id),targetDay=old?.day||entryDay,targetMeal=old?.meal??entryMeal;if(!f||(!old&&targetMeal<0))return;
  if(reading)speak(f.name,true);
  const same=old?.food===id&&old.amount!=null;
  let mode=draft?.mode||(same?old.mode:'count');
@@ -108,14 +108,17 @@ function portion(id,forEdit='',amountOnly=false,draft=null){
   const entry={food:f.id,mode,amount:parseNum(input.value),snapshot:amountOnly&&old?.snapshot?old.snapshot:snapshot(f),noReward:amountOnly?old.noReward:!eligible(f),approved:false,createdAt:old?.createdAt??Date.now()};
   const key=forEdit||uid();
   const finish=()=>{
-   const autoApproved=data.requireApproval===false;
+   const grant=mealGrant,autoApproved=data.requireApproval===false||!forEdit&&validMealGrant(grant)&&grant.day===targetDay&&grant.meal===targetMeal;
    if(!save(p=>{
     if(forEdit){if(!revise(p,key,entry))return false}
     else p.entries.unshift({...entry,id:key,day:targetDay,meal:targetMeal});
     return !autoApproved||approve(p,key,day,{day,meal})
    }))return;
    viewDay=slot(key).day;editId='';move('book',false);
-   if(autoApproved)msg('Bekerült a naplóba.','check');else review(slot(key))
+   if(autoApproved){
+    mealGrant=validMealGrant(grant)?grant:{who:data.who,day:targetDay,meal:targetMeal,until:Date.now()+120000};
+    mealSaved()
+   }else review(slot(key))
   };
   if(old?.approved&&data.requireApproval)gate('A javított tétel ismét jóváhagyásra vár.','Javítom',finish);else finish()
  }
@@ -149,17 +152,24 @@ function review(e){
  (e.approved?sub('Jóváhagyva'):btn('approve:'+e.id,icon('lock',24)+'Szülői jóváhagyás','action green'))+
  (f?btn('adjust:'+e.id,'Mennyiség javítása'):'')+btn('edit:'+e.id,'Másik ételt választok')+btn('remove:'+e.id,'Törlés','action pink')+back('close','Vissza'))
 }
+function validMealGrant(g){
+ return !!g&&g.who===data.who&&g.until>Date.now()&&day===today()&&meal>=0&&g.meal>=0&&g.day<=day
+}
+function mealSaved(){
+ pop(heading('Bekerült a naplóba!')+sub('Ugyanahhoz az étkezéshez még hozzáadhatsz valamit.')+
+ btn('moreFood','Még valamit ettem','action green')+back('close','Kész'))
+}
 function approveOne(e){
  if(!e||e.approved)return;
  const s=state(),f=recorded(e),windowName=meals[e.meal]?.name||'Korábbi tétel',reward=rewardInfo(me(),e.day,e.meal),gains=!e.noReward&&reward.remaining>0;
- gate(esc(me().name)+' · '+esc(f?.name||'Régi étel')+' · '+e.day+' · '+windowName+'<br>'+amountText(e)+'<br>'+ (gains?'Jutalom · 1 csillag':e.noReward?'Csak a naplóba kerül.':'Erre az étkezésre már nem jár több csillag.'),'Jóváhagyom',()=>{
+ gate(esc(me().name)+' · '+esc(f?.name||'Régi étel')+' · '+e.day+' · '+windowName+'<br>'+amountText(e)+'<br>'+ (gains?'Jutalom · 1 csillag':e.noReward?'Csak a naplóba kerül.':'Erre az étkezésre már nem jár több csillag.')+'<br>Ugyanebben a folyamatban további ételek külön PIN nélkül is jóváhagyhatók.','Jóváhagyom',()=>{
   if(!save(p=>approve(p,e.id,day,{day,meal})))return;
-  move('home');const a=state(),delta=a.stars-s.stars;
+  viewDay=e.day;move('book',false);mealGrant={who:data.who,day:e.day,meal:e.meal,until:Date.now()+120000};const a=state(),delta=a.stars-s.stars;
   pop(heading(delta>0?'Megvan a jutalom!':'Bekerült a naplóba!')+icon(delta>0?'star':'book',68)+
   (delta>0?`<h3>+${delta} csillag</h3>`:reward.earned?rewardNote(reward):'')+
   (a.learned.length>s.learned.length?'<h3>Megtanultam! '+hobbies[me().activity].name+'</h3>':'')+
   (gains&&e.day===day&&e.meal===meal&&a.awake?`<p>${esc(me().pet)} most vidám!<br>${a.streak} egymást követő egészséges nap</p>`:'<p>Köszönöm, hogy megmutattad!</p>')+
-  (a.awake?btn('hobbies','Tanuljunk!','action green'):'')+btn('chest','Kincsek')+back('home','Vissza a ligetbe'))
+  btn('moreFood','Még valamit ettem','action green')+back('close','Kész'))
  })
 }
 function showReference(title='Egészségügyi útmutató',showSources=false){

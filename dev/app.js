@@ -1,7 +1,7 @@
 const $=q=>document.querySelector(q);
 const KEY='kapiliget.family.v3', V2='kapiliget.family.v2', PREV='kapiliget.prototype.v1';
 const modal=$('dialog'),inside=$('#inside');
-let data=startState(),raw=null,day=today(),meal=clock().meal,entryMeal=meal,tab='home',toastTimer,animId,reading=false,viewDay=day;
+let data=startState(),raw=null,day=today(),meal=clock().meal,entryMeal=meal,entryDay=day,tab='home',toastTimer,animId,reading=false,viewDay=day,mealGrant=null;
 let query='',group='',sort='gyakori',category=0,editId='',pageLimit=18;
 let busy=false,gateToken=0,adultUntil=0,activityTimer;
 const me=()=>data.profiles[data.who];
@@ -44,6 +44,7 @@ function pop(content){
  modal.classList.toggle('pinGate',pinGate);
  modal.classList.toggle('pantryDialog',content.includes('id="pantryRows"')||content.includes('id="customForm"'));
  inside.innerHTML=content+'<span role="status" id="speechNote"></span>';if(!modal.open)modal.showModal();modal.scrollTop=0;
+ modal.dataset.dirty='false';
  if(pinGate)syncPinViewport();
  const focus=$('#inside input[type=password]')||$('#close');
  focus.focus({preventScroll:true});
@@ -65,8 +66,22 @@ window.visualViewport?.addEventListener('resize',syncPinViewport);
 window.visualViewport?.addEventListener('scroll',syncPinViewport);
 window.addEventListener('resize',syncPinViewport);
 function closePop(){gateToken++;modal.classList.remove('pinGate','pantryDialog');if(toast.parentElement===modal){document.body.append(toast);dismissNotice()}modal.close();inside.replaceChildren();if(tab==='home'&&me())animate();else if(tab==='hobbies'&&me())resumeStudy()}
-function exitModal(){adultUntil=0;closePop()}
-modal.addEventListener('cancel',e=>{e.preventDefault();exitModal()});
+function exitModal(){adultUntil=0;mealGrant=null;closePop()}
+function dismissModal(){
+ if(modal.dataset.dirty==='true'&&!window.confirm('Bezárod? A még nem mentett adatok elvesznek.'))return;
+ exitModal()
+}
+modal.addEventListener('input',()=>{modal.dataset.dirty='true'});
+modal.addEventListener('change',()=>{modal.dataset.dirty='true'});
+modal.addEventListener('cancel',e=>{e.preventDefault();dismissModal()});
+let backdropDown=false;
+modal.addEventListener('pointerdown',e=>{
+ const r=modal.getBoundingClientRect();backdropDown=e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)
+});
+modal.addEventListener('click',e=>{
+ const r=modal.getBoundingClientRect(),outside=e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+ if(backdropDown&&outside)dismissModal();backdropDown=false
+});
 function read(){
  try{
   raw=localStorage.getItem(KEY);
@@ -97,7 +112,7 @@ function save(change){
 function move(where,reset=true){
  dismissNotice();
  tab=me()?where:'empty';adultUntil=0;exitModal();
- if(reset){editId='';entryMeal=meal;viewDay=day;query='';group='';pageLimit=18}
+ if(reset){editId='';entryMeal=meal;entryDay=day;viewDay=day;query='';group='';pageLimit=18}
  draw();window.scrollTo(0,0);
 }
 function draw(){

@@ -7,9 +7,9 @@ document.addEventListener('click',ev=>{
  switch(key){
   case 'home':case 'book':case 'menu':case 'chest':case 'hobbies':move(key);break;
   case 'meal':
-   if(Number.isInteger(i)&&i>=0&&i<meals.length&&i<=meal){entryMeal=i;editId='';query='';group='';pageLimit=18;move('menu',false)}
+   if(Number.isInteger(i)&&i>=0&&i<meals.length&&i<=meal){entryMeal=i;entryDay=day;editId='';query='';group='';pageLimit=18;move('menu',false)}
    break;
-  case 'close':exitModal();break;
+  case 'close':dismissModal();break;
   case 'speak':speak(b.dataset.say);break;
   case 'sleep':{const s=scheduleOf(data);pop(heading('Szép álmokat!')+sub('Most '+timeText(s.sleep)+'-tól '+timeText(s.breakfast)+'-ig alszom.')+btn('schedule',icon('lock',24)+'Napirend')+back('close','Rendben'));break}
   case 'pet':animate($('.scene canvas'),me(),state().awake,'',true);break;
@@ -17,7 +17,7 @@ document.addEventListener('click',ev=>{
   case 'guide':howItWorks();break;
   case 'tour':beginTour();break;
   case 'petedit':editProfile(data.who,true);break;
-  case 'profiles':pop(heading('Ki játszik?')+data.profiles.map((p,j)=>btn('who:'+j,icon(p.icon,37)+esc(p.name)+' és '+esc(p.pet),'action '+(j===data.who?'green':'lav'))).join('')+btn('adult',icon('lock',26)+'Profilok kezelése'));break;
+  case 'profiles':pop(heading('Ki játszik?')+data.profiles.map((p,j)=>btn('who:'+j,icon(p.icon,37)+esc(p.name)+' és '+esc(p.pet),'action '+(j===data.who?'green':'lav'))).join('')+btn('addProfile',icon('lock',24)+'Új profil','action lav')+btn('adult',icon('lock',26)+'Profilok kezelése'));break;
   case 'who':
    reading=false;window.speechSynthesis?.cancel();
    if(save((p,d)=>{d.who=i})){category=0;move('home')}break;
@@ -56,6 +56,12 @@ document.addEventListener('click',ev=>{
   case 'food':portion(k,editId);break;
   case 'review':review(e);break;
   case 'approve':approveOne(e);break;
+  case 'moreFood':{
+   const grant=mealGrant;
+   if(!validMealGrant(grant)){exitModal();warn('Az étkezés feloldása lejárt. Kérj új jóváhagyást!');break}
+   entryDay=grant.day;entryMeal=grant.meal;editId='';query='';group='';pageLimit=18;
+   move('menu',false);mealGrant=grant;break
+  }
   case 'adjust':if(e)portion(e.food,e.id,true);break;
   case 'edit':
    move('menu');editId=k;query='';menuPage();break;

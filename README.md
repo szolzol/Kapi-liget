@@ -24,10 +24,10 @@ A böngésző vagy a telefon vissza gombja lehetőség szerint megerősítést k
 
 1. Nyisd meg az oldalt normál böngészőablakban, lehetőleg a később is használt HTTPS-címen. Helyben a lent leírt szervert használd.
 2. Elsőként a szülő nyomja meg a jobb felső lakatot. Válassz külön 4–6 jegyű PIN-t, majd ismételd meg. Nincs gyári PIN vagy távoli visszaállítás.
-3. A **Szülői sarokban** ellenőrizd az **Én** profilt; a profilok listája a **Profilok** részben jelenik meg. Az új játék egy profillal indul; továbbiakat is felvehetsz. A születési évet görgethető listából választhatod ki. Profil törléséhez megerősítés és PIN kell.
+3. A **Szülői sarokban** ellenőrizd az **Én** profilt; a profilok listája a **Profilok** részben jelenik meg. Az új játék egy profillal indul; a bal felső profilválasztó **Új profil** gombjával is felvehetsz másikat, szülői PIN-nel. A születési évet görgethető listából választhatod ki. Profil törléséhez megerősítés és PIN kell.
 4. Balra fent a **Jelem** ikont és profilnevet tartalmazó gombbal válthatsz játékost. A profil és Kapi neve legfeljebb 8 karakter lehet. A ceruzával bármikor átírhatod Kapi nevét és bundáját; a főoldali Kapi-kép bal alsó sarkában lévő hangszóró felolvassa az állapotát és az aktuális tanulását, a hátralévő napok nélkül. A profilnév keskeny telefonon is elfér vagy rövidül. Az alsó otthon gomb Kapi nevét mutatja.
 5. A főoldali kapszulák Kapi állapotát és tevékenységét mutatják a neve mellett; az alsó Tanulás blokk külön az éppen tanult tevékenységet jelzi. A **Tanulás** fülön az előnézetek egyszer játszódnak le; a még nem megtanult és a folyamatban lévő tanulás szürkeárnyalatos. Az előnézet jelzi, hány egészséges nap kell a tanuláshoz. A **Lustálkodás** és a **Fogmosás** már kezdettől elérhető. A fogmosás három percig tart, utána a lustálkodás tér vissza; a többi választott mozdulat legfeljebb öt percig aktív. Új tanulás 0-ról indul; a mai jóváhagyott, jutalmazható étel akkor is beleszámít, ha már a tanulás kiválasztása előtt rögzítetted. Alvás közben Kapi csak alszik.
-6. Válassz étkezési sávot, ételt és mennyiséget. Ugyanazt az ételt egy étkezésbe csak egyszer lehet felvinni. A napirendet a szülő a **Szülői sarok → Napirend** menüben állíthatja. A PIN-es jóváhagyás alapból bekapcsolt, de a **Mentés és védelem** résznél kikapcsolható; ilyenkor a megerősítő gomb **Tényleg megettem!**. Naplóbejegyzés törléséhez nem kell PIN; a profil törlése továbbra is szülői PIN-hez kötött.
+6. Válassz étkezési sávot, ételt és mennyiséget. Ugyanazt az ételt egy étkezésbe csak egyszer lehet felvinni. Jóváhagyás után a **Még valamit ettem** ugyanahhoz az étkezéshez ad további ételt: az első PIN legfeljebb két percig, kizárólag ebben a folyamatban érvényes. Befejezéskor a Napló marad nyitva. Bezárás, másik lap vagy profil választása, alkalmazásváltás és lejárat megszünteti a feloldást; szerkesztéshez és más szülői művelethez továbbra is külön védelem tartozik. A napirendet a szülő a **Szülői sarok → Napirend** menüben állíthatja. A PIN-es jóváhagyás alapból bekapcsolt, de a **Mentés és védelem** résznél kikapcsolható; ilyenkor a megerősítő gomb **Tényleg megettem!**. Naplóbejegyzés törléséhez nem kell PIN; a profil törlése továbbra is szülői PIN-hez kötött.
 7. Tartsd az ujjad egy gombon vagy képes kártyán nagyjából 0,6 másodpercig. A felolvasás helyi magyar beszédhangot igényel; a hangokat a **Szülői sarokban** ki- és bekapcsolhatod. Éjszaka automatikusan elnémul, a hangszórók ilyenkor szürkék és inaktívak. A hosszú nyomás elengedéskor sem indítja el a gomb műveletét. A görgetés megszakítja a gesztust. PIN-t és beírt mezőértéket a játék nem olvas fel.
 
 A főoldali kép a rendelkezésre álló helyhez igazodik, így a jóváhagyásra váró étel és a tanulás gombja is elfér. Megszakadt tanulásnál a Tanulás kártyát megnyitva lehet újrakezdeni vagy mást választani. Nagyon alacsony ablakban vagy nagyított szövegnél a tartalom továbbra is görgethető marad.
@@ -72,13 +72,13 @@ A 103 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet ak
 
 | Kategória | Kínálat |
 | --- | --- |
-| Ruha és Ékszer | 22 ruha és 22 ékszer; elöl a Rózsaszín póló és a Pici nyaklánc. |
+| Ruhák, Ékszerek | 22 ruha és 22 ékszer; elöl a Rózsaszín póló és a Pici nyaklánc. |
 | Extrák | 26 játék és 8 animált kedvenc; elöl a Kis vitorlás. A kedvencek ára 10–15 csillag. |
 | Sapkák | 13 lehetőség, köztük elöl a Barack. Kezdetben nincs semmi a fejen. |
 | Hátterek | Elöl az Osztályterem, utána az ingyenes Tavacska. Megvehető a Virágváros, a Havas hegy, a Sivatag és a Gyerekszoba is. |
-| Szemfestés | 7 szín és minta szempillával; elöl a Fekete szemfesték. Egy érintéssel kikapcsolható. |
+| Szemek | 7 szín és minta szempillával; elöl a Fekete szemfesték. Egy érintéssel kikapcsolható. |
 
-Az új, kategóriánként elsőként szereplő hat egyszerű kincs egyenként 3 csillagba kerül. A többi 97 kincs ára változatlanul 5–15 csillag, középértékük 10. Az 5-től 15 csillagig növekvő árfokozatokon rendre 2, 3, 6, 9, 16, 25, 16, 9, 6, 3 és 2 tárgy van. Az ár játékbeli megkülönböztetés, nem valódi értékítélet. Az új tárgyak nem módosítják a korábbi költést, egyenleget vagy megszerzett tárgyakat. A kincsek saját, márkajelzés nélküli pixelgrafikák.
+A kategóriánként elsőként szereplő hat egyszerű kincs mellett kategóriánként két korábbi kincs ára is 3 csillag. A többi 85 kincs ára 5–15 csillag. Az ár játékbeli megkülönböztetés, nem valódi értékítélet. Az árcsökkentés nem módosítja a korábbi költést, egyenleget vagy megszerzett tárgyakat. A kincsek saját, márkajelzés nélküli pixelgrafikák.
 
 ## Az ételek sorrendje
 
@@ -104,6 +104,7 @@ A törlés minden profil listájára érvényes. A **Törölt ételek** szűrőb
 
 - A játék helyi böngészőtárat használ. A sikeres módosítás minden műveletnél mentődik. A helyi adatok nincsenek titkosítva, a PIN alkalmazáson belüli gyerekzár. A készüléket vagy a böngészőt kezelő személy hozzáférhet az adatokhoz. Az azonos domainen futó más oldalak is megoszthatják a tárat. Használj megbízható, lehetőleg külön webcímet. [A localStorage működése](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
 - A PIN-kérő ablak a telefonos billentyűzet fölötti látható területhez igazodik. A mezők és fókuszjelzéseik között térköz van; szűk helyen az ablak görgethető, a megerősítő gomb elérhető marad.
+- A felugró ablakon kívüli érintés bezárja az ablakot; módosított űrlap esetén előbb megerősítést kér. A játék szövege nem jelölhető ki, a beviteli mezők szövege továbbra is szerkeszthető és kijelölhető.
 - A szülői mód két perc tétlenség vagy alkalmazásváltás után visszazár. Öt hibás kód után 30 másodperc a várakozás. A profilváltás szabad. Az egyik gyerek a másik naplóját is láthatja.
 - Telefoncsere vagy böngészőadat-törlés előtt válaszd a **Szülői sarok → Biztonsági mentés → Mentés letöltése** menüt. Egy `.json` fájlba kerül a Kapi-liget teljes helyi állása, a PIN-beállítással és a bemutató állapotával együtt. Nincs külön kód. A fájl nem titkosított, ezért őrizd bizalmasan.
 - A célkészüléken nyisd meg a **Visszaállítás fájlból** menüt, és válaszd ki a mentést. Az utolsó PIN-es megerősítés lecseréli a Kapi-liget korábbi helyi adatait, a PIN-beállítást is. Az alkalmazás más `kapiliget.*` kulcsait is helyreállítja, de ugyanazon domain más alkalmazásainak adatait érintetlenül hagyja. A mentések nem egyesülnek.

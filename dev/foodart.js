@@ -39,6 +39,20 @@ function foodArt(ctx,id){
  function cubes(f,z){plate();for(let [x,y] of [[5,13],[15,15],[11,8]]){k(x,y,11,10,z);b(x+1,y+1,7,7,f);b(x+2,y+2,5,1,white);b(x+3,y+5,2,1,z)}}
  function blob(f,z){pearl(16,17,11,11,f,z);stem(15,9)}
  switch(id){
+ case 'cheese-smoked':plate();q([4,13,22,6,28,14,26,23,5,24],brown);q([6,14,22,8,26,15,24,21,6,22],egg);b(9,15,11,2,sand);break;
+ case 'cheese-trappista':plate();q([4,14,23,7,28,15,26,24,5,24],tan);q([6,15,23,9,26,15,25,22,6,22],sand);for(const [x,y] of [[12,18],[21,15],[19,20]])o(x,y,2,2,O);break;
+ case 'cheese-cream':k(5,12,22,14,sky,2);o(16,12,11,5,D);o(16,11,10,4,cream);b(11,10,8,2,white);b(8,19,16,3,milk);break;
+ case 'cheese-cube':plate();q([6,9,25,9,27,23,8,25],tan);q([8,11,23,11,25,21,9,23],cream);b(11,13,10,2,white);q([15,17,22,17,19,22],egg);break;
+ case 'meat-sausage':plate();for(const [x,y] of [[10,16],[19,14],[16,21]]){o(x,y,6,5,wine,1);o(x,y,4,3,red);b(x-2,y-1,2,1,cream);b(x+1,y+1,2,1,cream)}break;
+ case 'meat-liver':k(5,12,22,15,brown,2);o(16,12,11,4,D);o(16,11,10,3,tan);b(9,18,14,5,cream);b(11,20,9,2,red);break;
+ case 'meat-parizsi':plate();for(const [x,y] of [[11,16],[20,19]]){o(x,y,7,6,brown,1);o(x,y,5,4,pink);b(x-2,y-2,3,1,cream)}break;
+ case 'drink-apple':k(8,6,16,22,sky,2);b(10,12,12,14,egg);b(11,8,3,13,white);o(20,18,3,3,red,1);b(20,14,2,2,leaf);break;
+ case 'snack-wafer':plate();for(let j=0;j<3;j++){k(6+j*3,9+j*4,17,6,tan,1);b(8+j*3,11+j*4,13,1,cream);b(8+j*3,13+j*4,13,1,brown)}break;
+ case 'snack-sweet-biscuit':plate();for(const [x,y] of [[6,10],[15,16]]){k(x,y,11,9,tan,1);b(x+2,y+2,7,1,cream);for(let z=0;z<3;z++)b(x+2+z*3,y+5,1,1,brown)}break;
+ case 'snack-millet':bowl(egg,[cream,sand,tan],violet,true);for(const [x,y] of [[9,11],[16,9],[22,12]])o(x,y,3,3,sand,1);break;
+ case 'bread-roll':o(16,17,13,8,brown,1);o(16,16,11,6,sand);o(16,11,8,5,milk);l(10,15,12,20,tan,2);l(21,15,19,20,tan,2);break;
+ case 'bread-bun':o(16,19,13,8,brown,1);o(16,17,11,7,sand);l(11,12,19,22,tan,2);l(20,12,12,22,tan,2);break;
+ case 'bread-white':toast(milk,tan);b(10,12,9,1,white);break;
  case 'c440':case 'c516':{
   const c=n===440?leaf:forest;
   l(6,20,19,5,D,10);l(6,20,19,6,c,8);l(6,20,19,6,lime,3);
