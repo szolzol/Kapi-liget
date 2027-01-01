@@ -14,7 +14,7 @@ fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'index.html'),html);
 fs.writeFileSync(path.join(out,'.nojekyll'),'');
 const icon=require('./pwa-icon.cjs'),manifest=JSON.parse(src('manifest.json')),worker=src('sw.js');
-const adminCode=catalog+modules(['pin','admin-model','admin']);
+const adminCode=catalog+'const ADMIN_CATALOG='+JSON.stringify(require('./admin-catalog.cjs')()).replaceAll('<','\\u003c')+';\n'+modules(['pin','admin-model','admin']);
 new Function(adminCode);
 const adminParts={OFL:parts.OFL.replace(/[ \t]+$/gm,''),CODE:adminCode,STYLE:src('admin.css').replace('__FONT__',parts.FONT),ICON:Buffer.from(icon.svg()).toString('base64')};
 const admin=src('admin.tpl').replace(/__(STYLE|CODE|OFL|ICON)__/g,(_,key)=>adminParts[key]);

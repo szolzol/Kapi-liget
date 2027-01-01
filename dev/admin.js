@@ -10,8 +10,25 @@ function button(text,action){
  return node
 }
 const editor=byId('editor'),controls=new Map();
-const foods=[...FOODS].sort((a,b)=>a.name.localeCompare(b.name,'hu'));
+const byName=(a,b)=>a.name.localeCompare(b.name,'hu');
+const foods=[...FOODS].sort(byName);
+const itemLists={
+ treasure:{list:[...ADMIN_CATALOG.treasures].sort((a,b)=>a.group-b.group||byName(a,b)),title:'Kincsek',
+  add:'Új kincset javaslok',search:'Kincs keresése',unit:'kincs',
+  intro:'A kincseket a gyerek csillagért veszi meg. Az ár csillagban értendő.',
+  groups:ADMIN_CATALOG.kinds.map((kind,index)=>[String(index),kind]),
+  group:item=>String(item.group),
+  meta:item=>`${ADMIN_CATALOG.kinds[item.group]} · ${item.price} csillag · #${item.id}`},
+ activity:{list:[...ADMIN_CATALOG.activities].sort((a,b)=>a.days-b.days||byName(a,b)),title:'Tanulás',
+  add:'Új tanulást javaslok',search:'Tanulás keresése',unit:'tanulás',
+  intro:'Egy tanulás ennyi egymást követő egészséges nap alatt sajátítható el. Az alap tevékenységek 0 naposak.',
+  groups:[['basic','Alap tevékenység'],['learn','Tanulható'],['retired','Kivezetett']],
+  group:item=>item.retired?'retired':item.days?'learn':'basic',
+  meta:item=>`${item.days} nap · ${item.now} · ${item.id}${item.retired?' · kivezetett':''}`}
+};
+let itemKind='treasure';
 let unlocked=false,setup=false,drafts=[],active=null,deleteId=null;
+const views=['general','catalog','items','drafts'],viewButtons={general:'show-general',catalog:'show-catalog',items:'show-items',drafts:'show-drafts'};
 
 function pinRecord(){
  const raw=localStorage.getItem(adminStorage.pin);
@@ -24,11 +41,7 @@ function pinRecord(){
 }
 function readDrafts(){
  const raw=localStorage.getItem(adminStorage.requests),values=raw===null?[]:JSON.parse(raw);
- const item=x=>x&&typeof x==='object'&&typeof x.name==='string';
- if(!Array.isArray(values)||values.some(r=>!r||typeof r.id!=='string'||typeof r.note!=='string'||
-  !Object.hasOwn(adminKinds,r.kind)||!Object.hasOwn(adminActions,r.action)||
-  (r.action==='add'?r.before!==null:!item(r.before)||typeof r.before.id!=='string')||
-  (r.action==='remove'?r.after!==null:!item(r.after))))throw Error('A mentett kérések nem olvashatók.');
+ if(!Array.isArray(values)||!values.every(validAdminRequest))throw Error('A mentett kérések nem olvashatók.');
  return values
 }
 function writeDrafts(next){
@@ -40,7 +53,7 @@ function showGate(){
  unlocked=false;active=null;deleteId=null;drafts=[];
  for(const dialog of [editor,byId('delete-dialog')])if(dialog.open)dialog.close();
  byId('request-form').reset();byId('fields').replaceChildren();byId('editor-title').textContent='';
- byId('draft-list').replaceChildren();byId('all-actions').replaceChildren();byId('foods').replaceChildren();
+ byId('draft-list').replaceChildren();byId('all-actions').replaceChildren();byId('foods').replaceChildren();byId('items-list').replaceChildren();
  byId('status').textContent='';byId('desk').hidden=true;byId('lock').hidden=true;byId('gate').hidden=false;
  byId('pin-form').reset();byId('pin-form').hidden=true;
  byId('gate-error').textContent='';
@@ -77,8 +90,8 @@ byId('pin-form').addEventListener('submit',async event=>{
   if(!saved)localStorage.setItem(adminStorage.pin,JSON.stringify({salt,check}));
   byId('pin-form').reset();
   unlocked=true;byId('gate').hidden=true;byId('desk').hidden=false;byId('lock').hidden=false;
-  renderCatalog();renderDrafts();switchView(false);
-  byId('show-catalog').focus()
+  renderCatalog();renderItems();renderDrafts();switchView('general');
+  byId('show-general').focus()
  }catch{
   hint.textContent='Nem olvasható vagy nem menthető a helyi beállítás. Ellenőrizd a böngésző helyi tárhelyét.'
  }finally{submit.disabled=false}
@@ -91,14 +104,16 @@ window.addEventListener('storage',event=>{
 });
 
 function announce(text){byId('status').textContent=text}
-function switchView(showDrafts){
- byId('catalog').hidden=showDrafts;byId('drafts').hidden=!showDrafts;
- byId('show-catalog').setAttribute('aria-pressed',String(!showDrafts));
- byId('show-drafts').setAttribute('aria-pressed',String(showDrafts));
+function switchView(name){
+ for(const view of views){
+  byId(view).hidden=view!==name;
+  byId(viewButtons[view]).setAttribute('aria-pressed',String(view===name))
+ }
  announce('')
 }
-byId('show-catalog').addEventListener('click',()=>switchView(false));
-byId('show-drafts').addEventListener('click',()=>switchView(true));
+for(const view of views)byId(viewButtons[view]).addEventListener('click',()=>switchView(view));
+byId('report-bug').addEventListener('click',()=>openEditor({kind:'general',action:'bug',before:null,after:{},note:''}));
+byId('request-idea').addEventListener('click',()=>openEditor({kind:'general',action:'idea',before:null,after:{},note:''}));
 for(const group of [...new Set(foods.map(item=>item.group))].sort((a,b)=>a.localeCompare(b,'hu'))){
  byId('category').add(new Option(group,group))
 }
@@ -119,37 +134,72 @@ byId('search').addEventListener('input',renderCatalog);
 byId('category').addEventListener('change',renderCatalog);
 byId('add-food').addEventListener('click',()=>openEditor({kind:'food',action:'add',before:null,after:{},note:''}));
 
+function setItemKind(kind){
+ itemKind=kind;const config=itemLists[kind];
+ for(const name of Object.keys(itemLists))byId('items-'+name).setAttribute('aria-pressed',String(name===kind));
+ byId('items-title').textContent=config.title;byId('add-item').textContent=config.add;
+ byId('item-search-label').textContent=config.search;byId('items-intro').textContent=config.intro;
+ byId('item-search').value='';
+ byId('item-group').replaceChildren(new Option('Mind',''),...config.groups.map(([value,label])=>new Option(label,value)));
+ renderItems()
+}
+function renderItems(){
+ const config=itemLists[itemKind],query=adminSearch(byId('item-search').value),group=byId('item-group').value;
+ const results=config.list.filter(item=>(!group||config.group(item)===group)&&adminSearch(`${item.name} ${item.id}`).includes(query));
+ byId('item-count').textContent=results.length?`${results.length} ${config.unit}`:'Nincs találat. Próbálj más keresést vagy csoportot.';
+ byId('items-list').replaceChildren(...results.map(item=>{
+  const row=element('li'),main=element('div');
+  main.append(element('strong',item.name),element('span',config.meta(item)));
+  const open=button('Megnézem',()=>openEditor({kind:itemKind,action:'edit',before:item,after:item,note:''}));
+  open.setAttribute('aria-label',`Megnézem: ${item.name}`);
+  row.append(main,open);
+  return row
+ }))
+}
+for(const kind of Object.keys(itemLists))byId('items-'+kind).addEventListener('click',()=>setItemKind(kind));
+byId('item-search').addEventListener('input',renderItems);
+byId('item-group').addEventListener('change',renderItems);
+byId('add-item').addEventListener('click',()=>openEditor({kind:itemKind,action:'add',before:null,after:{},note:''}));
+setItemKind('treasure');
+
 function inputValue(value){
  if(value===undefined||value===null)return '';
  if(typeof value==='number')return displayAdminValue(value);
  return typeof value==='object'?JSON.stringify(value):String(value)
 }
+const newTitles={food:'Új étel javaslata',treasure:'Új kincs javaslata',activity:'Új tanulás javaslata'};
 function openEditor(request){
  active={...request};controls.clear();byId('request-error').textContent='';
- byId('editor-title').textContent=request.before?.name||'Új étel javaslata';
- byId('note').value=request.note;byId('request-type').hidden=!request.before;
- const {fields,value}=adminKinds[request.kind];
+ const kind=adminKinds[request.kind],general=request.kind==='general';
+ byId('note').value=request.note;byId('note-label').hidden=general;
+ const choices=request.before?{edit:'Módosítás',remove:'Törlés kérése'}:general?{bug:'Hibát jelzek',idea:'Kérést írok'}:{};
+ byId('request-type').replaceChildren(...Object.entries(choices).map(([action,text])=>{
+  const choice=button(text,()=>setEditorAction(action));choice.id='type-'+action;return choice
+ }));
+ byId('request-type').hidden=!Object.keys(choices).length;
+ const {fields,value}=kind,creating=adminCreates(request);
  const groups={basic:element('div'),advanced:element('details')};
  groups.advanced.append(element('summary','Forrás, recept és technikai mezők'));
  fields.forEach((field,index)=>{
-  const [key,label,type,required]=field;
+  const [key,label,type,required,options]=field;
   const before=request.before?value(request.before,key):undefined;
   const desired=request.after?value(request.after,key):before;
-  const initial=request.action==='add'?request.after[key]:desired;
+  const initial=creating||type==='describe'?request.after?.[key]:desired;
   const row=element('div');row.className='field';
   const name=element('strong',label);row.append(name);
   if(request.before){
-   const current=element('span',displayAdminValue(before));current.className='current';
+   const current=element('span',displayAdminValue(before,field));current.className='current';
    current.prepend(element('small','Eredeti'));
    row.append(current)
   }
   const wrapper=element('label',request.before?'Javasolt':label);
   if(!request.before)name.hidden=true;
-  const input=element(['boolean','base'].includes(type)?'select':type==='recipe'?'textarea':'input');
+  const input=element(['boolean','base','choice'].includes(type)?'select':['recipe','long','describe'].includes(type)?'textarea':'input');
   input.id='proposal-'+key;
   if(input.tagName==='SELECT'){
-   if(!request.before)input.add(new Option('Nincs javaslat',''));
-   if(type==='boolean'){
+   if(!request.before)input.add(new Option(required?'Válassz…':'Nincs javaslat',''));
+   if(type==='choice')for(const [option,text] of options.options)input.add(new Option(text,String(option)));
+   else if(type==='boolean'){
    input.add(new Option('Igen','true'));input.add(new Option('Nem','false'))
    }
    else{
@@ -157,41 +207,47 @@ function openEditor(request){
     if(request.before)input.add(new Option('Nincs megadva',''))
    }
   }else{
-   input.maxLength=type==='recipe'||type==='url'?1000:200;
+   input.maxLength=['long','describe'].includes(type)?2000:type==='recipe'||type==='url'?1000:200;
    if(['number','ratio','positive'].includes(type)){input.inputMode='decimal';input.placeholder='Ismeretlen'}
+   if(type==='integer'){input.inputMode='numeric';input.placeholder=options.unit}
    if(type==='reference')input.placeholder='Pl. [100, 45, 3.2]';
    if(type==='recipe'){input.rows=2;input.placeholder='Pl. [["c440", 100]]'}
+   if(type==='long')input.rows=5;
+   if(type==='describe'){input.rows=3;input.placeholder=request.before?'Hagyd üresen, ha maradjon a mostani. Ha változtatnál, írd le, mit látnál szívesen.':'Írd le, hogyan nézzen ki, és mit csináljon.'}
   }
   input.value=inputValue(initial);
   if(required)input.setAttribute('aria-required','true');
   input.setAttribute('aria-label',`${label}${request.before?' – javasolt':''}`);
   wrapper.append(input);row.append(wrapper);
-  (index<9?groups.basic:groups.advanced).append(row);
+  (index<(kind.basic??fields.length)?groups.basic:groups.advanced).append(row);
   controls.set(key,{field,input,before,initial:input.value})
  });
- byId('fields').replaceChildren(groups.basic,groups.advanced);
+ byId('fields').replaceChildren(groups.basic,...(kind.basic?[groups.advanced]:[]));
  editor.showModal();
  setEditorAction(request.action)
 }
+const itemNames={food:'az ételt',treasure:'a kincset',activity:'a tanulást'};
 function setEditorAction(action){
  active.action=action;
+ const kind=adminKinds[active.kind];
  byId('fields').hidden=action==='remove';
- byId('type-edit').setAttribute('aria-pressed',String(action==='edit'));
- byId('type-remove').setAttribute('aria-pressed',String(action==='remove'));
+ for(const choice of byId('request-type').children)choice.setAttribute('aria-pressed',String(choice.id==='type-'+action));
+ byId('editor-title').textContent=active.before?.name||newTitles[active.kind]||(action==='bug'?'Hibajelzés':'Általános kérés');
+ const required=kind.fields.filter(field=>field[3]).map(field=>field[1].toLocaleLowerCase('hu'));
  byId('editor-intro').textContent=action==='remove'?
-  `Azonosító: ${active.before.id}. A törlési kérés nem törli az ételt a játékból.`:
+  `Azonosító: ${active.before.id}. A törlési kérés nem törli ${itemNames[active.kind]} a játékból.`:
   active.before?`Azonosító: ${active.before.id}. A bal oldali érték a kérés alapja.`:
-   'A név és a kategória kötelező. A hiányzó adatokat hagyd üresen.';
+  action==='bug'?'Írd le, mit csináltál, mi történt, és mit vártál helyette.':
+  action==='idea'?'Írd le, mit változtatnál vagy mit látnál szívesen a játékban.':
+   `Kötelező: ${required.join(', ')}. A hiányzó adatokat hagyd üresen.`;
  byId('request-error').textContent=''
 }
-byId('type-edit').addEventListener('click',()=>setEditorAction('edit'));
-byId('type-remove').addEventListener('click',()=>setEditorAction('remove'));
 byId('close-editor').addEventListener('click',()=>editor.close());
 editor.addEventListener('close',()=>{if(!editor.open){active=null;controls.clear()}});
 byId('request-form').addEventListener('submit',event=>{
  event.preventDefault();
  if(!unlocked||!active)return;
- const {id,kind,before,action}=active,adding=action==='add';
+ const {id,kind,before,action}=active,adding=adminCreates(active);
  const after=action==='remove'?null:adding?{}:{...(active.after||before)};
  const error=byId('request-error');
  if(after)for(const [key,{field,input,before:original,initial}] of controls){
@@ -206,7 +262,7 @@ byId('request-form').addEventListener('submit',event=>{
    error.textContent=problem.message;input.focus();return
   }
  }
- const request={id:id||crypto.randomUUID(),kind,action,before,after,note:byId('note').value.trim()};
+ const request={id:id||crypto.randomUUID(),kind,action,before,after,note:kind==='general'?'':byId('note').value.trim()};
  if(action==='edit'&&!request.note&&!adminChanges(request).length){
   error.textContent='Adj meg legalább egy változtatást vagy egy megjegyzést.';return
  }
@@ -215,7 +271,7 @@ byId('request-form').addEventListener('submit',event=>{
   if(id&&!latest.some(item=>item.id===id)){error.textContent='A kérést időközben törölték egy másik lapon.';return}
   writeDrafts(id?latest.map(item=>item.id===id?request:item):[request,...latest])
  }catch{error.textContent='A kérés nem menthető. Ellenőrizd a böngésző helyi tárhelyét.';return}
- editor.close();switchView(true);byId('show-drafts').focus();announce('Kérés mentve ezen a böngészőn.')
+ editor.close();switchView('drafts');byId('show-drafts').focus();announce('Kérés mentve ezen a böngészőn.')
 });
 
 function exportActions(requests){
@@ -254,9 +310,7 @@ function renderDrafts(){
   details.append(summary);
   if(request.before)details.append(element('p',`Azonosító: ${request.before.id}`));
   const changes=element('dl');
-  for(const {label,before,after} of adminChanges(request)){
-   changes.append(element('dt',label),element('dd',`${displayAdminValue(before)} → ${displayAdminValue(after)}`))
-  }
+  for(const {label,text} of adminLines(request))changes.append(element('dt',label),element('dd',text));
   details.append(changes);
   if(request.note){const note=element('p',request.note);note.className='draft-note';details.append(note)}
   details.append(exportActions([request]));

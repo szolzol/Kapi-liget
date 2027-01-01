@@ -1,6 +1,24 @@
+// A kincs- és tanuláslista a buildben a játék szabályaiból készül (ADMIN_CATALOG).
+const adminAreas=['Főképernyő','Étkezés és jóváhagyás','Napló','Kincsek','Tanulás','Szülői sarok','Telepítés és mentés','Egyéb'];
+const itemActions={add:'Felvétel',edit:'Módosítás',remove:'Törlés'};
 const adminKinds={
+ general:{
+  label:'Általános',
+  actions:{bug:'Hibajelzés',idea:'Kérés'},
+  title:item=>item.title,
+  fields:[
+   ['title','Rövid cím','text',true],
+   ['area','Melyik részt érinti?','choice',true,{options:adminAreas.map(area=>[area,area])}],
+   ['text','Leírás','long',true],
+   ['device','Eszköz és böngésző','text']
+  ],
+  value:(item,key)=>item[key]
+ },
  food:{
   label:'Étel',
+  actions:itemActions,
+  title:item=>item.name,
+  basic:9,
   fields:[
    ['name','Név','text',true],['group','Kategória','text',true],
    ['reward','Egészséges (a játékban jutalmazható)','boolean'],
@@ -17,20 +35,45 @@ const adminKinds={
   ],
   value:(item,key)=>key==='reward'?(item.reward??item.id!=='virsli'):
    key==='replaced'?item.replaced===true:item[key]
+ },
+ treasure:{
+  label:'Kincs',
+  actions:itemActions,
+  title:item=>item.name,
+  fields:[
+   ['name','Név','text',true],
+   ['group','Kincsfajta','choice',true,{options:ADMIN_CATALOG.kinds.map((kind,index)=>[index,kind])}],
+   ['price','Ár (csillag)','integer',true,{min:1,unit:'csillag'}],
+   ['anim','Kép és animáció','describe']
+  ],
+  value:(item,key)=>key==='anim'?(item.anim??(item.id===undefined?undefined:'A jelenlegi játékbeli rajz')):item[key]
+ },
+ activity:{
+  label:'Tanulás',
+  actions:itemActions,
+  title:item=>item.name,
+  fields:[
+   ['name','Név','text',true],
+   ['days','Megtanulásához szükséges napok','integer',true,{min:0,unit:'nap'}],
+   ['now','Kapi állapota a kapszulában','text'],
+   ['tip','Buzdító mondat','text'],
+   ['anim','Animáció','describe']
+  ],
+  value:(item,key)=>key==='anim'?(item.anim??(item.id===undefined?undefined:'A jelenlegi játékbeli animáció')):item[key]
  }
 };
-const adminActions={add:'Felvétel',edit:'Módosítás',remove:'Törlés'};
 const adminStorage={pin:'kapiliget-admin.pin.v1',requests:'kapiliget-admin.requests.v1'};
 const adminUrlLimit=6000;
 const sameValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const adminCreates=request=>!['edit','remove'].includes(request.action);
 
 function parseAdminField(field,raw,{adding=false}={}){
- const [key,label,type,required]=field;
+ const [,label,type,required,options={}]=field;
  const value=raw.trim(),invalid=()=>{throw Error(`${label}: ellenőrizd a megadott értéket.`)};
  if(!value){
   if(required)invalid();
-  if(adding)return undefined;
-  return ['number','ratio','positive'].includes(type)?null:undefined
+  if(adding||['text','long','describe','choice'].includes(type))return undefined;
+  return ['number','ratio','positive','integer'].includes(type)?null:undefined
  }
  if(type==='boolean'){
   if(value!=='true'&&value!=='false')invalid();
@@ -39,6 +82,15 @@ function parseAdminField(field,raw,{adding=false}={}){
  if(type==='base'){
   if(value!=='g'&&value!=='ml')invalid();
   return value
+ }
+ if(type==='choice'){
+  const match=options.options.find(([option])=>String(option)===value);
+  if(!match)invalid();
+  return match[0]
+ }
+ if(type==='integer'){
+  if(!/^\d{1,4}$/.test(value)||Number(value)<(options.min??0))invalid();
+  return Number(value)
  }
  if(['number','ratio','positive'].includes(type)){
   if(!/^\d+(?:[.,]\d+)?$/.test(value))invalid();
@@ -64,33 +116,39 @@ function parseAdminField(field,raw,{adding=false}={}){
 }
 
 function adminChanges(request){
- const {fields,value}=adminKinds[request.kind];
- return fields.flatMap(([key,label])=>{
+ const {fields,value}=adminKinds[request.kind],creating=adminCreates(request);
+ return fields.flatMap(field=>{
+  const [key,label]=field;
   const before=request.before?value(request.before,key):undefined;
-  const after=request.after?value(request.after,key):undefined;
   // A hiányzó új jelölés nem javasol alapértéket.
-  const desired=request.action==='add'?request.after[key]:after;
-  return sameValue(before,desired)?[]:[{key,label,before,after:desired}]
+  const after=creating?request.after[key]:request.after?value(request.after,key):undefined;
+  return sameValue(before,after)?[]:[{key,label,field,before,after}]
  })
 }
-function displayAdminValue(value){
+function displayAdminValue(value,field){
  if(value===undefined)return '—';
  if(value===null)return 'Ismeretlen';
+ const choice=field?.[4]?.options?.find(([option])=>option===value);
+ if(choice)return choice[1];
  if(typeof value==='boolean')return value?'Igen':'Nem';
- if(typeof value==='number')return String(value).replace('.',',');
+ if(typeof value==='number')return String(value).replace('.',',')+(field?.[4]?.unit?' '+field[4].unit:'');
  return typeof value==='string'?value:JSON.stringify(value)
 }
+function adminLines(request){
+ const creating=adminCreates(request);
+ return adminChanges(request).map(({label,field,before,after})=>({label,
+  text:creating?displayAdminValue(after,field):request.action==='remove'?displayAdminValue(before,field):`${displayAdminValue(before,field)} → ${displayAdminValue(after,field)}`}))
+}
 function adminTitle(request){
- return `${adminKinds[request.kind].label} · ${adminActions[request.action]}: ${(request.after||request.before).name}`
+ const kind=adminKinds[request.kind];
+ return `${kind.label} · ${kind.actions[request.action]}: ${kind.title(request.after||request.before)}`
 }
 function adminText(requests){
  const indent=value=>String(value).split(/\r\n?|\n/).map(line=>'    '+line).join('\n');
  return requests.map(request=>{
   const lines=[indent(adminTitle(request))];
   if(request.before)lines.push(indent(`Azonosító: ${request.before.id}`));
-  for(const {label,before,after} of adminChanges(request)){
-   lines.push(indent(`${label}: ${displayAdminValue(before)} → ${displayAdminValue(after)}`))
-  }
+  for(const {label,text} of adminLines(request))lines.push(indent(`${label}: ${text}`));
   if(request.note)lines.push(indent(`Megjegyzés: ${request.note}`));
   return lines.join('\n')
  }).join('\n\n')
@@ -98,9 +156,17 @@ function adminText(requests){
 function adminIssueUrl(requests){
  if(!requests.length)return null;
  const url=new URL('https://github.com/szolzol/Kapi-liget/issues/new');
- url.searchParams.set('title',requests.length===1?adminTitle(requests[0]):`Katalógusjavaslatok (${requests.length})`);
- url.searchParams.set('body',`Változtatási javaslat a Kapi-liget szerkesztőjéből:\n\n${adminText(requests)}`);
+ url.searchParams.set('title',requests.length===1?adminTitle(requests[0]):`Kapi-liget javaslatok (${requests.length})`);
+ url.searchParams.set('body',`Javaslat a Kapi-liget szerkesztőjéből:\n\n${adminText(requests)}`);
  return url.href.length<=adminUrlLimit?url.href:null
+}
+function validAdminRequest(r){
+ const kind=r&&typeof r==='object'&&Object.hasOwn(adminKinds,r.kind)?adminKinds[r.kind]:null;
+ if(!kind||typeof r.id!=='string'||typeof r.note!=='string'||!Object.hasOwn(kind.actions,r.action))return false;
+ const item=x=>!!x&&typeof x==='object'&&!Array.isArray(x)&&typeof kind.title(x)==='string';
+ const known=x=>item(x)&&(typeof x.id==='string'||Number.isInteger(x.id));
+ if(adminCreates(r)?r.before!==null:!known(r.before))return false;
+ return r.action==='remove'?r.after===null:item(r.after)
 }
 function adminSearch(value){
  return value.toLocaleLowerCase('hu').normalize('NFD').replace(/\p{M}/gu,'').trim()

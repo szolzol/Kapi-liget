@@ -3,9 +3,10 @@ const fs=require('node:fs'),path=require('node:path');
 const vm=require('node:vm'),pwaIcon=require('../dev/pwa-icon.cjs');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
 const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
- ';return {FOODS,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene}')();
+ ';return {FOODS,kinds,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
-const admin=Function(src('admin-model.js')+';return {adminKinds,adminStorage,adminChanges,adminIssueUrl,adminSearch,parseAdminField}')();
+const adminCatalog=require('../dev/admin-catalog.cjs')();
+const admin=Function('ADMIN_CATALOG',src('admin-model.js')+';return {adminKinds,adminStorage,adminChanges,adminLines,adminText,adminIssueUrl,adminSearch,parseAdminField,validAdminRequest}')(adminCatalog);
 test('Az admin ismeri a teljes gyári ételsémát, és a játék szerinti alapértékeket mutatja',()=>{
  const food=admin.adminKinds.food;
  assert.deepEqual(new Set(['id',...food.fields.map(([key])=>key)]),new Set(FOODS.flatMap(Object.keys)));
@@ -30,10 +31,52 @@ test('Az admin kérés megőrzi az eredeti adatot, a GitHub-link kódolt és kor
  assert.equal(url.searchParams.get('title'),'Étel · Módosítás: Új & más # név');
  assert.match(url.searchParams.get('body'),/Uborka → Új & más # név/);
  assert.match(url.searchParams.get('body'),/\n    @valaki/);
- assert.equal(new URL(admin.adminIssueUrl([request,request])).searchParams.get('title'),'Katalógusjavaslatok (2)');
+ assert.equal(new URL(admin.adminIssueUrl([request,request])).searchParams.get('title'),'Kapi-liget javaslatok (2)');
  assert.equal(admin.adminIssueUrl([{...request,note:'ő'.repeat(2000)}]),null);
  assert.equal(admin.adminIssueUrl(Array(40).fill(request)),null);
  assert.ok(Object.values(admin.adminStorage).every(key=>!key.startsWith('kapiliget.')));
+});
+test('Az admin kincs- és tanuláslistája a játék valódi katalógusából készül',()=>{
+ assert.deepEqual(adminCatalog.kinds,[...lib.kinds]);
+ assert.deepEqual(adminCatalog.treasures,lib.shop.map(({id,name,group,price})=>({id,name,group,price})));
+ const activities=Object.fromEntries(adminCatalog.activities.map(a=>[a.id,a]));
+ assert.deepEqual(Object.keys(activities).sort(),Object.keys(lib.hobbies).sort());
+ for(const h of Object.values(lib.hobbies)){
+  assert.equal(activities[h.id].days*3,h.need);
+  assert.equal(activities[h.id].name,h.name);
+  assert.equal(activities[h.id].retired===true,h.retired===true)
+ }
+});
+test('Kincs-, tanulási és általános kérés a játék egységével, régi ételpiszkozat is érvényes marad',()=>{
+ const field=(kind,key)=>admin.adminKinds[kind].fields.find(f=>f[0]===key);
+ const before=adminCatalog.treasures.find(t=>t.id===3);
+ const treasure={id:'t1',kind:'treasure',action:'edit',before,after:{...before,group:3,price:12,anim:'Pörögjön a napernyő'},note:''};
+ assert.deepEqual(admin.adminLines(treasure).map(l=>l.text),['Ruhák → Sapkák','3 csillag → 12 csillag','A jelenlegi játékbeli rajz → Pörögjön a napernyő']);
+ assert.equal(admin.parseAdminField(field('treasure','group'),'3'),3);
+ assert.throws(()=>admin.parseAdminField(field('treasure','group'),'9'));
+ assert.throws(()=>admin.parseAdminField(field('treasure','price'),'0'));
+ assert.throws(()=>admin.parseAdminField(field('treasure','price'),'2,5'));
+ assert.equal(admin.parseAdminField(field('activity','days'),'0'),0);
+ assert.equal(admin.parseAdminField(field('activity','anim'),''),undefined);
+ const swim=adminCatalog.activities.find(a=>a.id==='swim');
+ const unchanged={id:'a0',kind:'activity',action:'edit',before:swim,after:{...swim},note:''};
+ assert.deepEqual(admin.adminChanges(unchanged),[]);
+ const activity={...unchanged,after:{...swim,days:2}};
+ assert.deepEqual(admin.adminLines(activity),[{label:'Megtanulásához szükséges napok',text:'4 nap → 2 nap'}]);
+ const removal={id:'a1',kind:'activity',action:'remove',before:swim,after:null,note:'Túl nehéz'};
+ assert.match(admin.adminText([removal]),/Tanulás · Törlés: Úszás\n    Azonosító: swim\n/);
+ const added={id:'a2',kind:'activity',action:'add',before:null,after:{name:'Sárkányeregetés',days:3,anim:'A sárkány cikázzon'},note:''};
+ assert.match(admin.adminText([added]),/Tanulás · Felvétel: Sárkányeregetés[\s\S]*Megtanulásához szükséges napok: 3 nap/);
+ const general={id:'g1',kind:'general',action:'bug',before:null,after:{title:'Elcsúszik a gomb',area:'Napló',text:'Első sor\nMásodik sor'},note:''};
+ const url=new URL(admin.adminIssueUrl([general]));
+ assert.equal(url.searchParams.get('title'),'Általános · Hibajelzés: Elcsúszik a gomb');
+ assert.match(url.searchParams.get('body'),/Melyik részt érinti\?: Napló\n    Leírás: Első sor\n    Második sor/);
+ const legacyFood={id:'f1',kind:'food',action:'edit',before:FOODS[0],after:{...FOODS[0],pr:1},note:''};
+ for(const request of [treasure,activity,removal,added,general,legacyFood])assert.ok(admin.validAdminRequest(request),request.id);
+ assert.equal(admin.validAdminRequest({...general,action:'edit'}),false);
+ assert.equal(admin.validAdminRequest({...treasure,action:'bug'}),false);
+ assert.equal(admin.validAdminRequest({...added,before:swim}),false);
+ assert.equal(admin.validAdminRequest({...general,after:{area:'Napló'}}),false)
 });
 test('A Pages és a helyi admin útvonalat a játék service workere nem kezeli',()=>{
  for(const scope of ['http://localhost:5500/','https://szolzol.github.io/Kapi-liget/']){

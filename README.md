@@ -118,16 +118,18 @@ A törlés minden profil listájára érvényes. A **Törölt ételek** szűrőb
 - Új webcímre vagy telefonra váltás előtt **a még működő korábbi példányból** készíts biztonsági mentést. A HTML feltöltése önmagában nem viszi át a telefonon tárolt adatokat.
 - Privát böngészőablak bezárásakor vagy webhelyadatok törlésekor elveszhet a helyi állás. A közvetlenül megnyitott HTML fájl tárhelykezelése böngészőfüggő. Online szinkronizálás nincs.
 
-## Szerkesztői ételjavaslatok
+## Szerkesztői javaslatok
 
 A [Pages admin aloldalát](https://szolzol.github.io/Kapi-liget/admin/) a játék címéhez írt `/admin` útvonalon éred el. A játékban nincs rá hivatkozás. Helyben a [127.0.0.1:5500/admin/](http://127.0.0.1:5500/admin/) címen működik. Az admin oldal online külön nyílik meg; a játék service workere nem gyorsítótárazza és offline nem helyettesíti a játék kezdőoldalával.
 
 1. Első megnyitáskor válassz 4–8 számjegyű **admin PIN-t**. Böngészőprofilonként és webcímenként külön állítható be; frissítéskor, újranyitáskor vagy **Zárolás** után ismét meg kell adni. A böngésző véletlen sóval számolt PBKDF2-ellenőrzőértéket tárol, nem a PIN-t. Nyilvános, statikus oldalról van szó: a PIN **csak elrejtés**, nem valódi hozzáférés-védelem vagy titkosítás.
-2. Az **Ételtárban** kereshetsz névre vagy azonosítóra, és szűrhetsz kategóriára. Az étel adatlapján egymás mellett látszik a kérés alapjául szolgáló eredeti és a javasolt érték. A név, kategória, adag, tápérték, forrás, recept, képjel és a játék szerinti „egészséges” jelölés mind javasolható. Az azonosító meglévő ételnél nem módosítható. Törléshez válaszd a **Törlés kérése** gombot; új ételnél elég a név és a kategória.
-3. A **Kérések** nézetben az egyes javaslatok megnyithatók, szerkeszthetők vagy törölhetők. Egyenként és együtt is kimásolhatók olvasható szövegként, letölthetők JSON-fájlba, vagy GitHub-űrlapra vihetők. A hosszú URL-eket a felület nem nyitja meg: küldd egyenként, vagy illeszd be a másolt szöveget az üres űrlapra.
-4. A GitHub-link előre kitölti az issue címét és leírását a `szolzol/Kapi-liget` tárolóban. A beküldést te fejezed be a GitHubon bejelentkezve. Az admin nem használ tokent, nem törli a helyi kérést beküldéskor, és nem változtatja meg a játék katalógusát.
+2. Az első, **Általános** fülön a játék egészére vonatkozó **hibát jelezhetsz** vagy **kérést írhatsz**. Kötelező a rövid cím, az érintett rész (például Napló vagy Tanulás) és a leírás; az eszköz és a böngésző megadása nem kötelező. Hibánál írd le, mit csináltál, mi történt, és mit vártál helyette.
+3. Az **Ételek** fülön kereshetsz névre vagy azonosítóra, és szűrhetsz kategóriára. Az étel adatlapján egymás mellett látszik a kérés alapjául szolgáló eredeti és a javasolt érték. A név, kategória, adag, tápérték, forrás, recept, képjel és a játék szerinti „egészséges” jelölés mind javasolható. Az azonosító meglévő ételnél nem módosítható. Törléshez válaszd a **Törlés kérése** gombot; új ételnél elég a név és a kategória.
+4. A **Kincsek és tanulás** fülön a játék tényleges kincs- és tanuláslistájából választhatsz; a lista a buildkor közvetlenül a játék szabályaiból (`dev/rules.js`) készül. Keresni névre vagy azonosítóra, szűrni kincsfajtára, illetve alap, tanulható és kivezetett tanulásra lehet. Kincsnél a név, a kincsfajta, az **ár csillagban** és a kép vagy animáció, tanulásnál a név, a **megtanuláshoz szükséges egymást követő egészséges napok** száma, a kapszulában látható állapot („Úszik”), a buzdító mondat és az animáció módosítását kérheted. A kép és az animáció szöveges leírás: üresen hagyva a jelenlegi marad. Törlést és új kincs vagy tanulás felvételét is kérheted. A játék a tanulás hosszát belül napok×3 pontként tárolja; a szerkesztő napban mutatja, ahogy a játék is.
+5. A **Kérések** nézetben az egyes javaslatok megnyithatók, szerkeszthetők vagy törölhetők. Egyenként és együtt is kimásolhatók olvasható szövegként, letölthetők JSON-fájlba, vagy GitHub-űrlapra vihetők. A hosszú URL-eket a felület nem nyitja meg: küldd egyenként, vagy illeszd be a másolt szöveget az üres űrlapra.
+6. A GitHub-link előre kitölti az issue címét és leírását a `szolzol/Kapi-liget` tárolóban. A beküldést te fejezed be a GitHubon bejelentkezve. Az admin nem használ tokent, nem törli a helyi kérést beküldéskor, és nem változtatja meg a játék katalógusát, a kincsek árát vagy a tanulások hosszát.
 
-A kérések csak az adott böngésző `kapiliget-admin.*` helyi tárhelyén vannak. Nem szinkronizálódnak, és nem részei a játék biztonsági mentésének. A szerkesztő nem olvassa és nem módosítja a szülői PIN-t, a naplókat vagy a családi ételfelülírásokat. Ne írj személyes adatot vagy PIN-t a javaslatokba; a GitHub-issue nyilvános lehet. A webhelyadatok törlése a játékmenetet is érintheti, ezért előtte exportáld a játék mentését és külön az admin kéréseit.
+A kérések csak az adott böngésző `kapiliget-admin.*` helyi tárhelyén vannak. A korábbi, csak ételes változatban mentett kérések és az admin PIN változatlanul megmaradnak; a JSON-export szerkezete (`version: 1`, `requests`) sem változott, csak új `kind` értékek (`general`, `treasure`, `activity`) és általános kérésnél új `action` értékek (`bug`, `idea`) jelenhetnek meg benne. Nem szinkronizálódnak, és nem részei a játék biztonsági mentésének. A szerkesztő nem olvassa és nem módosítja a szülői PIN-t, a naplókat vagy a családi ételfelülírásokat. Ne írj személyes adatot vagy PIN-t a javaslatokba; a GitHub-issue nyilvános lehet. A webhelyadatok törlése a játékmenetet is érintheti, ezért előtte exportáld a játék mentését és külön az admin kéréseit.
 
 ## Fejlesztés VS Code-ban
 
@@ -153,7 +155,7 @@ Az Android Studio **SDK Manager** alatt telepítsd a Platform-Tools és Android 
 
 1. Kiadás előtt futtasd az `npm run build`, majd az `npm start` parancsot. Másik terminálban: `npm run test:android -- local`. A szkript az `adb reverse` segítségével éri el a helyi előnézetet az Android Chrome-ból.
 2. A Pages telepítésének befejezése után futtasd az `npm run test:android -- pages` parancsot is.
-3. A szkript ellenőrzi a név méretét, a kapszulákat, a görgetésmentes főoldalt és az admin útvonalat bekapcsolt service workerrel. Az adott frissítés érintett funkcióját is próbáld ki az emulátorban. Nézd meg a `.android-screenshots/` mappába írt képeket (másik mappa: `KAPI_SCREENSHOTS`). A képek nem kerülnek a repóba.
+3. A szkript ellenőrzi a név méretét, a kapszulákat, a görgetésmentes főoldalt és az admin útvonalat bekapcsolt service workerrel. Az admin füleit ideiglenes PIN-nel ki is próbálja (általános hibajelzés, kincsár- és animációkérés, tanulás törlése), majd a készülék meglévő admin PIN-jét és kéréseit változatlanul visszaállítja. A `--standalone` futás a játék kezdőoldalán álló telepített appot keresi: ha egy korábbi futás az admin oldalon hagyta, zárd be, és indítsd újra a kezdőképernyőről. Az adott frissítés érintett funkcióját is próbáld ki az emulátorban. Nézd meg a `.android-screenshots/` mappába írt képeket (másik mappa: `KAPI_SCREENSHOTS`). A képek nem kerülnek a repóba.
 4. A telepített PWA-ból induló navigáció tesztjéhez telepítsd a játékot a Chrome menüjéből, és indítsd el a kezdőképernyőről. Ezután futtasd a megfelelő parancsot `--standalone` kapcsolóval is, például `npm run test:android -- pages --standalone`. Helyi telepítésnél az `adb reverse tcp:5500 tcp:5500` szükséges a játék megnyitása előtt.
 
 | Fájl | Feladat |
@@ -169,7 +171,8 @@ Az Android Studio **SDK Manager** alatt telepítsd a Platform-Tools és Android 
 | dev/install.js, dev/manifest.json, dev/sw.js | Telepítés, relatív Pages-útvonal, offline gyorsítótár és frissítési stratégia |
 | dev/pwa-icon.cjs | Saját pixelgrafikás SVG- és PNG-alkalmazásikonok |
 | dev/preview.cjs | Helyi HTTP-előnézet a PWA-erőforrások kiszolgálásával |
-| dev/admin.tpl, dev/admin.css, dev/admin.js, dev/admin-model.js | Külön szerkesztői aloldal; a bővíthető kérésmodellben jelenleg csak az ételtípus szerepel |
+| dev/admin.tpl, dev/admin.css, dev/admin.js, dev/admin-model.js | Külön szerkesztői aloldal; a kérésmodell általános, étel-, kincs- és tanulási kérésfajtát ismer |
+| dev/admin-catalog.cjs | A buildben a játék szabályaiból kinyeri a szerkesztőnek a kincs- és tanuláslistát |
 | dev/feedback.js | Étkezésjelzés, felolvasandó szöveg, előnézeti állapot és gombikonok |
 | dev/foodart.js | Ételek pixelgrafikái és az ételválasztó ikonjai |
 | dev/voice.js | A hosszú lenyomás felismerése, a normál kattintás elnyomása |

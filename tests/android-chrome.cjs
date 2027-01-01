@@ -130,12 +130,47 @@ async function main(){
      numeric:pin.inputMode==='numeric',cached:routes.some(path=>/\\/admin(?:\\/|$)/.test(path)),
      standalone:matchMedia('(display-mode: standalone)').matches};
    })()`);
-   assert.match(adminInfo.title,/Ételjavaslatok/);
+   assert.match(adminInfo.title,/Szerkesztői javaslatok/);
    assert.ok(adminInfo.fits&&adminInfo.locked&&adminInfo.gate&&adminInfo.numeric&&!adminInfo.cached,JSON.stringify(adminInfo));
    assert.equal(adminInfo.standalone,standalone,JSON.stringify(adminInfo));
    await evaluate('document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))');
    await sleep(200);
    screenshot(`android-admin-${suffix}.png`);
+   // Az új fülek kipróbálása ideiglenes PIN-nel; a meglévő admin adatok utána változatlanul visszakerülnek.
+   const flow=await evaluate(`(async()=>{
+    const keys=['kapiliget-admin.pin.v1','kapiliget-admin.requests.v1'],saved=keys.map(key=>localStorage.getItem(key));
+    const q=id=>document.getElementById(id),wait=async test=>{for(let i=0;i<60&&!test();i++)await new Promise(r=>setTimeout(r,50));return test()};
+    const set=(id,value)=>{q(id).value=value;q(id).dispatchEvent(new Event('input',{bubbles:true}))};
+    const result={};
+    try{
+     keys.forEach(key=>localStorage.removeItem(key));showGate();
+     q('pin').value='246810';q('confirm-pin').value='246810';q('pin-form').requestSubmit();
+     result.unlocked=await wait(()=>!q('desk').hidden);
+     result.generalFirst=!q('general').hidden;
+     const fits=[];
+     for(const tab of ['show-general','show-catalog','show-items','show-drafts']){q(tab).click();fits.push(document.documentElement.scrollWidth===innerWidth)}
+     result.fits=fits.every(Boolean);
+     q('report-bug').click();set('proposal-title','Android próba');q('proposal-area').value='Egyéb';set('proposal-text','Próba');q('request-form').requestSubmit();
+     q('show-items').click();q('items-treasure').click();set('item-search','esőkabát');q('items-list').querySelector('button').click();
+     set('proposal-price','5');set('proposal-anim','Csöpögjön');q('request-form').requestSubmit();
+     q('show-items').click();q('items-activity').click();set('item-search','úszás');q('items-list').querySelector('button').click();
+     q('type-remove').click();q('request-form').requestSubmit();
+     result.count=await wait(()=>q('draft-count').textContent==='3')&&q('draft-count').textContent;
+     result.draftsVisible=!q('drafts').hidden&&q('draft-list').children.length===3;
+     result.body=new URL(q('all-actions').querySelector('a').href).searchParams.get('body');
+     return result
+    }finally{
+     keys.forEach((key,i)=>saved[i]===null?localStorage.removeItem(key):localStorage.setItem(key,saved[i]));
+     result.restored=keys.every((key,i)=>localStorage.getItem(key)===saved[i])
+    }
+   })()`);
+   assert.ok(flow.unlocked&&flow.generalFirst&&flow.fits&&flow.count==='3'&&flow.draftsVisible&&flow.restored,JSON.stringify(flow));
+   assert.match(flow.body,/Általános · Hibajelzés: Android próba/);
+   assert.match(flow.body,/Ár \(csillag\): 3 csillag → 5 csillag/);
+   assert.match(flow.body,/Tanulás · Törlés: Úszás/);
+   await sleep(200);
+   screenshot(`android-admin-keresek-${suffix}.png`);
+   console.log(`Android Chrome · ${mode} · admin fülek és kérések működnek, tesztadatok visszaállítva`);
    await evaluate('location.assign('+JSON.stringify(admin)+');true');
    await until(()=>evaluate("document.readyState==='complete' && location.href==="+JSON.stringify(admin)+" && !!document.querySelector('#pin-form')"),'Az /admin/ cím nem érhető el.');
    console.log(`Android Chrome · ${mode} · /admin és /admin/ · zárolt, nem a PWA gyorsítótárából`)

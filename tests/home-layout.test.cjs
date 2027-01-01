@@ -686,11 +686,24 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await screenshot('belepes');
   await evaluate("document.querySelector('#pin').value='987654';document.querySelector('#confirm-pin').value='987654';document.querySelector('#pin-form').requestSubmit()");
   await ready("!document.querySelector('#desk').hidden");
+  assert.equal(await evaluate("!document.querySelector('#general').hidden && document.querySelector('nav button').id==='show-general' && document.querySelector('#show-general').getAttribute('aria-pressed')==='true'"),true);
+  const tabsFit=async width=>{
+   for(const [tab,target] of [['show-general','report-bug'],['show-catalog','add-food'],['show-items','add-item'],['show-items','items-activity']]){
+    await evaluate(`document.getElementById('${tab}').click();true`);
+    assert.equal(await evaluate('document.documentElement.scrollWidth===innerWidth'),true,`${width} px: túl széles admin oldal (${tab})`);
+    assert.ok(await evaluate(`document.getElementById('${target}').getBoundingClientRect().height>=44`),`${width} px: ${target}`);
+   }
+   assert.ok(await evaluate("[...document.querySelectorAll('nav button')].every(b=>b.getBoundingClientRect().height>=44)"))
+  };
   for(const width of [320,390,430,1280]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:width===1280?800:700,deviceScaleFactor:1,mobile:width!==1280});
-   assert.equal(await evaluate('document.documentElement.scrollWidth===innerWidth'),true,`${width} px: túl széles admin oldal`);
-   assert.ok(await evaluate("document.querySelector('#add-food').getBoundingClientRect().height>=44"));
+   await tabsFit(width);
+   if(width===390){
+    await evaluate("document.getElementById('show-general').click();true");await screenshot('mobil-altalanos');
+    await evaluate("document.getElementById('show-items').click();true");await screenshot('mobil-kincsek');
+   }
   }
+  await evaluate("document.getElementById('show-catalog').click();true");
   await screenshot('asztali-eteltar');
   await evaluate("const q=id=>document.getElementById(id);const set=(id,value)=>{q(id).value=value;q(id).dispatchEvent(new Event('input',{bubbles:true}))};set('search','UBORKA')");
   assert.ok(await evaluate("q('foods').textContent.includes('Uborka')&&!q('foods').textContent.includes('Paradicsom')"));
@@ -735,15 +748,64 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   assert.deepEqual(Object.keys(exported.download).sort(),['requests','version']);
   await evaluate("q('draft-list').querySelector('details > .actions:last-child > button:last-child').click();q('delete-dialog').querySelector('[value=delete]').click()");
   await ready("q('draft-count').textContent==='2'");
+  // Általános hibajelzés: kötelező mezők, többsoros leírás, nincs külön megjegyzés.
+  await evaluate("q('show-general').click();q('report-bug').click()");
+  await ready("q('editor').open");
+  assert.equal(await evaluate("q('editor-title').textContent==='Hibajelzés' && q('note-label').hidden && q('type-bug').getAttribute('aria-pressed')==='true'"),true);
+  await evaluate("set('proposal-title','Elcsúszik a naplógomb');q('request-form').requestSubmit()");
+  await ready("q('request-error').textContent.startsWith('Melyik részt érinti?')");
+  await evaluate("q('proposal-area').value='Napló';set('proposal-text','Megnyitom a naplót.\\nA gomb kilóg.');q('type-idea').click()");
+  assert.equal(await evaluate("q('editor-title').textContent"),'Általános kérés');
+  await evaluate("q('type-bug').click();q('request-form').requestSubmit()");
+  await ready("q('draft-count').textContent==='3'");
+  assert.equal(await evaluate("!q('drafts').hidden && q('general').hidden && q('show-drafts').getAttribute('aria-pressed')==='true' && q('draft-list').children.length===3"),true);
+  assert.match(await evaluate("q('draft-list').querySelector('summary').textContent"),/^Általános · Hibajelzés: Elcsúszik a naplógomb$/);
+  assert.match(await evaluate("new URL(q('draft-list').querySelector('a').href).searchParams.get('body')"),/Leírás: Megnyitom a naplót\.\n    A gomb kilóg\./);
+  // Kincs: a valódi katalógusból választott elem ára és animációja.
+  await evaluate("q('show-items').click();q('items-treasure').click();set('item-search','esőkabát')");
+  assert.equal(await evaluate("q('items-list').children.length===1 && q('items-list').textContent.includes('Ruhák · 3 csillag · #3')"),true);
+  await evaluate("q('items-list').querySelector('button').click()");
+  await ready("q('editor').open && q('editor-title').textContent==='Esőkabát'");
+  assert.equal(await evaluate("q('proposal-anim').value===''&&q('fields').textContent.includes('3 csillag')"),true);
+  await evaluate("set('proposal-price','5');set('proposal-anim','Csöpögjön róla az eső');set('note','Olcsó a többihez képest')");
+  await screenshot('mobil-kincs-szerkesztes');
+  await evaluate("q('request-form').requestSubmit()");
+  await ready("q('draft-count').textContent==='4'");
+  const treasureBody=await evaluate("new URL(q('draft-list').querySelector('a').href).searchParams.get('body')");
+  assert.match(treasureBody,/Kincs · Módosítás: Esőkabát\n    Azonosító: 3\n    Ár \(csillag\): 3 csillag → 5 csillag\n    Kép és animáció: A jelenlegi játékbeli rajz → Csöpögjön róla az eső/);
+  // Tanulás: törlés és új elem, napban megadott értékkel.
+  await evaluate("q('show-items').click();q('items-activity').click();q('item-group').value='retired';q('item-group').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("q('items-list').textContent.includes('Cicás babaházi játék')&&q('items-list').children.length===1"),true);
+  await evaluate("q('item-group').value='';q('item-group').dispatchEvent(new Event('change'));set('item-search','uszas')");
+  assert.match(await evaluate("q('items-list').textContent"),/Úszás4 nap · Úszik · swim/);
+  await evaluate("q('items-list').querySelector('button').click();q('type-remove').click()");
+  assert.match(await evaluate("q('editor-intro').textContent"),/nem törli a tanulást a játékból/);
+  await evaluate("q('request-form').requestSubmit()");
+  await ready("q('draft-count').textContent==='5'");
+  await evaluate("q('show-items').click();q('add-item').click()");
+  await ready("q('editor-title').textContent==='Új tanulás javaslata'");
+  await evaluate("set('proposal-name','Sárkányeregetés');set('proposal-days','2,5');q('request-form').requestSubmit()");
+  await ready("q('request-error').textContent.startsWith('Megtanulásához')");
+  await evaluate("set('proposal-days','3');set('proposal-anim','A sárkány cikázzon az égen');q('request-form').requestSubmit()");
+  await ready("q('draft-count').textContent==='6'");
+  assert.match(await evaluate("q('draft-list').querySelector('details').textContent"),/Megtanulásához szükséges napok3 nap/);
+  assert.match(await evaluate("new URL(q('all-actions').querySelector('a').href).searchParams.get('title')"),/^Kapi-liget javaslatok \(6\)$/);
+  assert.deepEqual(await evaluate("JSON.parse(localStorage.getItem('kapiliget-admin.requests.v1')).map(r=>r.kind+':'+r.action)"),
+   ['activity:add','activity:remove','treasure:edit','general:bug','food:remove','food:edit']);
   await evaluate("q('lock').click();q('pin').value='0000';q('pin-form').requestSubmit()");
   await ready("q('gate-error').textContent==='A PIN nem egyezik.'");
+  // A korábbi, csak ételes változat piszkozata változatlanul megjelenik.
+  await evaluate(`(()=>{const key='kapiliget-admin.requests.v1',list=JSON.parse(localStorage.getItem(key));
+   const food=list.find(r=>r.kind==='food').before;
+   list.push({id:'regi-piszkozat',kind:'food',action:'edit',before:food,after:{...food,pr:9},note:'Régi piszkozat'});
+   localStorage.setItem(key,JSON.stringify(list));return true})()`);
   await evaluate("q('pin').value='987654';q('pin-form').requestSubmit()");
-  await ready("!q('desk').hidden && q('draft-count').textContent==='2'");
+  await ready("!q('desk').hidden && q('draft-count').textContent==='7' && q('draft-list').textContent.includes('Régi piszkozat')");
   assert.equal(await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('kapiliget.')))"),gameState);
   await call('Page.reload');
   await ready("document.readyState==='complete' && document.querySelector('#desk')?.hidden && !document.querySelector('#pin-form').hidden");
   await evaluate("document.querySelector('#pin').value='987654';document.querySelector('#pin-form').requestSubmit()");
-  await ready("!document.querySelector('#desk').hidden && document.querySelector('#draft-count').textContent==='2'")
+  await ready("!document.querySelector('#desk').hidden && document.querySelector('#draft-count').textContent==='7'")
  }finally{
   ws?.close();proc.kill('SIGTERM');
   if(proc.exitCode===null&&proc.signalCode===null)await once(proc,'exit');

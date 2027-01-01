@@ -10,7 +10,7 @@ A WHO a teljes étrend összetételéről és változatosságáról ad ajánlás
 
 Az alapadat a `dev/foods.json`. A táblázatkezelővel megnyitható `Eteltar.csv` a teljes készlet ellenőrző kivonata. A név, kategória, mérték, forrásadag, receptarány, láthatóság és jutalmazhatóság soronként ellenőrizhető benne. A mentett egyedi ételek a családi készüléken maradnak.
 
-A `/admin/` szerkesztő ugyanezt a gyári katalógust olvassa, a családi módosítások nélkül. A helyi javaslat az eredeti katalógussort és a kívánt állapotot külön őrzi meg; magát a katalógust nem módosítja. A törlési javaslat elbírálásakor a régi azonosítót és a korábbi naplóadatokat meg kell őrizni. A küldés és a helyi tárolás menetét a [README](README.md#szerkesztői-ételjavaslatok) írja le.
+A `/admin/` szerkesztő ugyanezt a gyári katalógust olvassa, a családi módosítások nélkül. A helyi javaslat az eredeti katalógussort és a kívánt állapotot külön őrzi meg; magát a katalógust nem módosítja. A törlési javaslat elbírálásakor a régi azonosítót és a korábbi naplóadatokat meg kell őrizni. A szerkesztő a kincsek (`shop`: név, kincsfajta, ár csillagban) és a tanulások (`hobbies`: név, napokban kifejezett hossz, állapotszó, buzdítás) gyári listáját is a játék `dev/rules.js` fájljából kapja; a kép- és animációjavaslat szöveges leírás. Kincs vagy tanulás azonosítója elbíráláskor sem változhat, mert a profilok `owned`, `wear`, `learned` és `course` mezői hivatkoznak rá. A küldés és a helyi tárolás menetét a [README](README.md#szerkesztői-javaslatok) írja le.
 
 | Csoport | Darab | Példák |
 | --- | ---: | --- |

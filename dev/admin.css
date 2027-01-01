@@ -43,15 +43,23 @@ nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.15rem}
 .count{margin:.75rem 0 .15rem}
 .rows{list-style:none;margin:0;padding:0}
 .rows li{border-top:1px solid var(--line);padding:.55rem 0}
-#foods li{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-#foods li button{flex:none}
-#foods li span{display:block;color:var(--muted);font-size:.875rem}
+:is(#foods,#items-list) li{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+:is(#foods,#items-list) li button{flex:none}
+:is(#foods,#items-list) li span{display:block;color:var(--muted);font-size:.875rem}
+#general>p{margin:.45rem 0 1rem}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.75rem}
+.choice{flex-direction:column;align-items:flex-start;text-align:left;gap:.2rem;padding:.9rem 1rem;min-height:5.5rem}
+.choice strong{font-size:1.15rem;font-weight:900}
+.choice span{font-size:.9375rem;color:var(--muted)}
+.primary.choice span{color:var(--ink)}
+.switch{margin-top:.9rem}
+#items-intro{margin-top:.6rem}
 #drafts>p{margin:.45rem 0 .9rem}
 #all-actions{align-items:flex-start;flex-direction:column;margin-bottom:1rem}
 #draft-list details[open]>:not(summary){margin:.55rem 0}
 summary{cursor:pointer;min-height:44px;padding:.6rem 0;font-weight:900}
 dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.25rem .7rem}
-dd{margin:0;color:var(--muted)}
+dd{margin:0;color:var(--muted);white-space:pre-wrap}
 .draft-note{white-space:pre-wrap}
 dialog{width:min(44rem,calc(100% - 1rem));max-height:calc(100dvh - 1rem);padding:0;background:var(--sheet);color:var(--ink);border:2px solid var(--ink);border-radius:14px;box-shadow:0 10px 28px #45293745}
 dialog::backdrop{background:#4529378a}
@@ -67,5 +75,5 @@ dialog form{padding:1rem}
 .current small{display:block;font-size:.875rem;margin-bottom:.3rem}
 #delete-dialog{max-width:28rem}
 #delete-dialog p{margin:.5rem 0 1rem}
-@media(max-width:34rem){.filters{grid-template-columns:1fr}.top{min-height:3.5rem}.section-head{align-items:flex-start}}
+@media(max-width:34rem){.filters{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr}.top{min-height:3.5rem}.section-head{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
