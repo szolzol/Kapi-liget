@@ -966,7 +966,7 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await evaluate("document.addEventListener('click',e=>{if(e.target.closest('a[target=_blank]'))e.preventDefault()});document.getElementById('show-drafts').click();true");
   const sendInfo=()=>evaluate(`(()=>{const all=document.getElementById('all-actions'),link=all.querySelector('a.primary');
    const body=link&&new URL(link.href).searchParams.get('body');
-   return {head:all.querySelector('strong')?.textContent,blocks:body?adminIssueBlocks(body).length:0,alma:!!body&&adminIssueBlocks(body).includes(adminBlock(JSON.parse(localStorage.getItem('kapiliget-admin.requests.v1')).find(r=>r.id==='issue1-alma'))),
+   return {head:all.querySelector(':scope > strong')?.textContent,blocks:body?adminIssueBlocks(body).length:0,alma:!!body&&adminIssueBlocks(body).includes(adminBlock(JSON.parse(localStorage.getItem('kapiliget-admin.requests.v1')).find(r=>r.id==='issue1-alma'))),
     helyi:!!body&&adminIssueBlocks(body).includes(adminBlock(JSON.parse(localStorage.getItem('kapiliget-admin.requests.v1')).find(r=>r.id==='helyi-alma'))),rantott:!!body&&body.includes('Rántott hús'),
     title:link&&new URL(link.href).searchParams.get('title'),check:!document.getElementById('send-check').hidden,
     self:document.querySelectorAll('#draft-list .state.pending').length,local:document.querySelectorAll('#draft-list .state.local').length,
@@ -1002,13 +1002,34 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await relogin();
   const after=await sendInfo();
   assert.ok(after.blocks===2&&after.helyi&&!after.alma&&after.self===7&&after.sent===8,JSON.stringify(after));
-  // Sérült jelöléslista: figyelmeztet, nem írja felül, minden nem rögzített kérés beküldendőnek látszik.
+  // Sérült jelöléslista: a nem rögzített kérések állapota ismeretlen, nem kerülnek űrlapra; csak kifejezett döntés írja felül.
   await evaluate("localStorage.setItem('kapiliget-admin.sent.v1','{sérült');true");
   await relogin();
-  assert.ok(await evaluate("document.querySelector('#all-actions .error').textContent.includes('nem olvashatók')"));
-  assert.equal((await sendInfo()).blocks,9);
-  await evaluate("[...document.querySelectorAll('#draft-list button')].find(b=>b.textContent==='Beküldöttnek jelölöm').click();true");
-  assert.equal(await evaluate("localStorage.getItem('kapiliget-admin.sent.v1')"),'{sérült');
+  const broken=await sendInfo();
+  assert.deepEqual({...broken,sent:undefined},{head:'Nincs biztosan beküldésre váró kérés',blocks:0,alma:false,helyi:false,rantott:false,title:null,check:false,self:0,local:0,rowLinks:0,sent:undefined});
+  assert.deepEqual(await evaluate(`({unknown:document.querySelectorAll('#draft-list .state.unknown').length,shared:document.querySelectorAll('#draft-list .state.applied,#draft-list .state.reviewed').length,
+   warn:document.querySelector('#all-actions .sent-warning').textContent.includes('9 kérésről nem tudni'),
+   buttons:[...document.querySelectorAll('#all-actions .sent-warning button')].map(b=>b.textContent),
+   mark:[...document.querySelectorAll('#draft-list button')].some(b=>/Beküldöttnek jelölöm|Mégsem küldtem be/.test(b.textContent)),
+   badge:document.querySelector('#draft-list .state.unknown').textContent})`),
+   {unknown:9,shared:2,warn:true,buttons:['Jelölések helyreállítása','Sérült jelölések letöltése'],mark:false,badge:'?Ismeretlen beküldés'});
+  await evaluate("document.querySelector('#draft-list .state.unknown').closest('details').open=true;document.getElementById('all-actions').scrollIntoView();true");
+  await screenshot('bekuldes-ismeretlen');
+  const openRecovery=()=>evaluate("[...document.querySelectorAll('#all-actions button')].find(b=>b.textContent==='Jelölések helyreállítása').click();document.getElementById('sent-dialog').open");
+  assert.equal(await openRecovery(),true);
+  assert.equal(await evaluate("document.querySelectorAll('#sent-choices input[type=checkbox]').length"),9);
+  await screenshot('bekuldes-helyreallitas');
+  await evaluate("document.querySelector('#sent-choices input').checked=true;document.querySelector('#sent-dialog button[value=cancel]').click();true");
+  await new Promise(r=>setTimeout(r,300));
+  assert.equal(await evaluate("localStorage.getItem('kapiliget-admin.sent.v1')"),'{sérült','a Mégse nem írja felül');
+  assert.equal((await sendInfo()).blocks,0);
+  await openRecovery();
+  await evaluate("document.querySelector('#sent-choices input').checked=true;document.querySelector('#sent-dialog button[value=save]').click();true");
+  await ready("!document.getElementById('sent-dialog').open && localStorage.getItem('kapiliget-admin.sent.v1')!=='{sérült'");
+  assert.equal(await evaluate("document.getElementById('status').textContent"),'Jelölések helyreállítva: 1 kérés beküldött, 8 beküldésre vár.');
+  const fixed=await sendInfo();
+  assert.ok(fixed.head==='Beküldésre vár: 8 kérés'&&fixed.blocks===8&&fixed.self===1&&fixed.local===8&&fixed.sent===1,JSON.stringify(fixed));
+  assert.equal(await evaluate("document.querySelectorAll('#draft-list .state.unknown').length+document.querySelectorAll('#all-actions .sent-warning').length"),0);
   await evaluate("localStorage.removeItem('kapiliget-admin.sent.v1');true");
   await relogin();
   // Egészséges ételek: zöld kép háttér és mosolygó jel, szöveges besorolás, külön szűrő a keresővel és kategóriával együtt.

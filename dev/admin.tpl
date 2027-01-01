@@ -92,6 +92,7 @@ FORM: Általános, étel-, kincs- és tanulási kérések külön fülön, fóku
      <li><span class="state reviewed"><span class="mark" aria-hidden="true">–</span>Átnézve, nem átvezetve</span> átnézve, de nem így került be</li>
      <li><span class="state pending"><span class="mark" aria-hidden="true">?</span>Pending</span> beküldve, átnézésre vár</li>
      <li><span class="state local"><span class="mark" aria-hidden="true"></span>Helyi piszkozat</span> nincs visszaigazolt beküldés</li>
+     <li><span class="state unknown"><span class="mark" aria-hidden="true">?</span>Ismeretlen beküldés</span> a saját jelölés nem olvasható</li>
     </ul>
     <p id="shared-empty" class="muted">Még nincs rögzített beküldés.</p>
     <ul class="rows" id="shared-list"></ul>
@@ -116,6 +117,15 @@ FORM: Általános, étel-, kincs- és tanulási kérések külön fülön, fóku
   <h2 id="delete-title">Törlöd a helyi kérést?</h2>
   <p>Ez csak a mentett kérést törli, a játékot nem változtatja meg.</p>
   <div class="actions"><button value="cancel" autofocus>Mégse</button><button class="danger" value="delete">Kérés törlése</button></div>
+ </form>
+</dialog>
+<dialog id="sent-dialog" aria-labelledby="sent-title">
+ <form method="dialog">
+  <h2 id="sent-title">Beküldési jelölések helyreállítása</h2>
+  <p>Nézd meg a GitHubon, melyik kérést küldted már be, és csak azt pipáld ki. A ki nem pipált kérések beküldésre várnak, és a következő GitHub-űrlapra felkerülnek.</p>
+  <fieldset class="sent-choices"><legend>Már beküldtem a GitHubon</legend><div id="sent-choices"></div></fieldset>
+  <p class="muted">A mentés lecseréli a sérült jelöléseket ezen a böngészőn. Ha meg akarod őrizni őket, előbb töltsd le.</p>
+  <div class="actions"><button value="cancel" autofocus>Mégse</button><button class="primary" value="save">Jelölések mentése</button></div>
  </form>
 </dialog>
 <script>

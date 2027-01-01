@@ -189,13 +189,17 @@ function adminStatusOf(request,status){
 }
 // Beküldött-e a kérés: a fejlesztő közös rögzítése, vagy a felhasználó saját, ezen a böngészőn tett visszaigazolása.
 // Mindkettő a kérés pontos szövegére vonatkozik: a beküldés után szerkesztett változat új, be nem küldött kérés.
+// Ha a saját jelölések nem olvashatók (sent===null), a közösen nem rögzített kérés állapota ismeretlen, nem „be nem küldött”.
 function validAdminSent(list){
  return Array.isArray(list)&&list.every(item=>!!item&&typeof item.text==='string'&&item.text.length>0&&typeof item.at==='string'&&!Number.isNaN(Date.parse(item.at)))
 }
 function adminSubmission(request,status,sent){
  const shared=adminStatusOf(request,status);
  if(shared)return {source:'shared',...shared};
- const block=adminBlock(request),own=sent.find(item=>item.text===block);
+ const block=adminBlock(request);
+ // Olvashatatlan saját jelölések mellett (sent===null) nem állítható, hogy a kérés nincs beküldve.
+ if(sent===null)return {source:'unknown',text:block};
+ const own=sent.find(item=>item.text===block);
  return own?{source:'self',at:own.at,text:block}:null
 }
 function adminUnsent(requests,status,sent){return requests.filter(request=>!adminSubmission(request,status,sent))}

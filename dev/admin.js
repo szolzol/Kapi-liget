@@ -54,7 +54,7 @@ const itemLists={
   meta:item=>`${item.days} nap · ${item.now} · ${item.id}${item.retired?' · kivezetett':''}`}
 };
 let itemKind='treasure';
-let unlocked=false,setup=false,drafts=[],active=null,deleteId=null,editorDirty=false,sent=[],sentReadable=true,awaiting=null;
+let unlocked=false,setup=false,drafts=[],active=null,deleteId=null,editorDirty=false,sent=[],sentReadable=true,awaiting=null,recovering=false;
 const views=['general','catalog','items','drafts'],viewButtons={general:'show-general',catalog:'show-catalog',items:'show-items',drafts:'show-drafts'};
 
 function pinRecord(){
@@ -99,8 +99,8 @@ function writeDrafts(next){
  renderDrafts()
 }
 function showGate(){
- unlocked=false;active=null;deleteId=null;drafts=[];sent=[];awaiting=null;byId('send-check').hidden=true;
- for(const dialog of [editor,byId('delete-dialog')])if(dialog.open)dialog.close();
+ unlocked=false;active=null;deleteId=null;recovering=false;drafts=[];sent=[];awaiting=null;byId('send-check').hidden=true;
+ for(const dialog of [editor,byId('delete-dialog'),byId('sent-dialog')])if(dialog.open)dialog.close('cancel');
  byId('request-form').reset();byId('fields').replaceChildren();byId('editor-title').textContent='';
  byId('draft-list').replaceChildren();byId('all-actions').replaceChildren();byId('foods').replaceChildren();byId('items-list').replaceChildren();
  byId('status').textContent='';byId('desk').hidden=true;byId('lock').hidden=true;byId('gate').hidden=false;
@@ -165,7 +165,7 @@ window.addEventListener('beforeunload',event=>{if(editor.open&&editorDirty){even
 window.addEventListener('storage',event=>{
  if(event.key===adminStorage.pin||event.key===null){showGate();return}
  if(!unlocked)return;
- if(event.key===adminStorage.sent){sent=readSent();renderDrafts();return}
+ if(event.key===adminStorage.sent){const dialog=byId('sent-dialog');if(dialog.open)dialog.close('cancel');sent=readSent();renderDrafts();return}
  if(event.key!==adminStorage.requests)return;
  try{drafts=readDrafts();renderDrafts()}catch{announce('A mentett kérések nem olvashatók.')}
 });
@@ -390,8 +390,15 @@ function exportActions(requests,backup=requests,github=true){
 // Közös állapot a buildbe égetett ADMIN_STATUS-ból: minden eszközön ugyanaz, helyi adat nélkül is.
 const sharedStatus=validAdminStatus(ADMIN_STATUS)?ADMIN_STATUS:{version:1,issues:[]};
 const issueLink=number=>`https://github.com/szolzol/Kapi-liget/issues/${number}`;
-function stateBadge(state,self=false){
- const badge=element('span'),mark=element('span',state?adminStates[state].mark:'');
+function stateBadge(state,source){
+ const badge=element('span');
+ if(source==='unknown'){
+  const mark=element('span','?');mark.className='mark';mark.setAttribute('aria-hidden','true');
+  badge.className='state unknown';badge.append(mark,'Ismeretlen beküldés');
+  badge.title='A saját beküldési jelölések nem olvashatók, ezért nem tudni, beküldted-e.';
+  return badge
+ }
+ const self=source==='self',mark=element('span',state?adminStates[state].mark:'');
  badge.className='state '+(state||'local');mark.className='mark';mark.setAttribute('aria-hidden','true');
  badge.append(mark,self?'Pending · saját jelölés':state?adminStates[state].label:'Helyi piszkozat');
  badge.title=self?'Saját jelölésed szerint beküldve; a fejlesztő még nem rögzítette.':state?adminStates[state].hint:'Nincs visszaigazolt beküldés.';
@@ -408,6 +415,10 @@ function statusDetails(found){
  const box=element('p');box.className='state-note';
  if(!found){
   box.textContent='Még nincs beküldve, ezért a következő GitHub-űrlapra felkerül. A GitHub-űrlap megnyitása még nem beküldés: ha már elküldted, jelöld beküldöttnek. Ha beküldés után módosítod a kérést, az már új kérésnek számít.';
+  return box
+ }
+ if(found.source==='unknown'){
+  box.textContent='Nem tudni, beküldted-e: a saját beküldési jelölések ezen a böngészőn nem olvashatók, a fejlesztő pedig még nem rögzítette ezt a kérést. Ezért most nem kerül GitHub-űrlapra. Nézd meg a GitHubon, majd a „Jelölések helyreállítása” gombbal döntsd el.';
   return box
  }
  if(found.source==='self'){
@@ -442,21 +453,25 @@ function renderShared(){
 function renderDrafts(){
  byId('draft-count').textContent=String(drafts.length);
  byId('empty-drafts').hidden=drafts.length>0;
- const unsent=adminUnsent(drafts,sharedStatus,sent),group=[];
- if(!sentReadable){const warn=element('p','A beküldési jelölések nem olvashatók, ezért most minden fejlesztő által nem rögzített kérés be nem küldöttnek látszik. Beküldés előtt ellenőrizd a GitHubon, nehogy kétszer küldd el.');warn.className='error';group.push(warn)}
+ const known=sentReadable?sent:null,unsent=adminUnsent(drafts,sharedStatus,known),group=[];
+ const unknown=unknownRequests(),submitted=drafts.length-unsent.length-unknown.length;
+ if(unknown.length)group.push(sentWarning(unknown.length));
  if(unsent.length){
   group.push(element('strong',`Beküldésre vár: ${unsent.length} kérés`),exportActions(unsent,drafts));
-  if(unsent.length<drafts.length){const note=element('p',`A már beküldött ${drafts.length-unsent.length} kérés nem kerül az űrlapra és a másolt szövegbe. A JSON-mentés minden kérést tartalmaz.`);note.className='muted';group.push(note)}
+  if(submitted||unknown.length){
+   const parts=[submitted?`A már beküldött ${submitted} kérés`:'',unknown.length?`${submitted?'és az':'Az'} ismeretlen állapotú ${unknown.length} kérés`:''].filter(Boolean).join(' ');
+   const note=element('p',`${parts} nem kerül az űrlapra és a másolt szövegbe. A JSON-mentés minden kérést tartalmaz.`);note.className='muted';group.push(note)
+  }
  }else if(drafts.length){
-  const done=element('p','Minden mentett kérés beküldve, új GitHub-űrlapra nincs mit tenni. A JSON-mentés továbbra is minden kérést tartalmaz.');done.className='muted';
+  const done=element('p',unknown.length?'Nincs olyan kérés, amelyről biztosan tudni, hogy még nem küldted be. Előbb állítsd helyre a jelöléseket. A JSON-mentés továbbra is minden kérést tartalmaz.':'Minden mentett kérés beküldve, új GitHub-űrlapra nincs mit tenni. A JSON-mentés továbbra is minden kérést tartalmaz.');done.className='muted';
   const backup=exportActions(drafts,drafts,false);backup.firstChild.remove();
-  group.push(element('strong','Nincs beküldésre váró kérés'),done,backup)
+  group.push(element('strong',unknown.length?'Nincs biztosan beküldésre váró kérés':'Nincs beküldésre váró kérés'),done,backup)
  }
  byId('all-actions').replaceChildren(...group);
  byId('draft-list').replaceChildren(...drafts.map(request=>{
-  const found=adminSubmission(request,sharedStatus,sent);
+  const found=adminSubmission(request,sharedStatus,known);
   const row=element('li'),details=element('details'),summary=element('summary');
-  summary.append(stateBadge(found?(found.state||'pending'):undefined,found?.source==='self'),element('span',adminTitle(request)));
+  summary.append(stateBadge(found?(found.state||'pending'):undefined,found?.source),element('span',adminTitle(request)));
   details.append(summary,statusDetails(found));
   if(request.before)details.append(element('p',`Azonosító: ${request.before.id}`));
   const changes=element('dl');
@@ -489,6 +504,55 @@ byId('send-yes').addEventListener('click',()=>{
 });
 byId('send-no').addEventListener('click',()=>{
  awaiting=null;byId('send-check').hidden=true;announce('Rendben, a kérések továbbra is beküldésre várnak.');byId('show-drafts').focus()
+});
+// Sérült saját jelölések: a kérések állapota ismeretlen, amíg a felhasználó kérésenként nem dönt.
+function unknownRequests(){
+ if(sentReadable)return [];
+ const seen=new Set();
+ return drafts.filter(request=>{
+  const found=adminSubmission(request,sharedStatus,null),block=adminBlock(request);
+  if(found.source!=='unknown'||seen.has(block))return false;
+  seen.add(block);return true
+ })
+}
+function rawSent(){try{return localStorage.getItem(adminStorage.sent)}catch{return null}}
+function sentWarning(count){
+ const box=element('div');box.className='sent-warning';box.setAttribute('role','alert');
+ const title=element('strong','A beküldési jelölések nem olvashatók');
+ const text=element('p',`${count===1?'Egy kérésről':count+' kérésről'} nem tudni, beküldted-e, ezért nem kerül${count===1?'':'nek'} a GitHub-űrlapra és a másolt szövegbe. Nézd meg a GitHubon a beküldött issue-kat, majd állítsd helyre a jelöléseket.`);
+ const actions=element('div');actions.className='actions';
+ actions.append(button('Jelölések helyreállítása',openSentDialog));actions.firstChild.classList.add('primary');
+ const raw=rawSent();
+ if(raw!==null)actions.append(button('Sérült jelölések letöltése',()=>{
+  const url=URL.createObjectURL(new Blob([raw],{type:'text/plain'})),link=element('a');
+  link.href=url;link.download='kapi-liget-bekuldesi-jelolesek-serult.txt';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000)
+ }));
+ box.append(title,text,actions);return box
+}
+function openSentDialog(){
+ const list=unknownRequests();
+ if(!list.length){renderDrafts();return}
+ byId('sent-choices').replaceChildren(...list.map(request=>{
+  const label=element('label'),box=element('input');
+  box.type='checkbox';box.name='sent';box.value=adminBlock(request);
+  const text=element('span'),detail=element('small',[...adminLines(request).slice(0,2).map(line=>`${line.label}: ${line.text}`),request.note].filter(Boolean).join(' · '));
+  text.append(element('strong',adminTitle(request)),detail);label.append(box,text);return label
+ }));
+ const dialog=byId('sent-dialog');dialog.returnValue='cancel';recovering=true;dialog.showModal();dialog.scrollTop=0
+}
+byId('sent-dialog').addEventListener('close',event=>{
+ const dialog=event.target,list=unknownRequests(),open=new Set(list.map(adminBlock));
+ const chosen=[...new Set([...byId('sent-choices').querySelectorAll('input:checked')].map(box=>box.value))].filter(text=>open.has(text));
+ const wanted=recovering;recovering=false;byId('sent-choices').replaceChildren();
+ if(!wanted||!unlocked||dialog.returnValue!=='save')return;
+ readSent();
+ // Közben egy másik lap megjavíthatta: akkor nem írjuk felül.
+ if(sentReadable){sent=readSent();renderDrafts();announce('A beküldési jelölések közben újra olvashatók lettek, ezért nem írtam felül őket.');return}
+ const at=new Date().toISOString(),next=chosen.map(text=>({text,at}));
+ try{localStorage.setItem(adminStorage.sent,JSON.stringify(next))}catch{announce('Nem sikerült menteni a jelöléseket.');return}
+ sent=readSent();renderDrafts();byId('show-drafts').focus();
+ announce(`Jelölések helyreállítva: ${next.length} kérés beküldött, ${list.length-next.length} beküldésre vár.`)
 });
 renderShared();
 showGate();

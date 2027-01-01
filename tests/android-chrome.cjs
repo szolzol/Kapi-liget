@@ -208,13 +208,20 @@ async function main(){
      result.interrupted=blocks();
      q('all-actions').querySelector('a.primary').click();q('send-yes').click();
      result.confirmed=blocks()+' '+q('all-actions').querySelector('strong').textContent+' '+q('draft-list').querySelectorAll('.state.pending').length;
+     // Sérült saját jelölések: ismeretlen állapot, nincs űrlap; csak a kifejezett helyreállítás írja felül.
+     localStorage.setItem('kapiliget-admin.sent.v1','{sérült');sent=readSent();renderDrafts();
+     result.unknown=blocks()+' '+q('draft-list').querySelectorAll('.state.unknown').length+' '+!!q('all-actions').querySelector('.sent-warning');
+     [...q('all-actions').querySelectorAll('button')].find(b=>b.textContent==='Jelölések helyreállítása').click();
+     q('sent-choices').querySelector('input').checked=true;q('sent-dialog').querySelector('button[value=save]').click();
+     await wait(()=>localStorage.getItem('kapiliget-admin.sent.v1')!=='{sérült');
+     result.recovered=blocks()+' '+JSON.parse(localStorage.getItem('kapiliget-admin.sent.v1')).length;
      return result
     }finally{
      keys.forEach((key,i)=>saved[i]===null?localStorage.removeItem(key):localStorage.setItem(key,saved[i]));
      result.restored=keys.every((key,i)=>localStorage.getItem(key)===saved[i])
     }
    })()`);
-   assert.ok(flow.unlocked&&flow.generalFirst&&flow.fits&&flow.count==='3'&&flow.draftsVisible&&flow.restored&&flow.foodPictures&&flow.optionalCategory&&flow.treasurePictures&&flow.activityIcons&&flow.afterOne===2&&flow.asked&&flow.interrupted===2&&flow.confirmed==='0 Nincs beküldésre váró kérés 3',JSON.stringify(flow));
+   assert.ok(flow.unlocked&&flow.generalFirst&&flow.fits&&flow.count==='3'&&flow.draftsVisible&&flow.restored&&flow.foodPictures&&flow.optionalCategory&&flow.treasurePictures&&flow.activityIcons&&flow.afterOne===2&&flow.asked&&flow.interrupted===2&&flow.confirmed==='0 Nincs beküldésre váró kérés 3'&&flow.unknown==='0 3 true'&&flow.recovered==='2 1',JSON.stringify(flow));
    assert.match(flow.body,/Általános · Hibajelzés: Android próba/);
    assert.match(flow.body,/Ár \(csillag\): 3 csillag → 5 csillag/);
    assert.match(flow.body,/Tanulás · Törlés: Úszás/);

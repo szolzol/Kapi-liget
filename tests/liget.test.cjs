@@ -121,6 +121,10 @@ test('GitHub-űrlapra csak a be nem küldött kérés kerül: közös állapot v
  assert.deepEqual(admin.adminIssueBlocks(body),unsent.map(admin.adminBlock));
  assert.ok(!body.includes('Rántott sajt'));
  assert.ok(issue1);
+ // Olvashatatlan saját jelölések: nem állítjuk, hogy nincs beküldve; csak a közös állapot marad biztos.
+ assert.equal(admin.adminSubmission(old,status,null).source,'shared');
+ assert.equal(admin.adminSubmission(fresh,status,null).source,'unknown');
+ assert.deepEqual(admin.adminUnsent([old,fresh,mine,edited,bug],status,null),[]);
 });
 test('Beküldött kérés állapota: pontos szövegpárosítás, az #1 issue 19 régi piszkozata felismerhető',()=>{
  const status=JSON.parse(src('admin-status.json'));
