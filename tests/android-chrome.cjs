@@ -215,6 +215,19 @@ async function main(){
    await evaluate(`(async()=>{const q=id=>document.getElementById(id);q('show-items').click();q('items-treasure').click();q('item-group').value='4';q('item-group').dispatchEvent(new Event('change'));q('items-title').scrollIntoView();await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})));return true})()`);
    await sleep(400);
    screenshot(`android-admin-kepek-${suffix}.png`);
+   const health=await evaluate(`(async()=>{const q=id=>document.getElementById(id);q('show-catalog').click();
+    q('search').value='';q('category').value='Nasik';q('health').value='healthy';q('health').dispatchEvent(new Event('change'));
+    const rows=[...q('foods').children],first=rows[0]?.querySelector('.thumb');
+    const out={count:rows.length,text:rows.map(li=>li.querySelector('div span').textContent.split(' · ')[0]),
+     bg:first&&getComputedStyle(first).backgroundColor,mark:!!first?.querySelector('.healthMark svg'),fits:document.documentElement.scrollWidth===innerWidth};
+    q('category').value='';q('health').value='other';q('health').dispatchEvent(new Event('change'));
+    out.other=[...q('foods').children].every(li=>!li.querySelector('.thumb').classList.contains('healthy')&&li.querySelector('div span').textContent.startsWith('Nem egészséges'));
+    q('category').value='Zöldség';q('health').value='healthy';q('health').dispatchEvent(new Event('change'));q('catalog').scrollIntoView();
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return out})()`);
+   assert.deepEqual(health,{count:1,text:['Egészséges'],bg:'rgb(226, 245, 223)',mark:true,fits:true,other:true});
+   await sleep(300);
+   screenshot(`android-admin-egeszseges-${suffix}.png`);
+   console.log(`Android Chrome · ${mode} · egészséges ételek: zöld kép, szöveg és szűrő`);
    const shared=await evaluate(`(async()=>{const q=id=>document.getElementById(id);q('show-drafts').click();
     const first=q('shared-list').querySelector('.shared-items details');first.open=true;q('shared-list').scrollIntoView();
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));

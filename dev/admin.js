@@ -22,7 +22,11 @@ function drawn(key,size,draw){
 }
 function thumb(kind,item,large=false){
  const frame=element('span');frame.className='thumb'+(large?' large':'');frame.setAttribute('aria-hidden','true');
- if(kind==='food'&&Object.hasOwn(foodById,item?.id))frame.append(drawn('food:'+item.id,32,canvas=>foodArt(canvas.getContext('2d'),item.id)));
+ if(kind==='food'&&Object.hasOwn(foodById,item?.id)){
+  frame.append(drawn('food:'+item.id,32,canvas=>foodArt(canvas.getContext('2d'),item.id)));
+  // Ugyanaz a szabály és jelölés, mint a játék ételcsempéjén: zöld háttér és mosolygó jelvény.
+  if(eligible(item)){frame.classList.add('healthy');frame.insertAdjacentHTML('beforeend','<span class="healthMark">'+icon('smile',large?22:16)+'</span>')}
+ }
  else if(kind==='treasure'&&shop[item?.id]){
   const treasure=shop[item.id];
   if(treasure.group===4){const sample=element('span');sample.className='sample bg'+treasure.i;frame.append(sample)}
@@ -157,12 +161,13 @@ for(const group of [...new Set(foods.map(item=>item.group))].sort((a,b)=>a.local
  byId('category').add(new Option(group,group))
 }
 function renderCatalog(){
- const query=adminSearch(byId('search').value),group=byId('category').value;
- const results=foods.filter(item=>(!group||item.group===group)&&adminSearch(`${item.name} ${item.id}`).includes(query));
- byId('result-count').textContent=results.length?`${results.length} étel`:'Nincs találat. Próbálj más keresést vagy kategóriát.';
+ const query=adminSearch(byId('search').value),group=byId('category').value,health=byId('health').value;
+ const results=foods.filter(item=>(!group||item.group===group)&&(!health||eligible(item)===(health==='healthy'))&&
+  adminSearch(`${item.name} ${item.id}`).includes(query));
+ byId('result-count').textContent=results.length?`${results.length} étel`:'Nincs találat. Próbálj más keresést, kategóriát vagy besorolást.';
  byId('foods').replaceChildren(...results.map(item=>{
   const row=element('li'),main=element('div');
-  main.append(element('strong',item.name),element('span',`${item.group} · ${item.id}${item.replaced?' · történeti tétel':''}`));
+  main.append(element('strong',item.name),element('span',`${eligible(item)?'Egészséges':'Nem egészséges'} · ${item.group} · ${item.id}${item.replaced?' · történeti tétel':''}`));
   const open=button('Megnézem',()=>openEditor({kind:'food',action:'edit',before:item,after:item,note:''}));
   open.setAttribute('aria-label',`Megnézem: ${item.name}`);
   row.append(thumb('food',item),main,open);
@@ -171,6 +176,7 @@ function renderCatalog(){
 }
 byId('search').addEventListener('input',renderCatalog);
 byId('category').addEventListener('change',renderCatalog);
+byId('health').addEventListener('change',renderCatalog);
 byId('add-food').addEventListener('click',()=>openEditor({kind:'food',action:'add',before:null,after:{},note:''}));
 
 function setItemKind(kind){

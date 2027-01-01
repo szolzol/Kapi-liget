@@ -961,6 +961,35 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    {drafts:'0',empty:true,items:19,applied:18});
   await send('Target.disposeBrowserContext',{browserContextId});
   assert.equal(await evaluate("document.querySelector('#draft-count').textContent"),'11','A másik tároló nem érinti az első böngésző kéréseit');
+  // Egészséges ételek: zöld kép háttér és mosolygó jel, szöveges besorolás, külön szűrő a keresővel és kategóriával együtt.
+  const healthView=(search,category,health)=>evaluate(`(()=>{const q=id=>document.getElementById(id);q('show-catalog').click();
+   q('search').value=${JSON.stringify(search)};q('category').value=${JSON.stringify(category)};q('health').value=${JSON.stringify(health)};
+   q('search').dispatchEvent(new Event('input'));
+   const rows=[...q('foods').children],want=FOODS.filter(f=>(!${JSON.stringify(category)}||f.group===${JSON.stringify(category)})&&
+    (!${JSON.stringify(health)}||eligible(f)===(${JSON.stringify(health)}==='healthy'))&&adminSearch(f.name+' '+f.id).includes(adminSearch(${JSON.stringify(search)})));
+   return {count:rows.length,want:want.length,label:q('result-count').textContent,
+    rows:rows.map(li=>{const t=li.querySelector('.thumb'),meta=li.querySelector('div span').textContent;
+     return [meta.split(' · ')[0],t.classList.contains('healthy'),!!t.querySelector('.healthMark svg'),getComputedStyle(t).backgroundColor]})}})()`);
+  const all=await healthView('','','');
+  assert.equal(all.count,195);
+  const green='rgb(226, 245, 223)',plainBg='rgb(255, 241, 209)';
+  assert.ok(all.rows.every(([text,healthy,mark,bg])=>healthy===(text==='Egészséges')&&mark===healthy&&bg===(healthy?green:plainBg)),JSON.stringify(all.rows.slice(0,5)));
+  const healthy=await healthView('','','healthy'),unhealthy=await healthView('','','other');
+  assert.equal(healthy.count+unhealthy.count,195);
+  assert.ok(healthy.count===healthy.want&&unhealthy.count===unhealthy.want&&healthy.rows.every(r=>r[0]==='Egészséges')&&unhealthy.rows.every(r=>r[0]==='Nem egészséges'));
+  const snacks=await healthView('','Nasik','healthy'),cheese=await healthView('sajt','','other'),none=await healthView('uborka','','other');
+  assert.ok(snacks.count===snacks.want&&snacks.count>0&&snacks.rows.every(r=>r[0]==='Egészséges'),JSON.stringify(snacks));
+  assert.ok(cheese.count===cheese.want&&cheese.rows.every(r=>r[0]==='Nem egészséges'),JSON.stringify(cheese));
+  assert.equal(none.label,'Nincs találat. Próbálj más keresést, kategóriát vagy besorolást.');
+  assert.deepEqual((await healthView('virsli','','')).rows.map(r=>r[0]),['Nem egészséges']);
+  assert.deepEqual((await healthView('c539','','')).rows.map(r=>r.slice(0,3)),[['Egészséges',true,true]]);
+  for(const width of [320,390,430,1280]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:width===1280?800:700,deviceScaleFactor:1,mobile:width!==1280});
+   await healthView('','Zöldség','healthy');
+   assert.ok(await evaluate("document.documentElement.scrollWidth===innerWidth && document.getElementById('health').getBoundingClientRect().height>=44"),width+' px egészségszűrő');
+   if(width===390||width===1280){await evaluate("document.getElementById('catalog').scrollIntoView();true");await screenshot(`egeszseges-${width}`)}
+  }
+  await healthView('','','');
   assert.equal(await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('kapiliget.')))"),gameState)
  }finally{
   ws?.close();proc.kill('SIGTERM');

@@ -54,6 +54,7 @@ FORM: Általános, étel-, kincs- és tanulási kérések külön fülön, fóku
    <div class="filters">
     <label>Étel keresése <input id="search" type="search" placeholder="Név vagy azonosító" autocomplete="off"></label>
     <label>Kategória <select id="category"><option value="">Minden kategória</option></select></label>
+    <label>Egészséges-e? <select id="health"><option value="">Minden étel</option><option value="healthy">Egészséges</option><option value="other">Nem egészséges</option></select></label>
    </div>
    <p id="result-count" class="muted count" aria-live="polite"></p>
    <ul class="rows" id="foods"></ul>

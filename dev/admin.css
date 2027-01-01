@@ -41,6 +41,7 @@ nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.15rem}
 .section-head,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
 .section-head{justify-content:space-between}
 .filters{display:grid;grid-template-columns:2fr 1fr;gap:.75rem;margin-top:1.05rem}
+#catalog .filters{grid-template-columns:2fr 1fr 1fr}
 .count{margin:.75rem 0 .15rem}
 .rows{list-style:none;margin:0;padding:0}
 .rows li{border-top:1px solid var(--line);padding:.55rem 0}
@@ -51,6 +52,8 @@ nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.15rem}
 .thumb{flex:none;display:grid;place-items:center;width:56px;height:56px;background:#fff1d1;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .thumb img,.thumb svg{display:block;width:48px;height:48px;image-rendering:pixelated}
 .thumb .sample{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
+.thumb{position:relative}.thumb.healthy{background:#e2f5df;border-color:#8fc98a}
+.healthMark{position:absolute;top:2px;right:2px;line-height:0}.healthMark svg{width:16px;height:16px}.thumb.large .healthMark svg{width:22px;height:22px}
 .thumb.large{width:96px;height:96px;border-radius:14px}
 .thumb.large img,.thumb.large svg{width:84px;height:84px}
 .picture{display:flex;align-items:center;gap:.8rem;color:var(--muted);margin-bottom:.6rem}
@@ -98,5 +101,5 @@ dialog form{padding:1rem}
 #delete-dialog p{margin:.5rem 0 1rem}
 @media(max-width:23rem){:is(#foods,#items-list) li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:.7rem}:is(#foods,#items-list) li>div{overflow-wrap:break-word}:is(#foods,#items-list) li>button{grid-column:2;justify-self:start;margin-top:.35rem}}
 @media(max-width:23rem){.back img{display:none}.top{gap:.5rem}}
-@media(max-width:34rem){.filters{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr}.top{min-height:3.5rem}.section-head{align-items:flex-start}}
+@media(max-width:34rem){.filters,#catalog .filters{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr}.top{min-height:3.5rem}.section-head{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
