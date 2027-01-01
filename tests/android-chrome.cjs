@@ -55,15 +55,17 @@ async function main(){
    const response=await fetch(devtoolsUrl,{signal:AbortSignal.timeout(1000)}).catch(()=>null);
    if(!response?.ok)return null;
    const targets=(await response.json()).filter(t=>t.type==='page'&&t.url===urls[mode]);
-   if(!standalone)return targets[0];
-   for(const candidate of targets){
-    const probe=await openDevTools(candidate.webSocketDebuggerUrl);
-    try{
-     const {result}=await probe.call('Runtime.evaluate',{returnByValue:true,
-      expression:"!document.hidden && matchMedia('(display-mode: standalone)').matches"});
-     if(result.value)return candidate
-    }finally{probe.ws.close()}
-   }
+   try{
+    return await Promise.any(targets.map(async candidate=>{
+     const probe=await openDevTools(candidate.webSocketDebuggerUrl);
+     try{
+      const {result}=await probe.call('Runtime.evaluate',{returnByValue:true,
+       expression:`!document.hidden && matchMedia('(display-mode: standalone)').matches===${standalone}`});
+      if(!result.value)throw Error('Másik böngészőlap.');
+      return candidate
+     }finally{probe.ws.close()}
+    }))
+   }catch{return null}
   },'Nyisd meg az emulátorban a Chrome-ot, fejezd be az első indítást, majd ismételd meg a tesztet.');
   const {ws:socket,call}=await openDevTools(target.webSocketDebuggerUrl);ws=socket;
   const evaluate=async expression=>{
@@ -73,8 +75,8 @@ async function main(){
   };
   if(!standalone){
    await call('Page.bringToFront');
-   await call('Network.setBypassServiceWorker',{bypass:true})
   }
+  await call('Network.setBypassServiceWorker',{bypass:!standalone});
   await call('Page.reload',{ignoreCache:!standalone});
   await until(()=>evaluate("document.readyState==='complete' && typeof draw==='function'"),'A Kapi-liget nem töltődött be.');
   const info=await evaluate(`(async()=>{
@@ -114,7 +116,8 @@ async function main(){
     await call('Network.setBypassServiceWorker',{bypass:false});
     await call('Page.reload')
    }
-   await until(()=>evaluate('Boolean(navigator.serviceWorker.controller)'), 'A játék service workere nem vette át az irányítást.');
+   await until(()=>evaluate(standalone?'typeof shellReady!=="undefined" && shellReady':'Boolean(navigator.serviceWorker.controller)'),
+    'A játék service workere nem készült el.');
    const admin=new URL('admin/',urls[mode]).href;
    await call('Page.navigate',{url:admin.slice(0,-1)});
    await until(()=>evaluate("document.readyState==='complete' && !!document.querySelector('#pin-form')"),'Az /admin címen nem az admin oldal töltődött be.');
