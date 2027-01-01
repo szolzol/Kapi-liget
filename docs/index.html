@@ -2902,6 +2902,36 @@ function countNavTap(key,at){
   msg(key==='chest'?'+10 csillag!':me().course?'+3 bónusznap a tanuláshoz!':'Tanulási bónusz: megtanultad a tevékenységet!',key==='chest'?'star':'learn')
  }else if(left<=3)msg(`Még ${left} koppintás…`,key==='chest'?'star':'learn',Math.max(1,tapWindow-(at-navTaps.start)))
 }
+// A fejléc lakatja elsőre a szülői PIN-t nyitja. A gyors további koppintások ugyanarra a képernyőpontra
+// a megnyílt ablak fölött is számítanak, és a tizedik a link nélküli szerkesztőbe visz.
+const lockGap=800,lockSlop=12;
+let lockTaps=null;
+function visibleRect(el){
+ const r=el.getBoundingClientRect(),x=visualViewport?.offsetLeft||0,y=visualViewport?.offsetTop||0;
+ return {left:r.left-x,right:r.right-x,top:r.top-y,bottom:r.bottom-y}
+}
+function startLockTaps(b,at){lockTaps={rect:visibleRect(b),count:1,last:at}}
+function inLockZone(ev){
+ const r=lockTaps.rect,x=ev.clientX-(visualViewport?.offsetLeft||0),y=ev.clientY-(visualViewport?.offsetTop||0);
+ return ev.timeStamp-lockTaps.last<=lockGap&&x>=r.left-lockSlop&&x<=r.right+lockSlop&&y>=r.top-lockSlop&&y<=r.bottom+lockSlop
+}
+// A sorozat közbeni koppintás ne vegye el a PIN-mező fókuszát, és ne ugráljon a billentyűzet.
+window.addEventListener('pointerdown',ev=>{if(lockTaps&&ev.isPrimary&&inLockZone(ev))ev.preventDefault()},true);
+window.addEventListener('click',ev=>{
+ if(!lockTaps)return;
+ if(!ev.detail||!inLockZone(ev)){lockTaps=null;return}
+ ev.preventDefault();ev.stopImmediatePropagation();
+ lockTaps.last=ev.timeStamp;
+ const left=tapGoal-++lockTaps.count;
+ if(left>0){
+  if(left<=3){if(modal.open)modal.append(toast);msg(`Még ${left} koppintás…`,'lock',1500)}
+  return
+ }
+ lockTaps=null;
+ if(modal.open)closePop();
+ msg('Szerkesztő megnyitása…','lock');
+ location.assign(new URL('admin/',location.href).href)
+},true);
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button[data-go]');
  const shortcut=b&&!b.disabled&&!modal.open&&!tour.open&&b.parentElement===$('nav')&&['chest','hobbies'].includes(b.dataset.go);
@@ -2932,7 +2962,7 @@ document.addEventListener('click',ev=>{
   case 'who':
    reading=false;window.speechSynthesis?.cancel();
    if(save((p,d)=>{d.who=i})){category=0;move('home')}break;
-  case 'adult':gate('Profilok, ételtár és szülői beállítások.','Megnyitás',adultHome);break;
+  case 'adult':if(b.classList.contains('pin'))startLockTaps(b,ev.timeStamp);gate('Profilok, ételtár és szülői beállítások.','Megnyitás',adultHome);break;
   case 'approval':protectedView(()=>{
    if(save((p,d)=>{d.requireApproval=d.requireApproval===false}))adultHome()
   });break;

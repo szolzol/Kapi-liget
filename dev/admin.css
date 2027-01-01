@@ -6,7 +6,8 @@ body{margin:0;color:var(--ink);background:var(--paper);font:700 1rem/1.5 Kerek,s
 header{background:#fff1d1;border-bottom:2px solid var(--ink);padding:env(safe-area-inset-top) max(1rem,env(safe-area-inset-right)) 0 max(1rem,env(safe-area-inset-left))}
 .top,main{max-width:62rem;margin-inline:auto}
 .top{min-height:4rem;display:flex;gap:1rem;justify-content:space-between;align-items:center}
-.brand{display:inline-flex;align-items:center;gap:.65rem;font-weight:900;font-size:1.125rem}
+.back{min-height:44px;display:inline-flex;align-items:center;gap:.5rem;margin-left:-.5rem;padding:.3rem .7rem .3rem .5rem;border-radius:10px;color:inherit;font-weight:900;font-size:1.0625rem;text-decoration:none;white-space:nowrap;touch-action:manipulation}
+.back:hover{background:#ffe3ad}.back:active{translate:0 1px}.chevron{flex:none}
 main{padding:1.5rem max(1rem,env(safe-area-inset-right)) max(2rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
 h1,h2,p{margin:0}
 h1,h2{line-height:1.15;font-weight:900;letter-spacing:-.025em}
@@ -83,5 +84,6 @@ dialog form{padding:1rem}
 #delete-dialog{max-width:28rem}
 #delete-dialog p{margin:.5rem 0 1rem}
 @media(max-width:23rem){:is(#foods,#items-list) li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:.7rem}:is(#foods,#items-list) li>div{overflow-wrap:break-word}:is(#foods,#items-list) li>button{grid-column:2;justify-self:start;margin-top:.35rem}}
+@media(max-width:23rem){.back img{display:none}.top{gap:.5rem}}
 @media(max-width:34rem){.filters{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr}.top{min-height:3.5rem}.section-head{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}

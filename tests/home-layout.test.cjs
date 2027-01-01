@@ -10,6 +10,7 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
  const server=http.createServer((request,response)=>{
   if(request.url==='/'||request.url.startsWith('/?')){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(html)}
   else if(request.url==='/outside'){response.writeHead(200,{'Content-Type':'text/html'});response.end('<!doctype html><title>Másik oldal</title>')}
+  else if(['/Kapi-liget/admin','/Kapi-liget/admin/'].includes(request.url)){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(fs.readFileSync(path.join(__dirname,'..','docs','admin','index.html')))}
   else if(request.url==='/admin/'){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(fs.readFileSync(path.join(__dirname,'..','docs','admin','index.html')))}
   else{response.writeHead(404);response.end()}
  });
@@ -665,14 +666,51 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   assert.equal(await nativeDialog,'Biztosan kilépsz a Kapi-ligetből?');
   assert.equal(await evaluate("location.pathname==='/' && !!history.state?.kapiligetExitGuard"),true);
   const adminUrl=`http://127.0.0.1:${server.address().port}/admin/`;
-  await call('Page.navigate',{url:adminUrl});
   const ready=async expression=>{
    for(let i=0;i<100;i++){
-    if(await evaluate(expression))return;
+    if(await evaluate(expression).catch(()=>false))return;
     await new Promise(r=>setTimeout(r,50))
    }
    assert.fail(expression)
   };
+  // Jobb felső lakat: egy koppintás a szülői PIN, tíz gyors koppintás a szerkesztő, a megnyílt PIN-ablak fölött is.
+  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate("if(modal.open)closePop();adultUntil=0;data=startState();data.schedule.sleepEnabled=false;day=today();meal=currentClock().meal;move('home');true");
+  const lockPoint=await evaluate(`(()=>{const b=document.querySelector('button.pin[data-go="adult"]'),r=b.getBoundingClientRect();
+   return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),w:r.width,h:r.height,right:innerWidth-r.right,top:r.top}})()`);
+  assert.ok(lockPoint.w>=44&&lockPoint.h>=44&&lockPoint.right<40&&lockPoint.top<80,JSON.stringify(lockPoint));
+  const touchAt=async({x,y},count=1)=>{
+   for(let i=0;i<count;i++){
+    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+   }
+  };
+  await touchAt(lockPoint);
+  await ready("modal.open && modal.classList.contains('pinGate')");
+  await new Promise(r=>setTimeout(r,900));
+  const cancel=await evaluate("(()=>{const r=document.querySelector('.pinClose').getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()");
+  await touchAt(cancel);
+  await ready("!modal.open");
+  assert.equal(await evaluate("location.pathname"),'/','Az egyszeri lakat után a Mégse a játékban marad');
+  await touchAt(lockPoint,7);
+  assert.deepEqual(await evaluate("({open:modal.open,gate:modal.classList.contains('pinGate'),focus:document.activeElement?.type,path:location.pathname,notice:document.querySelector('#toast .grow')?.textContent})"),
+   {open:true,gate:true,focus:'password',path:'/',notice:'Még 3 koppintás…'});
+  await touchAt(lockPoint,3);
+  await ready(`location.href===${JSON.stringify(adminUrl)} && !!document.querySelector('#pin-form')`);
+  assert.equal(await evaluate("document.querySelector('#back-to-game').href"),`http://127.0.0.1:${server.address().port}/`);
+  // A Vissza a játékba az előzményben lép vissza a játékra.
+  const back=await evaluate("(()=>{const r=document.querySelector('#back-to-game').getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),h:r.height}})()");
+  assert.ok(back.h>=44);
+  await touchAt(back);
+  await ready("location.pathname==='/' && typeof draw==='function' && !!document.querySelector('#screen')");
+  await call('Emulation.setTouchEmulationEnabled',{enabled:false});
+  for(const sub of ['/Kapi-liget/admin','/Kapi-liget/admin/']){
+   await call('Page.navigate',{url:`http://127.0.0.1:${server.address().port}${sub}`});
+   await ready("!!document.querySelector('#back-to-game')");
+   assert.equal(await evaluate("document.querySelector('#back-to-game').href"),`http://127.0.0.1:${server.address().port}/Kapi-liget/`,sub)
+  }
+  await call('Page.navigate',{url:adminUrl});
   await ready("!!document.querySelector('#pin-form')");
   const gameState=await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('kapiliget.')))");
   const screenshot=async name=>{
@@ -841,6 +879,29 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await ready("!q('editor').open");
   assert.equal(await evaluate("JSON.parse(localStorage.getItem('kapiliget-admin.requests.v1')).find(r=>r.id==='regi-uj-etel').after.group"),'Saját kategória');
   assert.equal(await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('kapiliget.')))"),gameState);
+  // Mentetlen szerkesztés: az Esc nem dobja el, az oldal elhagyása előtt a böngésző rákérdez.
+  await evaluate("q('show-general').click();q('report-bug').click();true");
+  await ready("q('editor').open");
+  await evaluate("q('editor').querySelector('textarea,input').focus();true");
+  await call('Input.insertText',{text:'Félbehagyott hibaleírás'});
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  assert.equal(await evaluate("q('editor').open && q('request-error').textContent"),'Van mentetlen változás. Mentsd a kérést, vagy zárd be a Bezárás gombbal.');
+  const leaveDialog=new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(Error('Nem jelent meg az elhagyás előtti figyelmeztetés')),3000);
+   const listener=event=>{
+    const msg=JSON.parse(event.data);
+    if(msg.method!=='Page.javascriptDialogOpening'||msg.sessionId!==sessionId)return;
+    clearTimeout(timeout);ws.removeEventListener('message',listener);
+    call('Page.handleJavaScriptDialog',{accept:false}).then(()=>resolve(msg.params.type),reject);
+   };
+   ws.addEventListener('message',listener);
+  });
+  evaluate("location.assign(q('back-to-game').href)").catch(()=>{});
+  assert.equal(await leaveDialog,'beforeunload');
+  assert.equal(await evaluate("location.pathname==='/admin/' && q('editor').open"),true);
+  await evaluate("q('close-editor').click();true");
+  await ready("!q('editor').open");
   await call('Page.reload');
   await ready("document.readyState==='complete' && document.querySelector('#desk')?.hidden && !document.querySelector('#pin-form').hidden");
   await evaluate("document.querySelector('#pin').value='987654';document.querySelector('#pin-form').requestSubmit()");

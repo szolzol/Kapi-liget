@@ -50,7 +50,7 @@ const itemLists={
   meta:item=>`${item.days} nap · ${item.now} · ${item.id}${item.retired?' · kivezetett':''}`}
 };
 let itemKind='treasure';
-let unlocked=false,setup=false,drafts=[],active=null,deleteId=null;
+let unlocked=false,setup=false,drafts=[],active=null,deleteId=null,editorDirty=false;
 const views=['general','catalog','items','drafts'],viewButtons={general:'show-general',catalog:'show-catalog',items:'show-items',drafts:'show-drafts'};
 
 function pinRecord(){
@@ -120,6 +120,22 @@ byId('pin-form').addEventListener('submit',async event=>{
  }finally{submit.disabled=false}
 });
 byId('lock').addEventListener('click',()=>{showGate();byId('pin').focus()});
+// /admin és /admin/ alól is a játék gyökerére lép vissza, a Pages /Kapi-liget/ alútvonalán is.
+const gameUrl=new URL(location.pathname.replace(/\/admin(?:\/(?:index\.html)?)?$/,'/'),location.href).href;
+byId('back-to-game').href=gameUrl;
+// Ha a játékból jöttünk, az előzményben lépünk vissza, így nem halmozódnak a játék- és admin-bejegyzések.
+byId('back-to-game').addEventListener('click',event=>{
+ let from=null;try{from=new URL(document.referrer)}catch{}
+ const fromGame=from&&from.origin===location.origin&&from.pathname.replace(/index\.html$/,'')===new URL(gameUrl).pathname;
+ if(!fromGame||history.length<2||event.button||event.metaKey||event.ctrlKey||event.shiftKey)return;
+ event.preventDefault();
+ if(editor.open&&editorDirty)return;
+ let left=false;
+ addEventListener('pagehide',()=>{left=true},{once:true});
+ history.back();
+ setTimeout(()=>{if(!left)location.assign(gameUrl)},800)
+});
+window.addEventListener('beforeunload',event=>{if(editor.open&&editorDirty){event.preventDefault();event.returnValue=''}});
 window.addEventListener('storage',event=>{
  if(event.key===adminStorage.pin||event.key===null){showGate();return}
  if(!unlocked||event.key!==adminStorage.requests)return;
@@ -255,7 +271,7 @@ function openEditor(request){
  });
  byId('fields').replaceChildren(groups.basic,...(kind.basic?[groups.advanced]:[]));
  editor.showModal();
- setEditorAction(request.action)
+ setEditorAction(request.action);editorDirty=false
 }
 const itemNames={food:'az ételt',treasure:'a kincset',activity:'a tanulást'};
 function setEditorAction(action){
@@ -274,7 +290,14 @@ function setEditorAction(action){
  byId('request-error').textContent=''
 }
 byId('close-editor').addEventListener('click',()=>editor.close());
-editor.addEventListener('close',()=>{if(!editor.open){active=null;controls.clear()}});
+for(const type of ['input','change'])byId('request-form').addEventListener(type,()=>{editorDirty=true});
+byId('request-type').addEventListener('click',event=>{if(event.target.closest('button'))editorDirty=true});
+editor.addEventListener('cancel',event=>{
+ if(!editorDirty)return;
+ event.preventDefault();
+ byId('request-error').textContent='Van mentetlen változás. Mentsd a kérést, vagy zárd be a Bezárás gombbal.'
+});
+editor.addEventListener('close',()=>{if(!editor.open){active=null;controls.clear();editorDirty=false}});
 byId('request-form').addEventListener('submit',event=>{
  event.preventDefault();
  if(!unlocked||!active)return;

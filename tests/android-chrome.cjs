@@ -119,6 +119,37 @@ async function main(){
    await until(()=>evaluate(standalone?'typeof shellReady!=="undefined" && shellReady':'Boolean(navigator.serviceWorker.controller)'),
     'A játék service workere nem készült el.');
    const admin=new URL('admin/',urls[mode]).href;
+   // Jobb felső lakat: egyszeri koppintás a szülői PIN (Mégse visszahoz), tíz gyors koppintás a szerkesztő.
+   const center=selector=>evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+    return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()`);
+   const touch=async(point,count=1)=>{
+    for(let i=0;i<count;i++){
+     await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+     await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    }
+   };
+   await until(()=>evaluate("document.readyState==='complete' && typeof draw==='function'").catch(()=>false),'A játék nem töltődött be újra.');
+   await evaluate("if(tour.open)finishTour(false);if(modal.open)closePop();adultUntil=0;move('home');true");
+   const lock=await center('button.pin[data-go="adult"]');
+   await touch(lock);
+   await until(()=>evaluate("modal.open && modal.classList.contains('pinGate')"),'Nem nyílt meg a szülői PIN-ablak.');
+   await sleep(900);await touch(await center('.pinClose'));
+   await until(()=>evaluate('!modal.open'),'A Mégse nem zárta be a szülői PIN-ablakot.');
+   await touch(lock,7);
+   assert.deepEqual(await evaluate("({open:modal.open,notice:document.querySelector('#toast .grow')?.textContent,focus:document.activeElement?.type})"),
+    {open:true,notice:'Még 3 koppintás…',focus:'password'});
+   screenshot(`android-lakat-${suffix}.png`);
+   await evaluate('closePop();true');await sleep(900);
+   await touch(lock,10);
+   await until(()=>evaluate(`document.readyState==='complete' && location.href===${JSON.stringify(admin)} && !!document.querySelector('#back-to-game')`).catch(()=>false),
+    'A tizedik lakatkoppintás nem nyitotta meg a szerkesztőt.');
+   assert.deepEqual(await evaluate("({back:document.querySelector('#back-to-game').href,standalone:matchMedia('(display-mode: standalone)').matches})"),
+    {back:urls[mode],standalone});
+   screenshot(`android-admin-vissza-${suffix}.png`);
+   await touch(await center('#back-to-game'));
+   await until(()=>evaluate(`document.readyState==='complete' && location.href.startsWith(${JSON.stringify(urls[mode])}) && !location.pathname.includes('/admin') && typeof draw==='function'`).catch(()=>false),
+    'A Vissza a játékba nem a játékra vitt.');
+   console.log(`Android Chrome · ${mode} · lakat ×10 → szerkesztő → Vissza a játékba`);
    await call('Page.navigate',{url:admin.slice(0,-1)});
    await until(()=>evaluate("document.readyState==='complete' && !!document.querySelector('#pin-form')"),'Az /admin címen nem az admin oldal töltődött be.');
    const adminInfo=await evaluate(`(async()=>{

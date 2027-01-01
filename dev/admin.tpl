@@ -15,7 +15,7 @@ FORM: Általános, étel-, kincs- és tanulási kérések külön fülön, fóku
 <style>__STYLE__</style>
 <body>
 <header><div class="top">
- <span class="brand"><img src="data:image/svg+xml;base64,__ICON__" width="36" height="36" alt="">Kapi-liget</span>
+ <a class="back" id="back-to-game" href="../"><svg class="chevron" viewBox="0 0 12 20" width="12" height="20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><img src="data:image/svg+xml;base64,__ICON__" width="32" height="32" alt="">Vissza a játékba</a>
  <button type="button" id="lock" hidden>Zárolás</button>
 </div></header>
 <main>
