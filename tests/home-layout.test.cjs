@@ -185,7 +185,7 @@ test(liveCheatUrl?'Csalókódok az éles oldalon, mobil érintéssel':'Mobil elr
    })()`);
    assert.deepEqual(modalCheck,{retained:true,closed:true,selectable:'text'},width+' px modál');
   }
-  for(const width of [320,390,430])for(const height of [568,640,700,780]){
+  for(const width of [320,360,390,430,460,499])for(const height of [568,640,700,780]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
    for(const state of ['fresh','course','pending','broken','broken-pending','night']){
     const layout=await evaluate(`(()=>{
@@ -497,19 +497,23 @@ test(liveCheatUrl?'Csalókódok az éles oldalon, mobil érintéssel':'Mobil elr
      if(busy)me().entries.push({id:'varakozo',day,meal,food:'c544',amount:1,mode:'count',noReward:false,approved:false});
      me().course=busy?{id:'guitar',start:shift(day,-2)}:null;
      me().learned[h.id]=day;me().activity=h.id;me().activityPeriod={day,meal,until:Date.now()+60000};draw();
-     const state=document.querySelector('.stateBadge'),badge=document.querySelector('.activityBadge'),a=state.getBoundingClientRect(),b=badge.getBoundingClientRect(),text=badge.querySelector('span');
+     const state=document.querySelector('.stateBadge'),badge=document.querySelector('.activityBadge'),name=document.querySelector('.petname'),a=state.getBoundingClientRect(),b=badge.getBoundingClientRect(),n=name.getBoundingClientRect(),text=badge.querySelector('span');
+     const range=document.createRange();range.selectNodeContents(text);
      const last=document.querySelector('.home').lastElementChild.getBoundingClientRect(),nav=document.querySelector('nav').getBoundingClientRect();
      const caption=fed||h.id==='brush'?h.now:hobbies.rest.now;
      if(state.textContent.trim()!==(fed?'Boldog':'Éhes')||text.textContent!==caption||
-       Math.abs((a.top+a.bottom)-(b.top+b.bottom))>2||a.right>b.left+1||
-       b.right>innerWidth||text.scrollWidth>text.clientWidth+1||text.scrollHeight>text.clientHeight+1||last.bottom>nav.top+1)
-      errors.push({fed,busy,id:h.id,state:state.textContent.trim(),caption:text.textContent,bottom:last.bottom,nav:nav.top,a:a.toJSON(),b:b.toJSON()});
+       Math.abs((a.top+a.bottom)-(b.top+b.bottom))>2||Math.abs((a.top+a.bottom)-(n.top+n.bottom))>2||
+       n.right>a.left+1||a.right>b.left+1||n.width<44||n.height<44||!name.getAttribute('aria-label')?.includes('Mazsolka')||range.getClientRects().length!==1||
+       document.documentElement.scrollWidth>${width}||b.right>${width}||text.scrollWidth>text.clientWidth+1||text.scrollHeight>text.clientHeight+1||last.bottom>nav.top+1)
+      errors.push({fed,busy,id:h.id,state:state.textContent.trim(),caption:text.textContent,width:document.documentElement.scrollWidth,inner:innerWidth,font:getComputedStyle(badge).fontSize,textWidth:text.scrollWidth,textClient:text.clientWidth,home:document.querySelector('.home').getBoundingClientRect().toJSON(),row:document.querySelector('.home>.row').getBoundingClientRect().toJSON(),line:document.querySelector('.statusline').getBoundingClientRect().toJSON(),bottom:last.bottom,nav:nav.top,n:n.toJSON(),a:a.toJSON(),b:b.toJSON()});
     }
     meal=-1;draw();
-    if(document.querySelector('.stateBadge')?.textContent.trim()!=='Alszik'||document.querySelector('.activityBadge'))errors.push({night:true});
+    const sleeping=document.querySelector('.stateBadge')?.getBoundingClientRect(),name=document.querySelector('.petname').getBoundingClientRect();
+    if(document.querySelector('.stateBadge')?.textContent.trim()!=='Alszik'||document.querySelector('.activityBadge')||
+       Math.abs((sleeping.top+sleeping.bottom)-(name.top+name.bottom))>2||name.right>sleeping.left+1)errors.push({night:true});
     return errors;
    })()`);
-   assert.deepEqual(errors,[],width+'×'+height+' px állapot és tevékenység egy sorban');
+   assert.deepEqual(errors,[],width+'×'+height+' px név, állapot és tevékenység egy sorban');
   }
   await evaluate(`(()=>{meal=currentClock().meal;entryMeal=meal})()`);
   for(const width of [320,390,430]){
@@ -521,7 +525,7 @@ test(liveCheatUrl?'Csalókódok az éles oldalon, mobil érintéssel':'Mobil elr
      me().learned[h.id]=day;me().activity=h.id;me().activityPeriod={day,meal,until:Date.now()+60000};draw();
      const badge=document.querySelector('.activityBadge'),text=badge.querySelector('span'),r=badge.getBoundingClientRect(),name=document.querySelector('.petname .trunc');
      const split=[...text.textContent.matchAll(/\\S+/g)].some(match=>{const range=document.createRange();range.setStart(text.firstChild,match.index);range.setEnd(text.firstChild,match.index+match[0].length);return range.getClientRects().length>1});
-     if(text.textContent!==h.now||split||text.scrollWidth>text.clientWidth+1||text.scrollHeight>text.clientHeight+1||r.right>innerWidth||name.scrollWidth>name.clientWidth+1)errors.push({id:h.id,split,scrollWidth:text.scrollWidth,clientWidth:text.clientWidth,scrollHeight:text.scrollHeight,clientHeight:text.clientHeight,right:r.right,nameWidth:name.scrollWidth,nameClient:name.clientWidth});
+     if(text.textContent!==h.now||split||text.scrollWidth>text.clientWidth+1||text.scrollHeight>text.clientHeight+1||r.right>innerWidth||name.clientWidth<1)errors.push({id:h.id,split,scrollWidth:text.scrollWidth,clientWidth:text.clientWidth,scrollHeight:text.scrollHeight,clientHeight:text.clientHeight,right:r.right,nameWidth:name.scrollWidth,nameClient:name.clientWidth});
     }
     return errors;
    })()`);
