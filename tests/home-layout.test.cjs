@@ -5,7 +5,7 @@ const candidates=[process.env.CHROME_BIN,'/Applications/Google Chrome.app/Conten
 const chrome=candidates.find(file=>fs.existsSync(file));
 
 const liveCheatUrl=process.env.KAPI_CHEAT_URL;
-test(liveCheatUrl?'Csalókódok az éles oldalon, mobil érintéssel':'Mobil elrendezés, érintéses csalókódok és felületi folyamatok',{skip:!chrome,timeout:90000},async()=>{
+test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles oldalon':'Mobil elrendezés, érintéses csalókódok és felületi folyamatok',{skip:!chrome,timeout:90000},async()=>{
  const html=fs.readFileSync(path.join(__dirname,'..','docs','index.html'));
  const server=http.createServer((request,response)=>{
   if(request.url==='/'||request.url.startsWith('/?')){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(html)}
@@ -107,8 +107,9 @@ test(liveCheatUrl?'Csalókódok az éles oldalon, mobil érintéssel':'Mobil elr
    assert.match(await notice(),/megtanultad a tevékenységet/);
    assert.deepEqual(await evaluate('[!!me().learned.magic,me().course,state().streak,me().entries.length]'),[true,null,0,0]);
   }
-  if(liveCheatUrl)return;
   await call('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await checkStatusLayout();
+  if(liveCheatUrl)return;
   for(const width of [320,390,430]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:700,deviceScaleFactor:1,mobile:true});
    const initial=await evaluate(`(async()=>{
@@ -487,9 +488,10 @@ test(liveCheatUrl?'Csalókódok az éles oldalon, mobil érintéssel':'Mobil elr
    const fit=await evaluate(`(()=>{draw();const badge=document.querySelector('.activityBadge').getBoundingClientRect(),nav=document.querySelector('nav').getBoundingClientRect(),last=document.querySelector('.home').lastElementChild.getBoundingClientRect();return {width:document.documentElement.scrollWidth,badgeFits:badge.left>=0&&badge.right<=innerWidth,bottom:last.bottom,nav:nav.top}})()`);
    assert.ok(fit.width<=width&&fit.badgeFits&&fit.bottom<=fit.nav+1,width+'×'+height+' px fogmosás');
   }
-  for(const width of [320,360,390,430,460,499])for(const height of [568,640,700,780]){
-   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
-   const errors=await evaluate(`(()=>{
+  async function checkStatusLayout(){
+   for(const width of [320,360,390,430,460,499])for(const height of [568,640,700,780]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+    const errors=await evaluate(`(()=>{
     data=startState();data.schedule.sleepEnabled=false;day=today();meal=0;entryMeal=meal;tab='home';me().pet='Mazsolka';
     const errors=[];
     for(const fed of [false,true])for(const busy of [false,true])for(const h of Object.values(hobbies).filter(h=>!h.retired)){
@@ -513,7 +515,8 @@ test(liveCheatUrl?'Csalókódok az éles oldalon, mobil érintéssel':'Mobil elr
        Math.abs((sleeping.top+sleeping.bottom)-(name.top+name.bottom))>2||name.right>sleeping.left+1)errors.push({night:true});
     return errors;
    })()`);
-   assert.deepEqual(errors,[],width+'×'+height+' px név, állapot és tevékenység egy sorban');
+    assert.deepEqual(errors,[],width+'×'+height+' px név, állapot és tevékenység egy sorban');
+   }
   }
   await evaluate(`(()=>{meal=currentClock().meal;entryMeal=meal})()`);
   for(const width of [320,390,430]){
