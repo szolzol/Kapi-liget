@@ -10,6 +10,29 @@ function button(text,action){
  return node
 }
 const editor=byId('editor'),controls=new Map();
+// A katalógus képei a játék saját rajzolóival készülnek, azonosítónként egyszer.
+const artCache=new Map();
+function drawn(key,size,draw){
+ if(!artCache.has(key)){
+  const canvas=element('canvas');canvas.width=canvas.height=size;
+  draw(canvas);artCache.set(key,canvas.toDataURL())
+ }
+ const picture=element('img');picture.src=artCache.get(key);picture.alt='';picture.width=picture.height=size;
+ return picture
+}
+function thumb(kind,item,large=false){
+ const frame=element('span');frame.className='thumb'+(large?' large':'');frame.setAttribute('aria-hidden','true');
+ if(kind==='food'&&Object.hasOwn(foodById,item?.id))frame.append(drawn('food:'+item.id,32,canvas=>foodArt(canvas.getContext('2d'),item.id)));
+ else if(kind==='treasure'&&shop[item?.id]){
+  const treasure=shop[item.id];
+  if(treasure.group===4){const sample=element('span');sample.className='sample bg'+treasure.i;frame.append(sample)}
+  else frame.append(drawn('treasure:'+item.id,64,canvas=>itemArt(canvas,item.id)))
+ }else if(kind==='activity'&&Object.hasOwn(hobbies,item?.id)){
+  // Az icon() a játék beépített, felhasználói szöveget nem tartalmazó SVG-jét adja.
+  frame.innerHTML=icon(hobbies[item.id].ico,large?72:40)
+ }else return null;
+ return frame
+}
 const byName=(a,b)=>a.name.localeCompare(b.name,'hu');
 const foods=[...FOODS].sort(byName);
 const itemLists={
@@ -126,7 +149,7 @@ function renderCatalog(){
   main.append(element('strong',item.name),element('span',`${item.group} · ${item.id}${item.replaced?' · történeti tétel':''}`));
   const open=button('Megnézem',()=>openEditor({kind:'food',action:'edit',before:item,after:item,note:''}));
   open.setAttribute('aria-label',`Megnézem: ${item.name}`);
-  row.append(main,open);
+  row.append(thumb('food',item),main,open);
   return row
  }))
 }
@@ -152,7 +175,7 @@ function renderItems(){
   main.append(element('strong',item.name),element('span',config.meta(item)));
   const open=button('Megnézem',()=>openEditor({kind:itemKind,action:'edit',before:item,after:item,note:''}));
   open.setAttribute('aria-label',`Megnézem: ${item.name}`);
-  row.append(main,open);
+  row.append(thumb(itemKind,item),main,open);
   return row
  }))
 }
@@ -172,6 +195,9 @@ function openEditor(request){
  active={...request};controls.clear();byId('request-error').textContent='';
  const kind=adminKinds[request.kind],general=request.kind==='general';
  byId('note').value=request.note;byId('note-label').hidden=general;
+ const picture=request.before&&thumb(request.kind,request.before,true);
+ byId('editor-picture').replaceChildren(...(picture?[picture,element('span','Így látszik most a játékban.')]:[]));
+ byId('editor-picture').hidden=!picture;
  const choices=request.before?{edit:'Módosítás',remove:'Törlés kérése'}:general?{bug:'Hibát jelzek',idea:'Kérést írok'}:{};
  byId('request-type').replaceChildren(...Object.entries(choices).map(([action,text])=>{
   const choice=button(text,()=>setEditorAction(action));choice.id='type-'+action;return choice
@@ -197,8 +223,13 @@ function openEditor(request){
   const input=element(['boolean','base','choice'].includes(type)?'select':['recipe','long','describe'].includes(type)?'textarea':'input');
   input.id='proposal-'+key;
   if(input.tagName==='SELECT'){
-   if(!request.before)input.add(new Option(required?'Válassz…':'Nincs javaslat',''));
-   if(type==='choice')for(const [option,text] of options.options)input.add(new Option(text,String(option)));
+   if(!request.before)input.add(new Option(required?'Válassz…':options?.empty||'Nincs javaslat',''));
+   if(type==='choice'){
+    for(const [option,text] of options.options)input.add(new Option(text,String(option)));
+    if(initial!==undefined&&initial!==null&&!options.options.some(([option])=>option===initial)){
+     input.add(new Option(`${initial} (korábbi megadás)`,String(initial)))
+    }
+   }
    else if(type==='boolean'){
    input.add(new Option('Igen','true'));input.add(new Option('Nem','false'))
    }
@@ -220,7 +251,7 @@ function openEditor(request){
   input.setAttribute('aria-label',`${label}${request.before?' – javasolt':''}`);
   wrapper.append(input);row.append(wrapper);
   (index<(kind.basic??fields.length)?groups.basic:groups.advanced).append(row);
-  controls.set(key,{field,input,before,initial:input.value})
+  controls.set(key,{field,input,before,initial:input.value,raw:initial})
  });
  byId('fields').replaceChildren(groups.basic,...(kind.basic?[groups.advanced]:[]));
  editor.showModal();
@@ -250,10 +281,10 @@ byId('request-form').addEventListener('submit',event=>{
  const {id,kind,before,action}=active,adding=adminCreates(active);
  const after=action==='remove'?null:adding?{}:{...(active.after||before)};
  const error=byId('request-error');
- if(after)for(const [key,{field,input,before:original,initial}] of controls){
+ if(after)for(const [key,{field,input,before:original,initial,raw}] of controls){
   try{
    if(!adding&&input.value===initial)continue;
-   const parsed=parseAdminField(field,input.value,{adding});
+   const parsed=parseAdminField(field,input.value,{adding,keep:field[2]==='choice'?raw:undefined});
    const value=!adding&&sameValue(parsed,original)?before[key]:parsed;
    if(value===undefined)delete after[key];
    else after[key]=value

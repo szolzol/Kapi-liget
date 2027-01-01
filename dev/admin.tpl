@@ -84,6 +84,7 @@ FORM: Általános, étel-, kincs- és tanulási kérések külön fülön, fóku
 <dialog id="editor" aria-labelledby="editor-title">
  <div class="dialog-head"><h2 id="editor-title"></h2><button id="close-editor" type="button">Bezárás</button></div>
  <form id="request-form">
+  <p id="editor-picture" class="picture" hidden></p>
   <p id="editor-intro" class="muted"></p>
   <div class="actions" id="request-type" role="group" aria-label="Kérés típusa"></div>
   <div id="fields"></div>

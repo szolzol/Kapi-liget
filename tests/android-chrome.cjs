@@ -150,6 +150,16 @@ async function main(){
      const fits=[];
      for(const tab of ['show-general','show-catalog','show-items','show-drafts']){q(tab).click();fits.push(document.documentElement.scrollWidth===innerWidth)}
      result.fits=fits.every(Boolean);
+     q('show-catalog').click();
+     const foodImgs=[...q('foods').querySelectorAll('.thumb img')];
+     result.foodPictures=foodImgs.length===q('foods').children.length&&(await Promise.all(foodImgs.slice(0,20).map(img=>img.decode().then(()=>img.naturalWidth>0,()=>false)))).every(Boolean);
+     q('add-food').click();
+     result.optionalCategory=q('proposal-group').tagName==='SELECT'&&q('proposal-group').value===''&&q('proposal-group').options[0].text==='Nincs megadva';
+     q('close-editor').click();
+     q('show-items').click();q('items-treasure').click();
+     result.treasurePictures=[...q('items-list').children].every(li=>li.querySelector('.thumb img, .thumb .sample'));
+     q('items-activity').click();
+     result.activityIcons=[...q('items-list').children].every(li=>li.querySelector('.thumb svg path'));
      q('report-bug').click();set('proposal-title','Android próba');q('proposal-area').value='Egyéb';set('proposal-text','Próba');q('request-form').requestSubmit();
      q('show-items').click();q('items-treasure').click();set('item-search','esőkabát');q('items-list').querySelector('button').click();
      set('proposal-price','5');set('proposal-anim','Csöpögjön');q('request-form').requestSubmit();
@@ -164,13 +174,16 @@ async function main(){
      result.restored=keys.every((key,i)=>localStorage.getItem(key)===saved[i])
     }
    })()`);
-   assert.ok(flow.unlocked&&flow.generalFirst&&flow.fits&&flow.count==='3'&&flow.draftsVisible&&flow.restored,JSON.stringify(flow));
+   assert.ok(flow.unlocked&&flow.generalFirst&&flow.fits&&flow.count==='3'&&flow.draftsVisible&&flow.restored&&flow.foodPictures&&flow.optionalCategory&&flow.treasurePictures&&flow.activityIcons,JSON.stringify(flow));
    assert.match(flow.body,/Általános · Hibajelzés: Android próba/);
    assert.match(flow.body,/Ár \(csillag\): 3 csillag → 5 csillag/);
    assert.match(flow.body,/Tanulás · Törlés: Úszás/);
    await sleep(200);
    screenshot(`android-admin-keresek-${suffix}.png`);
    console.log(`Android Chrome · ${mode} · admin fülek és kérések működnek, tesztadatok visszaállítva`);
+   await evaluate(`(async()=>{const q=id=>document.getElementById(id);q('show-items').click();q('items-treasure').click();q('item-group').value='4';q('item-group').dispatchEvent(new Event('change'));q('items-title').scrollIntoView();await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})));return true})()`);
+   await sleep(400);
+   screenshot(`android-admin-kepek-${suffix}.png`);
    await evaluate('location.assign('+JSON.stringify(admin)+');true');
    await until(()=>evaluate("document.readyState==='complete' && location.href==="+JSON.stringify(admin)+" && !!document.querySelector('#pin-form')"),'Az /admin/ cím nem érhető el.');
    console.log(`Android Chrome · ${mode} · /admin és /admin/ · zárolt, nem a PWA gyorsítótárából`)

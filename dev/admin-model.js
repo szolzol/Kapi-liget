@@ -20,7 +20,8 @@ const adminKinds={
   title:item=>item.name,
   basic:9,
   fields:[
-   ['name','Név','text',true],['group','Kategória','text',true],
+   ['name','Név','text',true],
+   ['group','Kategória','choice',false,{options:[...new Set(FOODS.map(food=>food.group))].sort((a,b)=>a.localeCompare(b,'hu')).map(group=>[group,group]),empty:'Nincs megadva'}],
    ['reward','Egészséges (a játékban jutalmazható)','boolean'],
    ['k','Energia (kcal / 100 g vagy ml)','number'],
    ['pr','Fehérje (g / 100 g vagy ml)','number'],
@@ -67,11 +68,14 @@ const adminUrlLimit=6000;
 const sameValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const adminCreates=request=>!['edit','remove'].includes(request.action);
 
-function parseAdminField(field,raw,{adding=false}={}){
+function parseAdminField(field,raw,{adding=false,keep}={}){
  const [,label,type,required,options={}]=field;
  const value=raw.trim(),invalid=()=>{throw Error(`${label}: ellenőrizd a megadott értéket.`)};
+ // A korábbi, szabad szöveggel megadott érték megtartható.
+ if(keep!==undefined&&keep!==null&&value===String(keep))return keep;
  if(!value){
   if(required)invalid();
+  if(options.empty)return null;
   if(adding||['text','long','describe','choice'].includes(type))return undefined;
   return ['number','ratio','positive','integer'].includes(type)?null:undefined
  }
@@ -127,7 +131,7 @@ function adminChanges(request){
 }
 function displayAdminValue(value,field){
  if(value===undefined)return '—';
- if(value===null)return 'Ismeretlen';
+ if(value===null)return field?.[4]?.empty||'Ismeretlen';
  const choice=field?.[4]?.options?.find(([option])=>option===value);
  if(choice)return choice[1];
  if(typeof value==='boolean')return value?'Igen':'Nem';

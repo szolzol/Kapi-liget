@@ -14,9 +14,11 @@ fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'index.html'),html);
 fs.writeFileSync(path.join(out,'.nojekyll'),'');
 const icon=require('./pwa-icon.cjs'),manifest=JSON.parse(src('manifest.json')),worker=src('sw.js');
-const adminCode=catalog+'const ADMIN_CATALOG='+JSON.stringify(require('./admin-catalog.cjs')()).replaceAll('<','\\u003c')+';\n'+modules(['pin','admin-model','admin']);
+const adminCode=catalog+'const ADMIN_CATALOG='+JSON.stringify(require('./admin-catalog.cjs')()).replaceAll('<','\\u003c')+';\n'+modules(['icons','pin','rules','pixel','wardrobe','actor','foodart','admin-model','admin']);
 new Function(adminCode);
-const adminParts={OFL:parts.OFL.replace(/[ \t]+$/gm,''),CODE:adminCode,STYLE:src('admin.css').replace('__FONT__',parts.FONT),ICON:Buffer.from(icon.svg()).toString('base64')};
+// A kincshátterek mintái ugyanazokból a játékbeli CSS-szabályokból készülnek.
+const sampleCss=src('styles.css').split('\n').filter(line=>/^(:is\(\.scene,\.stage,\.sample\)|\.bg0\{)/.test(line)).join('\n').replace('__SCENES__',parts.SCENES);
+const adminParts={OFL:parts.OFL.replace(/[ \t]+$/gm,''),CODE:adminCode,STYLE:src('admin.css').replace('__FONT__',parts.FONT)+'\n'+sampleCss,ICON:Buffer.from(icon.svg()).toString('base64')};
 const admin=src('admin.tpl').replace(/__(STYLE|CODE|OFL|ICON)__/g,(_,key)=>adminParts[key]);
 fs.mkdirSync(path.join(out,'admin'),{recursive:true});
 fs.writeFileSync(path.join(out,'admin','index.html'),admin);

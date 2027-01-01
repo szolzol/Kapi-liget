@@ -705,7 +705,35 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   }
   await evaluate("document.getElementById('show-catalog').click();true");
   await screenshot('asztali-eteltar');
-  await evaluate("const q=id=>document.getElementById(id);const set=(id,value)=>{q(id).value=value;q(id).dispatchEvent(new Event('input',{bubbles:true}))};set('search','UBORKA')");
+  await evaluate("const q=id=>document.getElementById(id);const set=(id,value)=>{q(id).value=value;q(id).dispatchEvent(new Event('input',{bubbles:true}))};true");
+  // Minden katalógustétel a játék saját rajzát mutatja.
+  const pictures=await evaluate(`(async()=>{
+   const loaded=list=>Promise.all([...list].map(img=>img.decode().then(()=>img.naturalWidth>0,()=>false)));
+   const rows=id=>[...q(id).children];
+   const foods=rows('foods').every(li=>li.querySelector('.thumb img'));
+   const foodOk=(await loaded(q('foods').querySelectorAll('.thumb img'))).every(Boolean);
+   q('show-items').click();q('items-treasure').click();
+   const treasures=rows('items-list').every(li=>li.querySelector('.thumb img, .thumb .sample'));
+   const treasureOk=(await loaded(q('items-list').querySelectorAll('.thumb img'))).every(Boolean);
+   const backgrounds=[...q('items-list').querySelectorAll('.thumb .sample')].map(el=>getComputedStyle(el).backgroundImage.startsWith('url('));
+   q('items-activity').click();
+   const activities=rows('items-list').every(li=>li.querySelector('.thumb svg rect, .thumb svg path'));
+   const size=q('items-list').querySelector('.thumb').getBoundingClientRect();
+   q('items-treasure').click();q('show-catalog').click();
+   return {foods,foodOk,foodCount:q('foods').children.length,treasures,treasureOk,backgrounds,activities,size:[size.width,size.height]}
+  })()`);
+  assert.ok(pictures.foods&&pictures.foodOk&&pictures.foodCount>150&&pictures.treasures&&pictures.treasureOk&&pictures.activities,JSON.stringify(pictures));
+  assert.ok(pictures.backgrounds.length>=5&&pictures.backgrounds.every(Boolean),JSON.stringify(pictures));
+  assert.ok(pictures.size[0]>=48&&pictures.size[1]>=48,JSON.stringify(pictures));
+  await call('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:1,mobile:true});
+  for(const [name,kind,group] of [['mobil-kincskepek','treasure','4'],['mobil-tanuloikonok','activity','']]){
+   await evaluate(`q('show-items').click();q('items-${kind}').click();q('item-group').value='${group}';q('item-group').dispatchEvent(new Event('change'));q('items-list').scrollIntoView();true`);
+   assert.equal(await evaluate('document.documentElement.scrollWidth===innerWidth'),true,name);
+   await screenshot(name)
+  }
+  await evaluate("q('items-treasure').click();q('show-catalog').click();scrollTo(0,0);true");
+  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
+  await evaluate("set('search','UBORKA')");
   assert.ok(await evaluate("q('foods').textContent.includes('Uborka')&&!q('foods').textContent.includes('Paradicsom')"));
   assert.equal(await evaluate(`(()=>{
    q('category').value='Gyümölcs';q('category').dispatchEvent(new Event('change'));
@@ -728,7 +756,9 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   assert.doesNotMatch(await evaluate("q('draft-list').textContent"),/Minta <b>/);
   await evaluate("q('show-catalog').click();q('foods').querySelector('button').click();q('type-remove').click();q('request-form').requestSubmit()");
   await ready("q('draft-count').textContent==='2'");
-  await evaluate("q('show-catalog').click();q('add-food').click();set('proposal-name','Tesztétel');set('proposal-group','Tesztkategória');q('request-form').requestSubmit()");
+  await evaluate("q('show-catalog').click();q('add-food').click()");
+  assert.equal(await evaluate("q('proposal-group').tagName==='SELECT' && q('proposal-group').value==='' && q('proposal-group').options[0].text==='Nincs megadva' && [...q('proposal-group').options].some(o=>o.value==='Zöldség') && q('editor-picture').hidden"),true);
+  await evaluate("set('proposal-name','Tesztétel');q('request-form').requestSubmit()");
   await ready("q('draft-count').textContent==='3'");
   assert.match(await evaluate("q('all-actions').querySelector('a').href"),/issues\/new\?title=/);
   const exported=await evaluate(`(async()=>{
@@ -743,7 +773,8 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
     return {clipboard,download:JSON.parse(await blob.text())}
    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click}
   })()`);
-  assert.match(exported.clipboard,/Felvétel: Tesztétel/);
+  assert.match(exported.clipboard,/Felvétel: Tesztétel\n    Név: Tesztétel\n    Kategória: Nincs megadva/);
+  assert.equal(exported.download.requests[0].after.group,null);
   assert.deepEqual(exported.download.requests.map(request=>request.action),['add','remove','edit']);
   assert.deepEqual(Object.keys(exported.download).sort(),['requests','version']);
   await evaluate("q('draft-list').querySelector('details > .actions:last-child > button:last-child').click();q('delete-dialog').querySelector('[value=delete]').click()");
@@ -798,14 +829,22 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await evaluate(`(()=>{const key='kapiliget-admin.requests.v1',list=JSON.parse(localStorage.getItem(key));
    const food=list.find(r=>r.kind==='food').before;
    list.push({id:'regi-piszkozat',kind:'food',action:'edit',before:food,after:{...food,pr:9},note:'Régi piszkozat'});
+   list.push({id:'regi-uj-etel',kind:'food',action:'add',before:null,after:{name:'Régi saját étel',group:'Saját kategória'},note:''});
    localStorage.setItem(key,JSON.stringify(list));return true})()`);
   await evaluate("q('pin').value='987654';q('pin-form').requestSubmit()");
-  await ready("!q('desk').hidden && q('draft-count').textContent==='7' && q('draft-list').textContent.includes('Régi piszkozat')");
+  await ready("!q('desk').hidden && q('draft-count').textContent==='8' && q('draft-list').textContent.includes('Régi piszkozat')");
+  // A régi, szabad szöveges kategória szerkesztéskor is választható marad, és változatlanul mentődik.
+  await evaluate("[...q('draft-list').querySelectorAll('details')].find(d=>d.textContent.includes('Régi saját étel')).querySelector('.actions:last-child button').click()");
+  await ready("q('editor').open");
+  assert.equal(await evaluate("q('proposal-group').value==='Saját kategória' && q('proposal-group').selectedOptions[0].text==='Saját kategória (korábbi megadás)'"),true);
+  await evaluate("q('request-form').requestSubmit()");
+  await ready("!q('editor').open");
+  assert.equal(await evaluate("JSON.parse(localStorage.getItem('kapiliget-admin.requests.v1')).find(r=>r.id==='regi-uj-etel').after.group"),'Saját kategória');
   assert.equal(await evaluate("JSON.stringify(Object.entries(localStorage).filter(([key])=>key.startsWith('kapiliget.')))"),gameState);
   await call('Page.reload');
   await ready("document.readyState==='complete' && document.querySelector('#desk')?.hidden && !document.querySelector('#pin-form').hidden");
   await evaluate("document.querySelector('#pin').value='987654';document.querySelector('#pin-form').requestSubmit()");
-  await ready("!document.querySelector('#desk').hidden && document.querySelector('#draft-count').textContent==='7'")
+  await ready("!document.querySelector('#desk').hidden && document.querySelector('#draft-count').textContent==='8'")
  }finally{
   ws?.close();proc.kill('SIGTERM');
   if(proc.exitCode===null&&proc.signalCode===null)await once(proc,'exit');

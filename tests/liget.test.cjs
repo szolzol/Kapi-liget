@@ -6,7 +6,7 @@ const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup
  ';return {FOODS,kinds,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const adminCatalog=require('../dev/admin-catalog.cjs')();
-const admin=Function('ADMIN_CATALOG',src('admin-model.js')+';return {adminKinds,adminStorage,adminChanges,adminLines,adminText,adminIssueUrl,adminSearch,parseAdminField,validAdminRequest}')(adminCatalog);
+const admin=Function('ADMIN_CATALOG','FOODS',src('admin-model.js')+';return {adminKinds,adminStorage,adminChanges,adminLines,adminText,adminIssueUrl,adminSearch,parseAdminField,validAdminRequest}')(adminCatalog,JSON.parse(src('foods.json')));
 test('Az admin ismeri a teljes gyári ételsémát, és a játék szerinti alapértékeket mutatja',()=>{
  const food=admin.adminKinds.food;
  assert.deepEqual(new Set(['id',...food.fields.map(([key])=>key)]),new Set(FOODS.flatMap(Object.keys)));
@@ -35,6 +35,23 @@ test('Az admin kérés megőrzi az eredeti adatot, a GitHub-link kódolt és kor
  assert.equal(admin.adminIssueUrl([{...request,note:'ő'.repeat(2000)}]),null);
  assert.equal(admin.adminIssueUrl(Array(40).fill(request)),null);
  assert.ok(Object.values(admin.adminStorage).every(key=>!key.startsWith('kapiliget.')));
+});
+test('Az étel kategóriája nem kötelező, a meglévő kategóriákból választható, a régi szabad szöveg megmarad',()=>{
+ const field=admin.adminKinds.food.fields.find(f=>f[0]==='group');
+ assert.equal(field[3],false);
+ assert.deepEqual(field[4].options.map(([value])=>value),[...new Set(FOODS.map(f=>f.group))].sort((a,b)=>a.localeCompare(b,'hu')));
+ assert.equal(admin.parseAdminField(field,'',{adding:true}),null);
+ assert.equal(admin.parseAdminField(field,'Zöldség',{adding:true}),'Zöldség');
+ assert.throws(()=>admin.parseAdminField(field,'Kitalált',{adding:true}));
+ assert.equal(admin.parseAdminField(field,'Tesztkategória',{adding:true,keep:'Tesztkategória'}),'Tesztkategória');
+ const added={id:'n1',kind:'food',action:'add',before:null,after:{name:'Cékla',group:null},note:''};
+ assert.ok(admin.validAdminRequest(added));
+ assert.match(admin.adminText([added]),/Étel · Felvétel: Cékla\n    Név: Cékla\n    Kategória: Nincs megadva/);
+ const legacy={...added,after:{name:'Régi',group:'Tesztkategória'}};
+ assert.ok(admin.validAdminRequest(legacy));
+ assert.match(admin.adminText([legacy]),/Kategória: Tesztkategória/);
+ const before=FOODS[0],moved={id:'n2',kind:'food',action:'edit',before,after:{...before,group:'Gyümölcs'},note:''};
+ assert.deepEqual(admin.adminLines(moved),[{label:'Kategória',text:before.group+' → Gyümölcs'}])
 });
 test('Az admin kincs- és tanuláslistája a játék valódi katalógusából készül',()=>{
  assert.deepEqual(adminCatalog.kinds,[...lib.kinds]);
