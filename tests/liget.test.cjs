@@ -1151,7 +1151,17 @@ test('A PWA manifest, ikonok és beépített erőforrások a GitHub Pages alútv
  assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
  assert.equal(png.readUInt32BE(16),192);assert.equal(png.readUInt32BE(20),192);
  assert.equal(large.readUInt32BE(16),512);assert.equal(large.readUInt32BE(20),512);
- assert.notDeepEqual(maskable,large)
+ assert.notDeepEqual(maskable,large);
+ // Közeli Kapi-fej: a játék rajzolójából, kitölti a négyzetet; a maskable változatban az arc a 80%-os biztonsági körön belül van.
+ const any=pwaIcon.grid(),mk=pwaIcon.grid(true),bg=pwaIcon.background,flat=g=>g.flat();
+ assert.equal(any.length,64);assert.equal(mk.length,96);assert.match(svg,/viewBox="0 0 64 64"/);
+ assert.ok(flat(any).filter(c=>c!==bg).length/flat(any).length>.75,'a fej kitölti az ikont');
+ assert.ok(flat(any).every(c=>/^#[0-9a-f]{6}$/i.test(c)),'átlátszatlan, iOS-en sem lesz fekete sarok');
+ for(const color of ['#301d29','#ff9b88','#bf6337'])assert.ok(flat(any).includes(color),color);
+ const inside=(g,color)=>g.every((row,y)=>row.every((c,x)=>c!==color||Math.hypot(x+.5-g.length/2,y+.5-g.length/2)<=g.length*.4));
+ assert.ok(inside(mk,'#301d29')&&inside(mk,'#ff9b88'),'szem és pofapír a biztonsági körben');
+ assert.ok(!flat(any).includes('#437943'),'a test árnyéka nem került az ikonra');
+ assert.ok(mk[95].every(c=>c===bg),'a maskable ikon alján nincs test, csak a fej');
 });
 test('A service worker Pages-alútvonalon menti az appot, offline tartalmat ad és frissíti a gyorsítótárat',async()=>{
  const handlers={},scope='https://example.test/Kapi-liget/',stores=new Map();

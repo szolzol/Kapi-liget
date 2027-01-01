@@ -1,61 +1,37 @@
-const zlib=require('node:zlib');
-const SIZE=32;
-const colors={
- background:'#a6e4dd',
- ink:'#492b37',
- cream:'#fff0c4',
- leaf:'#3c9b65',
- stem:'#75452c',
- apple:'#e9494e',
- appleLight:'#ff8980',
- ear:'#ed9e8b',
- fur:'#d89552',
- furLight:'#f3bd70',
- muzzle:'#94532f',
- muzzleLight:'#bb7541',
- nose:'#30202b',
- white:'#fffbed',
- cheek:'#f58a83'
-};
-const rects=[
- [0,0,32,32,'background'],
- [1,1,30,30,'ink'],[2,2,28,28,'cream'],
- [4,4,24,24,'background'],
- [5,5,22,22,'cream'],
- [7,8,5,5,'ink'],[20,8,5,5,'ink'],
- [8,9,3,3,'ear'],[21,9,3,3,'ear'],
- [10,11,12,1,'ink'],[8,12,16,1,'ink'],[7,13,18,1,'ink'],
- [6,14,20,1,'ink'],[5,15,22,6,'ink'],[6,21,20,2,'ink'],
- [7,23,18,1,'ink'],[9,24,14,1,'ink'],[11,25,10,1,'ink'],
- [11,12,10,1,'furLight'],[9,13,14,1,'furLight'],[8,14,16,1,'furLight'],
- [7,15,18,6,'fur'],[8,21,16,2,'fur'],[9,23,14,1,'fur'],[11,24,10,1,'fur'],
- [12,15,2,2,'ink'],[21,15,2,2,'ink'],
- [9,18,14,4,'muzzle'],[8,19,16,2,'muzzle'],[10,17,10,1,'muzzleLight'],
- [22,18,4,2,'nose'],[23,18,2,1,'white'],
- [15,22,2,1,'ink'],[17,23,2,1,'ink'],
- [8,18,2,2,'cheek'],[22,18,2,2,'cheek'],
- [13,4,6,1,'ink'],[11,5,10,1,'ink'],[10,6,12,3,'ink'],[12,9,8,1,'ink'],
- [13,5,6,4,'apple'],[12,6,1,2,'appleLight'],[14,5,2,2,'appleLight'],
- [16,3,2,3,'stem'],[18,3,4,2,'ink'],[19,3,3,1,'leaf'],[20,4,2,1,'leaf']
-];
-
-function grid(){
- const pixels=Array.from({length:SIZE},()=>Array(SIZE).fill(colors.background));
- for(const [x,y,w,h,name] of rects)for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)pixels[yy][xx]=colors[name];
- return pixels
+// Alkalmazásikon: a játék saját Kapi-rajzolójával készült közeli fejportré, amely kitölti a négyzetet.
+// Nem külön rajz: ha Kapi feje a játékban változik, az ikon is vele változik.
+const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
+const src=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
+const background='#a6e4dd';
+// A 192×144-es jelenet kivágásai: x, y, oldalhossz. A maskable változat tágabb, hogy a szem, az orr és a száj
+// a kerek/lekerekített maszkok 80%-os biztonsági körén belül maradjon.
+const crops={any:[54,26,64],maskable:[38,10,96]};
+let scene=null;
+function render(){
+ if(scene)return scene;
+ const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','icons','pixel','wardrobe','actor'].map(name=>src(name+'.js')).join('\n')+';return {actor,profile}')();
+ const W=192,H=144,pixels=Array.from({length:H},()=>Array(W).fill(null)),stack=[];
+ let tx=0,ty=0;
+ const ctx={imageSmoothingEnabled:false,fillStyle:'',
+  fillRect(x,y,w,h){if(stack.length<2)return;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){const X=i+tx,Y=j+ty;if(X>=0&&X<W&&Y>=0&&Y<H)pixels[Y][X]=this.fillStyle.slice(0,7)}},
+  clearRect(){},save(){stack.push([tx,ty])},restore(){[tx,ty]=stack.pop()},translate(x,y){tx+=x;ty+=y},
+  rotate(a){if(a)throw Error('Az ikonhoz döntés nélküli póz kell.')},setTransform(){},scale(){}};
+ // Alapbunda, nyitott szem, mosoly, kiegészítők nélkül; t=1-nél nincs pislogás és fejbillenés.
+ // Csak a fej kerül az ikonra: a test az első (testtartás) szinten, a fej egy beágyazott at() rétegben rajzolódik.
+ lib.actor(ctx,lib.profile('Kapi','Kapi','berry'),'happy','',1);
+ return scene=pixels
 }
-function maskableGrid(){
- const source=grid(),pixels=Array.from({length:SIZE},()=>Array(SIZE).fill(colors.background));
- for(let y=4;y<28;y++)for(let x=4;x<28;x++)pixels[y][x]=source[Math.floor((y-4)*SIZE/24)][Math.floor((x-4)*SIZE/24)];
- return pixels
+function grid(maskable=false){
+ const [x0,y0,size]=crops[maskable?'maskable':'any'],pixels=render();
+ return Array.from({length:size},(_,y)=>Array.from({length:size},(_,x)=>pixels[y0+y]?.[x0+x]||background))
 }
 function svg(){
- const pixels=grid(),parts=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">'];
- for(let y=0;y<SIZE;y++){
+ const pixels=grid(),n=pixels.length,parts=[`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges">`];
+ for(let y=0;y<n;y++){
   let x=0;
-  while(x<SIZE){
+  while(x<n){
    const color=pixels[y][x];let end=x+1;
-   while(end<SIZE&&pixels[y][end]===color)end++;
+   while(end<n&&pixels[y][end]===color)end++;
    parts.push(`<rect x="${x}" y="${y}" width="${end-x}" height="1" fill="${color}"/>`);x=end
   }
  }
@@ -78,11 +54,11 @@ function chunk(name,data){
  return Buffer.concat([length,body,crc])
 }
 function png(size,maskable=false){
- const pixels=maskable?maskableGrid():grid(),stride=size*4+1,raw=Buffer.alloc(stride*size);
+ const pixels=grid(maskable),n=pixels.length,stride=size*4+1,raw=Buffer.alloc(stride*size);
  for(let y=0;y<size;y++){
   const row=y*stride;raw[row]=0;
   for(let x=0;x<size;x++){
-   const hex=pixels[Math.floor(y*SIZE/size)][Math.floor(x*SIZE/size)].slice(1),at=row+1+x*4;
+   const hex=pixels[Math.floor(y*n/size)][Math.floor(x*n/size)].slice(1),at=row+1+x*4;
    raw[at]=parseInt(hex.slice(0,2),16);raw[at+1]=parseInt(hex.slice(2,4),16);raw[at+2]=parseInt(hex.slice(4,6),16);raw[at+3]=255
   }
  }
@@ -90,4 +66,4 @@ function png(size,maskable=false){
  header.writeUInt32BE(size,0);header.writeUInt32BE(size,4);header[8]=8;header[9]=6;
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))])
 }
-module.exports={png,svg};
+module.exports={png,svg,grid,crops,background};

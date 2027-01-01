@@ -16,7 +16,9 @@ A **Szülői sarok → Beállítások → Offline appként telepítés** menüpo
 - **iPhone / iPad:** Safariban nyisd meg az oldalt, koppints a **Megosztás → Főképernyőhöz adás** menüpontra, kapcsold be a **Megnyitás webappként** beállítást, majd válaszd a **Hozzáadás** lehetőséget. Az iOS telepítését a weboldal nem tudja programból elindítani.
 - **Mentések:** a telepítés nem módosítja a meglévő localStorage-adatokat és nem változtatja meg a 3-as mentési sémát. Az iOS-en a Safariból telepített webapp helyi tárhelyének megosztása böngésző- és rendszerverziótól függhet; telepítés előtt készíts biztonsági mentést. Ha a telepített appban nem látod a korábbi profilokat, a Szülői sarok **Visszaállítás fájlból** funkciójával töltsd be a mentést. Eszközök között továbbra sincs automatikus szinkronizálás.
 
-Az SVG és PNG ikonok saját, pixel-art almás kapibara grafikák; a külön `apple-touch-icon.png` az iOS kezdőképernyős ikonjához készül.
+Az alkalmazásikon Kapi nagyon közeli, a négyzetet kitöltő, mosolygó pixelfeje. A build a játék saját kapibararajzolójából (`dev/actor.js`) készíti, csak a fej rétegét kivágva, így az ikon mindig a játékbeli Kapira hasonlít. Készül SVG, 192 és 512 px-es PNG, külön `maskable` változat Androidra (a szem, a pofapír és a száj a kerek maszk biztonsági körén belül marad), valamint 180 px-es `apple-touch-icon.png` az iOS kezdőképernyőjéhez. Az ikon átlátszatlan, így nem kap fekete sarkot.
+
+A már telepített app ikonja nem mindig cserélődik azonnal. Androidon a Chrome az online megnyitás után, a háttérben frissíti a telepített appot; ez akár egy napig is tarthat, és néha megerősítést kér. iOS-en a kezdőképernyőre tett ikon nem frissül: a régi ikont törlés után a Safari **Megosztás → Főképernyőhöz adás** menüjével lehet újra. A törlés előtt készíts biztonsági mentést, mert iOS-en a parancsikon törlése a tárolt adatokat is törölheti.
 
 A böngésző vagy a telefon vissza gombja lehetőség szerint megerősítést kér az alkalmazás elhagyása előtt. A párbeszédet a böngésző vezérli, és felhasználói érintéshez kötheti vagy letilthatja. A rendszeres bezárás, alkalmazásváltás, kilövés vagy újratöltés nem minden telefonon és böngészőben fogható meg; telepített alkalmazásból a kilépés sem garantálható így.
 
@@ -216,7 +218,7 @@ Az Android Studio **SDK Manager** alatt telepítsd a Platform-Tools és Android 
 | dev/index.tpl, dev/base.css, dev/styles.css | HTML-keret és mobilos stílus |
 | dev/guide.js, dev/first.css | Útmutató, értesítések, első indítás és mobilos kiegészítések |
 | dev/install.js, dev/manifest.json, dev/sw.js | Telepítés, relatív Pages-útvonal, offline gyorsítótár és frissítési stratégia |
-| dev/pwa-icon.cjs | Saját pixelgrafikás SVG- és PNG-alkalmazásikonok |
+| dev/pwa-icon.cjs | Alkalmazásikonok Kapi közeli fejéből (SVG, PNG, maskable, iOS) |
 | dev/preview.cjs | Helyi HTTP-előnézet a PWA-erőforrások kiszolgálásával |
 | dev/admin.tpl, dev/admin.css, dev/admin.js, dev/admin-model.js | Külön szerkesztői aloldal; a kérésmodell általános, étel-, kincs- és tanulási kérésfajtát ismer |
 | dev/admin-catalog.cjs | A buildben a játék szabályaiból kinyeri a szerkesztőnek a kincs- és tanuláslistát |
