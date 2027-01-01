@@ -70,17 +70,17 @@ Ha egy teljes nap kimarad, a főoldalon újrakezdheted az aktuális tanulást va
 
 ## Kincsek
 
-A 103 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet aktív. A kártya először színes előnézetet nyit. A **Megveszem** azonnal aktiválja a tárgyat. A még meg nem szerzett tanulások teljes előnézete — a háttérrel együtt — szürkeárnyalatos. A már megszerzett kincsek használata ingyenes.
+A 96 megvásárolható tárgy hat kategóriájából egyszerre egy-egy lehet aktív. A kártya először színes előnézetet nyit. A **Megveszem** azonnal aktiválja a tárgyat. A még meg nem szerzett tanulások teljes előnézete — a háttérrel együtt — szürkeárnyalatos. A már megszerzett kincsek használata ingyenes.
 
 | Kategória | Kínálat |
 | --- | --- |
-| Ruhák, Ékszerek | 22 ruha és 22 ékszer; elöl a Rózsaszín póló és a Pici nyaklánc. |
-| Extrák | 26 játék és 8 animált kedvenc; elöl a Kis vitorlás. A kedvencek ára 10–15 csillag. |
-| Sapkák | 13 lehetőség, köztük elöl a Barack. Kezdetben nincs semmi a fejen. |
+| Ruhák, Ékszerek | 22 ruha és 22 ékszer; elöl a Rózsaszín póló, utána az új Öltöny, illetve a Pici nyaklánc. |
+| Extrák | 20 játék és 8 animált kedvenc; elöl a Kis vitorlás. A kedvencek ára 10–15 csillag. |
+| Sapkák | 12 lehetőség, köztük elöl a Barack. Kezdetben nincs semmi a fejen. |
 | Hátterek | Elöl az Osztályterem, utána az ingyenes Tavacska. Megvehető a Virágváros, a Havas hegy, a Sivatag és a Gyerekszoba is. |
 | Szemek | 7 szín és minta szempillával; elöl a Fekete szemfesték. Egy érintéssel kikapcsolható. |
 
-A kategóriánként elsőként szereplő hat egyszerű kincs mellett kategóriánként két korábbi kincs ára is 3 csillag. A többi 85 kincs ára 5–15 csillag. Az ár játékbeli megkülönböztetés, nem valódi értékítélet. Az árcsökkentés nem módosítja a korábbi költést, egyenleget vagy megszerzett tárgyakat. A kincsek saját, márkajelzés nélküli pixelgrafikák.
+A kategóriánként elsőként szereplő hat egyszerű kincs mellett több korábbi kincs ára is legfeljebb 3 csillag; az Alma 2 csillagba kerül. A többi 75 kincs ára 4–15 csillag. Az ár játékbeli megkülönböztetés, nem valódi értékítélet. A család kérésére a Focimez, Vitorlás, Ugró béka, Telefon, Laptop, Számítógép, Tablet és AI-sapka kivezetett kincs: új profil már nem veheti meg, de akinek megvan, annál a kincslistában marad, továbbra is felveheti, és a mentett azonosító nem változik. A 2-es focimez neve Csíkos focimez lett. Az árcsökkentés nem módosítja a korábbi költést, egyenleget vagy megszerzett tárgyakat. A kincsek saját, márkajelzés nélküli pixelgrafikák.
 
 ## Az ételek sorrendje
 

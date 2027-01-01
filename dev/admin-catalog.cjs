@@ -5,7 +5,7 @@ module.exports=function adminCatalog(){
  const {shop,kinds,hobbies}=Function('const FOODS='+src('foods.json')+';\n'+src('rules.js')+';return {shop,kinds,hobbies}')();
  return {
   kinds:[...kinds],
-  treasures:shop.map(({id,group,name,price})=>({id,name,group,price})),
+  treasures:shop.map(({id,group,name,price,retired})=>({id,name,group,price,...(retired?{retired:true}:{})})),
   activities:Object.values(hobbies).map(({id,name,need,tip,now,retired})=>({id,name,days:need/3,now,tip,...(retired?{retired:true}:{})}))
  }
 };

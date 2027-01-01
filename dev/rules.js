@@ -39,7 +39,7 @@ hobbyRows.push(
 hobbyRows.push(
  ['keepup','Dekázás',2,'Tartsuk a labdát a levegőben!','keepup'],
  ['boardgame','Társasjátékozás',2,'Dobjunk a kockával, és lépjünk!','boardgame'],
- ['goalcelebrate','Góljöröm',4,'Ugorjunk fel, és tárjuk szét a mancsunk!','cheer'],
+ ['goalcelebrate','Gólöröm',4,'Ugorjunk fel, és tárjuk szét a mancsunk!','cheer'],
  ['dollhouse','Babaházas játék',2,'Játsszunk a kis házban!','dollhouse']
 );
 hobbyRows.forEach(row=>row[2]*=3);
@@ -98,9 +98,15 @@ stock(3,'Barack',[3],12);
 stock(4,'Osztályterem',[3],4);
 stock(5,'Fekete szemfesték',[3],6);
 for(const id of [3,10,21,22,41,42,67,68,77,78,82,83])shop[id].price=3;
-function shopItems(group){
- return shop.filter(item=>item.group===group).sort((a,b)=>
-  (b.id>=97)-(a.id>=97)||(b.price===3)-(a.price===3)||(group===2?b.id-a.id:0))
+stock(0,'Öltöny',[5],22);
+// A család kérése szerinti árak. A korábbi költés a mentésben marad, ezért a csillagegyenleg nem változik.
+for(const [id,price] of [[46,3],[66,2],[12,3],[80,4],[86,4]])shop[id].price=price;
+shop[86].name='Csíkos focimez';
+// A kivezetett kincs azonosítója foglalt marad: a már megvett vagy felvett példány megmarad, újat nem lehet venni.
+for(const id of [6,48,58,91,92,93,94,96])shop[id].retired=true;
+function shopItems(group,p=null){
+ return shop.filter(item=>item.group===group&&(!item.retired||p?.owned.includes(item.id))).sort((a,b)=>
+  (b.id>=97)-(a.id>=97)||(b.price<=3)-(a.price<=3)||(group===2?b.id-a.id:0))
 }
 const meals=[
  {name:'Reggeli',action:'Reggelizem'},
@@ -273,7 +279,7 @@ function revise(p,id,changes){
 }
 function buy(p,id,day){
  const item=shop[id];
- if(!item||p.owned.includes(id)||stats(p,day).stars<item.price)return false;
+ if(!item||item.retired||p.owned.includes(id)||stats(p,day).stars<item.price)return false;
  p.spent+=item.price;p.owned.push(id);p.wear[item.group]=id;return true
 }
 function toggle(p,id){

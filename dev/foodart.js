@@ -162,6 +162,7 @@ function foodArt(ctx,id){
   k(12,3,8,5,fill);k(8,8,16,20,fill,2);b(10,15,12,7,id==='x-ketchup'?white:egg);b(13,17,6,3,id==='x-ketchup'?red:milk);break}
  case 'x-shake':k(8,8,16,20,pink,2);b(10,10,12,15,milk);o(16,15,6,3,pink);l(20,9,24,3,red,2);o(16,7,7,3,cream,1);break;
  case 'x-fried-cheese':plate();q([5,13,25,10,27,20,8,24],brown);q([7,14,23,12,24,19,9,22],egg);b(12,15,8,3,cream);break;
+ case 'x-meatballs':plate();for(const [x,y] of [[10,15],[17,12],[23,16],[12,21],[20,21]])pearl(x,y,4,4,tan,brown);b(14,10,3,1,sand);break;
  case 'x-schnitzel':plate();o(16,16,12,8,brown,1);o(16,15,10,6,tan);dots([egg,sand],15,15,8,4,16);break;
  case 'x-pancake':plate();for(let y of [20,17,14]){o(16,y,11,4,brown,1);o(16,y-1,10,3,sand)}b(13,12,6,2,red);break;
  case 'x-semolina-milk':bowl(cream,[sand,milk,white],pink);b(12,11,8,2,brown);break;

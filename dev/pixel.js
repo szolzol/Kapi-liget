@@ -77,7 +77,7 @@ function pixel(ctx){
   })
  }
  const clothColors=[
- [T,B,W],[R,P,W],[O,Y,D],['#e68624',Y,W],[T,'#549df5',Y],[U,L,Y],[V,G,W],[U,P,W],[V,'#62ca99',Y],[T,W,T],[P,W,B],[R,W,G],[R,'#ff6165',W],[N,O,H],[U,L,P],[T,B,W],[V,'#98e6cd',W],['#483596',U,Y],[D,'#60516f',W],[T,'#f0eef9',B], [V,W,G],[R,'#ff9bb5',W]];
+ [T,B,W],[R,P,W],[O,Y,D],['#e68624',Y,W],[T,'#549df5',Y],[U,L,Y],[V,G,W],[U,P,W],[V,'#62ca99',Y],[T,W,T],[P,W,B],[R,W,G],[R,'#ff6165',W],[N,O,H],[U,L,P],[T,B,W],[V,'#98e6cd',W],['#483596',U,Y],[D,'#60516f',W],[T,'#f0eef9',B], [V,W,G],[R,'#ff9bb5',W],['#1f2748','#3a4a7e',W]];
  function outfit(i){
   if(i==null)return;
   const [sh,f,g]=clothColors[i];
@@ -103,6 +103,12 @@ function pixel(ctx){
    poly([28,66,34,64,35,91,29,92],G);poly([40,60,46,58,45,92,39,92],G);poly([66,58,72,60,77,90,70,92],G);
    poly([44,55,50,59,56,55,54,62,47,62],V);
    box(49,70,10,2,V);box(56,72,2,3,V);box(49,75,10,2,V);box(49,77,2,3,V);box(49,81,10,2,V)
+  }
+  if(i===22){
+   poly([33,57,61,53,48,81],g);poly([44,60,51,59,52,72,48,79,44,72],R);box(46,60,4,3,'#b22d43');
+   line(32,57,48,81,sh,3);line(61,53,48,81,sh,3);
+   for(const y of [84,89])box(47,y,3,2,Y);
+   box(63,64,10,3,sh);box(64,62,4,2,W);box(68,62,3,2,P)
   }
  }
  function jewel(i){

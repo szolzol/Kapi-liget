@@ -178,7 +178,7 @@ function shopPage(){
  <div class="tabs">${kinds.map((k,i)=>btn('category:'+i,k,'','aria-pressed="'+(i===category)+'"')).join('')}</div>
  ${sub('Költsd el csillagaidat és alakíts át!')}
  ${category===4?'':btn('clear:'+category, ['Ruha nélkül','Ékszer nélkül','Extra nélkül','Sapka nélkül','Vissza a tóhoz','Szemfestés nélkül'][category], 'action plain '+(me().wear[category]==null?'green':''))}
- <div class="grid">${shopItems(category).map((it,index)=>{
+ <div class="grid">${shopItems(category,me()).map((it,index)=>{
   const active=me().wear[category]===it.id,own=me().owned.includes(it.id);
   return btn('item:'+it.id,`${it.group===4?'<span class="sample bg'+it.i+'"></span>':'<canvas data-art="'+it.id+'" width="64" height="64"></canvas>'}<span>${tileName(it.name)}</span><small class="price">${active?'Aktív':own?'Megvan':icon('star',20)+' '+it.price}</small>`,'tile smallTile'+(active?' green':''),aria(it.name+' '+(active?'Aktív':own?'Megvan':it.price+' csillag')))+(category===4&&index===0?lakeTile():'')
  }).join('')}</div></section>`;

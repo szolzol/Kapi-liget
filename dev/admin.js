@@ -41,7 +41,7 @@ const itemLists={
   intro:'A kincseket a gyerek csillagért veszi meg. Az ár csillagban értendő.',
   groups:ADMIN_CATALOG.kinds.map((kind,index)=>[String(index),kind]),
   group:item=>String(item.group),
-  meta:item=>`${ADMIN_CATALOG.kinds[item.group]} · ${item.price} csillag · #${item.id}`},
+  meta:item=>`${ADMIN_CATALOG.kinds[item.group]} · ${item.price} csillag · #${item.id}${item.retired?' · kivezetett':''}`},
  activity:{list:[...ADMIN_CATALOG.activities].sort((a,b)=>a.days-b.days||byName(a,b)),title:'Tanulás',
   add:'Új tanulást javaslok',search:'Tanulás keresése',unit:'tanulás',
   intro:'Egy tanulás ennyi egymást követő egészséges nap alatt sajátítható el. Az alap tevékenységek 0 naposak.',
