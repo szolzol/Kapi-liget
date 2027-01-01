@@ -7,6 +7,18 @@ header{gap:7px;padding-inline:12px}
 .chev{flex:none}.money,.power{font-size:1.12rem;padding:0 8px 0 4px;gap:3px}
 .power{background:#d6f7bc}
 nav{position:sticky;bottom:0;z-index:3;isolation:isolate}
+header{position:sticky;top:0;z-index:4;isolation:isolate}
+html{scroll-padding-top:calc(80px + env(safe-area-inset-top))}
+.thinkLayer{position:absolute;top:0;bottom:0;left:50%;height:100%;aspect-ratio:4/3;max-width:100%;transform:translateX(-50%);z-index:2;pointer-events:none}
+.thought{position:absolute;left:4%;top:3%;width:max(35%,48px);aspect-ratio:1.25;animation:think-in .5s steps(4) both}
+.thought .cloud{position:absolute;inset:0;display:grid;place-items:center;background:#fffdf2;border:3px solid var(--ink);border-radius:50% 46% 48% 44%;box-shadow:0 3px #0000002e}
+.thought .cloud img{position:static;width:72%;height:auto;object-fit:contain;image-rendering:pixelated;animation:think-bob 2.4s steps(4) infinite}
+.thought i{position:absolute;display:block;background:#fffdf2;border:3px solid var(--ink);border-radius:50%}
+.thought i:nth-of-type(1){width:17%;aspect-ratio:1;right:-10%;bottom:-14%}
+.thought i:nth-of-type(2){width:10%;aspect-ratio:1;right:-22%;bottom:-30%}
+@keyframes think-in{from{opacity:0;scale:.6}}
+@keyframes think-bob{50%{translate:0 -6%}}
+@media(prefers-reduced-motion:reduce){.thought,.thought .cloud img{animation:none}}
 .scene,.stage,.sample.lake{background:#a4e77d url('data:image/webp;base64,__BG__') center center /100% 100% no-repeat;position:relative;display:block;width:100%;aspect-ratio:4/3;min-height:0;max-height:none;overflow:hidden}
 .stage{border:var(--edge);border-radius:16px}
 .scene canvas,.stage canvas{display:block;width:100%;height:100%;position:absolute;inset:0;image-rendering:pixelated}

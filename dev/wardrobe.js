@@ -192,8 +192,8 @@ function extraMove(g,id,t,actorX=49,actorY=23,fur={base:N,nose:N,edge:D}){
  if(id==='brush'){
   const dx=Math.round(3*Math.sin(t*8));
   at(actorX,actorY,()=>{
-   l(25,67,15+dx,75,D,13);l(26,68,16+dx,75,N,9);
-   o(16+dx,75,7,5,N,1);l(15+dx,73,21+dx,58,D,5);l(15+dx,72,21+dx,58,T,3);
+   l(25,67,15+dx,75,fur.edge,13);l(26,68,16+dx,75,fur.base,9);
+   o(16+dx,75,7,5,fur.base,1,fur.edge);l(15+dx,73,21+dx,58,D,5);l(15+dx,72,21+dx,58,T,3);
    k(16+dx,54,13,4,B,1);for(let j=0;j<4;j++)b(18+dx+j*3,52,2,3,W);
    o(20,56,4,3,W);o(25,54,3,2,W);o(15,53,2,2,W);
    for(let j=0;j<3;j++){const u=(t*.45+j/3)%1;o(10+j*5,51-u*13,1+j%2,1+j%2,'#d7f8ff',1,W)}

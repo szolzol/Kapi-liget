@@ -43,7 +43,7 @@ function customDialog(id,returnToPortion=null){
  <div class="cols">${label('Alapegység',select('base',['g','ml']))}${label('kcal / 100 g vagy ml','<input required name="k" type="number" inputmode="decimal" step="0.01" min="0" max="1000"'+val('k')+'>')}</div>
  ${label('Fehérje g / 100 g vagy ml (opcionális)','<input name="pr" type="number" inputmode="decimal" step="0.01" min="0" max="100"'+val('pr')+'>')}
  <div class="cols">${label('Egység',select('unit',['adag','db','szelet','pohár','kanál','szem','tojás']))}${label('Egység g vagy ml','<input required type="number" inputmode="decimal" name="size" step="0.1" min="0.1" max="5000"'+val('size')+'>')}</div>
- ${label('Ételcsoport',select('group',categories))}
+ ${label('Ételcsoport',select('group',categories.includes(f.group)?categories:[...categories,f.group]))}
  <label class="check"><input type="checkbox" name="reward" ${eligible(f)?'checked':''}>Egészséges · tanulási napot és csillagot adhat</label>
  ${sub('Ez a család által módosítható játékbeállítás, nem orvosi besorolás.')}
  <h3>Ételikon</h3><div class="signs iconpicker">${palette.map(x=>radio('ico',x.id,img(x.id,38),x.id===ico,x.name)).join('')}</div>

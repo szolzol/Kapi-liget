@@ -28,7 +28,7 @@ const adminKinds={
    ['fv','Zöldség és gyümölcs aránya (0–1)','ratio'],
    ['unit','Adag egysége','text'],['size','Egy adag tömege vagy térfogata','positive'],
    ['base','Alapegység','base'],['example','Termék- vagy receptpélda','text'],
-   ['url','Forráshivatkozás','url'],['url2','Második forráshivatkozás','url'],
+   ['url','Forráshivatkozás','url'],['url2','Második forráshivatkozás','url'],['sizeUrl','Darabtömeg forrása','url'],
    ['src','Forráskód','text'],['ref','Referenciaadag (mennyiség, kcal, fehérje)','reference'],
    ['recipe','Recept (ételazonosító és gramm / 100 g)','recipe'],
    ['replaced','Alapból rejtett (történeti tétel)','boolean'],

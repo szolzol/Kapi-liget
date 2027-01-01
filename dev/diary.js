@@ -21,10 +21,10 @@ function provenance(f){
  if(f.src==='history')return 'A rögzítéskor használt értékek.';
  if(f.src==='water')return 'Ivóvíz, hozzáadott összetevő nélkül.';
  if(f.src==='family')return 'A család által megadott adat.';
- if(f.src==='example')return esc(f.example)+'. <a href="'+esc(f.url)+'" rel="noreferrer noopener" target="_blank">Példa forrása</a>'+(f.url2?' · <a href="'+esc(f.url2)+'" rel="noreferrer noopener" target="_blank">Másik összetevő</a>':'')+'. Más recept vagy termék eltérhet. Az adag közelítés, nem ajánlás.';
+ if(f.src==='example')return esc(f.example)+'. <a href="'+esc(f.url)+'" rel="noreferrer noopener" target="_blank">Példa forrása</a>'+(f.url2?' · <a href="'+esc(f.url2)+'" rel="noreferrer noopener" target="_blank">Másik összetevő</a>':'')+(f.sizeUrl?' · <a href="'+esc(f.sizeUrl)+'" rel="noreferrer noopener" target="_blank">Darabtömeg forrása</a>':'')+'. Más recept vagy termék eltérhet. Az adag közelítés, nem ajánlás.';
  if(f.src==='r')return 'Saját mintarecept 100 g kész ételhez. '+f.recipe.map(([id,n])=>esc(food(id).name)+' '+n+' g').join(', ')+'. Más recepttel az érték eltérhet. '+link('ca','Alapanyagok');
  if(f.src==='mizo')return link('mizo','Mizo rögös túró');
- if(f.src==='pick')return link('pick','PICK virsli')+'. Feldolgozott hús, csak naplózásra. A pontos tömeget a címkén nézd meg.';
+ if(f.src==='pick')return link('pick','PICK virsli')+'. Feldolgozott hús. A pontos tömeget a címkén nézd meg.';
  if(f.src.startsWith('snack-'))return link(f.src,'Példatermék tápértéke')+'. Más termék összetétele eltérhet. Az adag közelítés, nem ajánlás.';
  return link('ca','Health Canada · Nutrient Value of Some Common Foods')+' · '+fmt(f.ref[0])+' '+f.base+' / '+fmt(f.ref[1])+' kcal. Az adag és a darabsúly közelítés.'
 }

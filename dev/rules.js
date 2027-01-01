@@ -122,6 +122,8 @@ function clock(now=new Date(),schedule=defaultSchedule){
 }
 const foodById=Object.fromEntries(FOODS.map(f=>[f.id,f]));
 const categories=[...new Set(FOODS.map(f=>f.group))];
+// Megszűnt ételcsoport: a régi naplóképek és családi ételek érvényesek maradnak, de új választásnál nem jelenik meg.
+const legacyGroups=['Házi receptek'];
 const norm=s=>s.toLocaleLowerCase('hu').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const aliases={c440:'ubi',c593:'szamóca',c432:'répa',c507:'pari',c478:'krumpli',c487:'krumplipüré',c920:'hús csirke',c753:'tojás',c544:'banan',c149:'kenyér',c674:'joghurt'};
 function catalog(o){

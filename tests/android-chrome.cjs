@@ -112,6 +112,21 @@ async function main(){
    };
    screenshot(`android-chrome-${suffix}.png`);
    console.log(`Android Chrome · ${mode} · ${info.width}×${info.height} CSS px · Fagyi ${info.nameSize} px`);
+   // #2: unatkozó Kapi gondolatbuboréka és görgetéskor is fent maradó fejléc.
+   const extra=await evaluate(`(async()=>{
+    const p=me();p.entries=[];p.activity='rest';p.activityPeriod=null;move('home');thinkState=()=>'c593';think();
+    await new Promise(r=>setTimeout(r,700));
+    const el=$('.homeScene .thought'),r=el.getBoundingClientRect(),sc=$('.homeScene').getBoundingClientRect();
+    const bubble={shown:!el.hidden,inside:r.left>=sc.left&&r.right<=sc.right&&r.top>=sc.top&&r.bottom<=sc.bottom,img:el.querySelector('img').getBoundingClientRect().width>=28,
+     fits:scrollY===0&&document.documentElement.scrollHeight<=visualViewport.height+1};
+    await new Promise(r=>setTimeout(r,200));
+    return bubble})()`);
+   assert.deepEqual(extra,{shown:true,inside:true,img:true,fits:true},'gondolatbuborék');
+   screenshot(`android-gondolat-${suffix}.png`);
+   const sticky=await evaluate(`(async()=>{move('hobbies');await new Promise(r=>requestAnimationFrame(r));window.scrollTo(0,document.documentElement.scrollHeight);
+    await new Promise(r=>setTimeout(r,300));const top=$('header').getBoundingClientRect().top;const ok=scrollY>0&&Math.abs(top)<1;const dbg=[scrollY,top,document.documentElement.scrollHeight,innerHeight,getComputedStyle($('header')).position,tab];window.scrollTo(0,0);move('home');return ok||JSON.stringify(dbg)})()`);
+   assert.equal(sticky,true,'rögzített fejléc');
+   console.log(`Android Chrome · ${mode} · gondolatbuborék a jeleneten belül, görgetéskor fent maradó fejléc`);
    if(!standalone){
     await call('Network.setBypassServiceWorker',{bypass:false});
     await call('Page.reload')
@@ -250,10 +265,10 @@ async function main(){
     return {issue:q('shared-list').querySelector('h3 a')?.textContent,items:q('shared-list').querySelectorAll('.shared-items > li').length,
      applied:q('shared-list').querySelectorAll('.state.applied').length,reviewed:q('shared-list').querySelectorAll('.state.reviewed').length,
      fits:document.documentElement.scrollWidth===innerWidth,mark:getComputedStyle(q('shared-list').querySelector('.state.applied .mark')).backgroundColor}})()`);
-   assert.deepEqual(shared,{issue:'#1 Kapi-liget javaslatok (19)',items:19,applied:18,reviewed:1,fits:true,mark:'rgb(47, 125, 53)'});
+   assert.deepEqual(shared,{issue:'#2 Kapi-liget javaslatok (15)',items:34,applied:30,reviewed:4,fits:true,mark:'rgb(47, 125, 53)'});
    await sleep(300);
    screenshot(`android-admin-allapot-${suffix}.png`);
-   console.log(`Android Chrome · ${mode} · közös kérésállapot: 19 tétel, 18 átvezetve, 1 átnézve`);
+   console.log(`Android Chrome · ${mode} · közös kérésállapot: #2 és #1, 34 tétel, 30 átvezetve, 4 átnézve`);
    await evaluate('location.assign('+JSON.stringify(admin)+');true');
    await until(()=>evaluate("document.readyState==='complete' && location.href==="+JSON.stringify(admin)+" && !!document.querySelector('#pin-form')"),'Az /admin/ cím nem érhető el.');
    console.log(`Android Chrome · ${mode} · /admin és /admin/ · zárolt, nem a PWA gyorsítótárából`)

@@ -8,7 +8,7 @@ function validFamily(d){
  const nat=n=>Number.isSafeInteger(n)&&n>=0;
  if(!d||d.ver!==3||!Array.isArray(d.profiles)||!Array.isArray(d.custom)||!nat(d.who)||d.who>=Math.max(1,d.profiles.length)||!Array.isArray(d.hidden)||!unique(d.hidden)||d.requireApproval!==undefined&&typeof d.requireApproval!=='boolean'||d.soundEnabled!==undefined&&typeof d.soundEnabled!=='boolean'||d.schedule!==undefined&&!validSchedule(d.schedule))return false;
  const seen=new Set([...Object.keys(foodById),'legacy']);
- const validRecord=f=>txt(f.name,40)&&Object.hasOwn(foodById,f.ico)&&categories.includes(f.group)&&['db','adag','szelet','pohár','kanál','szem','tojás'].includes(f.unit)&&['g','ml'].includes(f.base)&&inRange(f.size,.1,5000)&&inRange(f.k,0,1000)&&(f.pr===null||inRange(f.pr,0,100))&&inRange(f.fv,0,1)&&f.recipe==null;
+ const validRecord=f=>txt(f.name,40)&&Object.hasOwn(foodById,f.ico)&&(categories.includes(f.group)||legacyGroups.includes(f.group))&&['db','adag','szelet','pohár','kanál','szem','tojás'].includes(f.unit)&&['g','ml'].includes(f.base)&&inRange(f.size,.1,5000)&&inRange(f.k,0,1000)&&(f.pr===null||inRange(f.pr,0,100))&&inRange(f.fv,0,1)&&f.recipe==null;
  if(!unique(d.custom.map(f=>f.id)))return false;
  for(const f of d.custom){
   if(!f||!id(f.id)||!(f.id.startsWith('u')||Object.hasOwn(foodById,f.id))||f.src!=='family'||!validRecord(f))return false;

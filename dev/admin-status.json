@@ -93,6 +93,75 @@
      "note": "Új választásnál rejtett; a régi naplóbejegyzések és a családi módosítás megmarad."
     }
    ]
+  },
+  {
+   "number": 2,
+   "title": "Kapi-liget javaslatok (15)",
+   "items": [
+    {
+     "text": "Tanulás · Módosítás: Fogmosás\nAzonosító: brush\nMegjegyzés: animációban mindig barna színű a keze, amivel fogat most, akkor is ha nem barna színű a bundjája.",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Felvétel: Szalámi\nNév: Szalámi\nKategória: Hús, hal és tojás",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Módosítás: Sült krumpli\nAzonosító: x-fries\nEgészséges (a játékban jutalmazható): Igen → Nem",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Törlés: Tej 2%\nAzonosító: c635\nNév: Tej 2%\nKategória: Tejtermék\nEgészséges (a játékban jutalmazható): Igen\nEnergia (kcal / 100 g vagy ml): 51,6\nFehérje (g / 100 g vagy ml): 3,6\nZöldség és gyümölcs aránya (0–1): 0\nAdag egysége: pohár\nEgy adag tömege vagy térfogata: 200\nAlapegység: ml\nForráskód: ca\nReferenciaadag (mennyiség, kcal, fehérje): [250,129,9]\nAlapból rejtett (történeti tétel): Igen\nKép azonosítója: c635\nKorábbi képjel: 🥛",
+     "state": "reviewed",
+     "note": "Nem töröltük: a Tej 2% már korábban kikerült az új választóból, de a régi naplóbejegyzések és családi módosítások miatt rejtett történeti tételként megmarad. Helyette az új Tej 3,5% választható."
+    },
+    {
+     "text": "Étel · Módosítás: Virsli\nAzonosító: virsli\nEgészséges (a játékban jutalmazható): Nem → Igen",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Módosítás: Kolbász\nAzonosító: meat-sausage\nEgészséges (a játékban jutalmazható): Nem → Igen",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Módosítás: Májkrém\nAzonosító: meat-liver\nEgészséges (a játékban jutalmazható): Nem → Igen",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Módosítás: Húsos spagetti\nAzonosító: c1190\nEgészséges (a játékban jutalmazható): Nem → Igen",
+     "state": "applied"
+    },
+    {
+     "text": "Általános · Kérés: Kapi gondolatok\nRövid cím: Kapi gondolatok\nMelyik részt érinti?: Főképernyő\nLeírás: Amikor kapi unatkozik, időnként, mondjuk percenként 1x 20mpig egy gondolatfelhő buborékban gondoljon animálva egy random kiválasztott egészséges gyümölcsre vagy zöldségre és annak a képe jelenjen meg a buborékban.",
+     "state": "applied"
+    },
+    {
+     "text": "Általános · Hibajelzés: Felső sáv fixen\nRövid cím: Felső sáv fixen\nMelyik részt érinti?: Egyéb\nLeírás: Felső header sáv, ahol a profil név és a csillagszámok, napok vannak, mindig legyen fixen fent mobilon és PC-n is, ne scrollozódjon\nEszköz és böngésző: Chrome PC",
+     "state": "applied"
+    },
+    {
+     "text": "Általános · Kérés: Receptek\nRövid cím: Receptek\nMelyik részt érinti?: Étkezés és jóváhagyás\nLeírás: Házi receptek kategóriát töröld és sorold át az ételeket a többi maradékba",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Módosítás: Húsleves, szűrt\nAzonosító: c1218\nKategória: Készételek → Házi receptek\nEgészséges (a játékban jutalmazható): Nem → Igen",
+     "state": "reviewed",
+     "note": "Az egészséges jelölés átvezetve. A kategória nem változott: a Házi receptek a Receptek kérés szerint megszűnt, ezért a húsleves a Készételek között maradt."
+    },
+    {
+     "text": "Étel · Módosítás: Főtt rizs\nAzonosító: c199\nEgészséges (a játékban jutalmazható): Nem → Igen",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Módosítás: Húsgolyó (IKEA)\nAzonosító: x-meatballs\nMegjegyzés: Darabban lehessen megadni a húsgolyók számát",
+     "state": "applied"
+    },
+    {
+     "text": "Étel · Módosítás: Tej 3.5%\nAzonosító: c635\nNév: Tej 2% → Tej 3.5%\nMegjegyzés: magyarországon 3.5%-os tejek vannak inkább",
+     "state": "reviewed",
+     "note": "Nem átnevezés lett: a Tej 2% régi naplóadatai miatt a c635 változatlan maradt, a Tej 3,5% új tételként (milk-35, Mizo címkeadat) került be."
+    }
+   ]
   }
  ]
 }

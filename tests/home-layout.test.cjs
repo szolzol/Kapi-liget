@@ -136,6 +136,26 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    const {dimensions,...checks}=result;
    assert.deepEqual(checks,{fits:true,safe:true,name:true,compact:true,targets:true,scene:true},width+'×'+height+' px biztonsági peremmel: '+dimensions);
   }
+  // Unatkozó Kapi gondolatbuboréka: a jeleneten belül marad, nem takarja a felolvasás gombot, nem okoz görgetést.
+  for(const [width,height] of [[320,568],[390,844],[430,915]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});
+   const bubble={ready:await evaluate(`(()=>{
+    data=startState();data.schedule.sleepEnabled=false;day=today();meal=currentClock().meal;tab='home';
+    const p=me();p.activity='rest';p.activityPeriod=null;draw();window.scrollTo(0,1000);
+    thinkState=()=>'c593';think();return true})()`)};
+   await new Promise(r=>setTimeout(r,700));
+   Object.assign(bubble,await evaluate(`(()=>{
+    const el=$('.homeScene .thought'),r=el.getBoundingClientRect(),sc=$('.homeScene').getBoundingClientRect(),sp=$('.homeScene>.speak').getBoundingClientRect();
+    const img=el.querySelector('img').getBoundingClientRect();
+    return {shown:!el.hidden,label:el.getAttribute('aria-label'),inside:r.left>=sc.left&&r.right<=sc.right&&r.top>=sc.top&&r.bottom<=sc.bottom,
+     clear:r.right<=sp.left||r.left>=sp.right||r.bottom<=sp.top||r.top>=sp.bottom,big:img.width>=28||img.width,
+     fits:document.documentElement.scrollHeight<=visualViewport.height+1&&scrollY===0,touch:getComputedStyle($('.thinkLayer')).pointerEvents};
+   })()`));
+   delete bubble.ready;
+   assert.deepEqual(bubble,{shown:true,label:'Kapi erre gondol: Eper',inside:true,clear:true,big:true,fits:true,touch:'none'},width+'×'+height+' px gondolatbuborék');
+   if(width===390&&process.env.KAPI_SCREENSHOTS){const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'gondolat-390.png'),Buffer.from(shot.data,'base64'))}
+  }
+  assert.equal(await evaluate(`(()=>{const p=me();p.entries.push({id:'gondolat',day,meal,food:'c539',amount:1,mode:'count',noReward:false,approved:true});p.learned.dance=day;activateActivity(p,'dance',day,meal);draw();return !!$('.thinkLayer')})()`),false,'tevékenység közben nincs gondolat');
   await call('Emulation.setSafeAreaInsetsOverride',{insets:{}});
   const repaired=await evaluate(`(()=>{
    const d=startState(),p=d.profiles[0];p.pet='Minta';p.owned=[0];p.wear[0]=0;p.spent=40;p.bonusStars=-10;
@@ -329,8 +349,14 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:400,deviceScaleFactor:1,mobile:true});
   const short=await evaluate(`(()=>{closePop();draw();window.scrollTo(0,document.documentElement.scrollHeight);
    const last=document.querySelector('.home').lastElementChild.getBoundingClientRect(),nav=document.querySelector('nav').getBoundingClientRect();
-   return {scroll:document.documentElement.scrollHeight>innerHeight,visible:last.bottom<=nav.top};})()`);
-  assert.deepEqual(short,{scroll:true,visible:true});
+   return {scroll:document.documentElement.scrollHeight>innerHeight,visible:last.bottom<=nav.top,header:scrollY>0&&Math.abs(document.querySelector('header').getBoundingClientRect().top)<1};})()`);
+  assert.deepEqual(short,{scroll:true,visible:true,header:true},'görgetéskor a fejléc fent marad');
+  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+  const desk=await evaluate(`(()=>{tab='hobbies';draw();window.scrollTo(0,document.documentElement.scrollHeight);
+   const h=document.querySelector('header').getBoundingClientRect();return {scroll:scrollY>0,top:Math.abs(h.top)<1,name:!!document.querySelector('header').textContent.trim()}})()`);
+  assert.deepEqual(desk,{scroll:true,top:true,name:true},'asztali nézetben is rögzített fejléc');
+  await evaluate("tab='home';draw();true");
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:400,deviceScaleFactor:1,mobile:true});
   const other=await evaluate(`(()=>{tab='book';draw();return document.querySelector('main').classList.contains('homeView')})()`);
   assert.equal(other,false);
   for(const width of [320,390,430]){
@@ -929,8 +955,8 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    items:document.querySelectorAll('#shared-list .shared-items > li').length,
    applied:document.querySelectorAll('#shared-list .state.applied').length,reviewed:document.querySelectorAll('#shared-list .state.reviewed').length,
    summary:document.querySelector('#shared-list > li > p').textContent,visible:!document.querySelector('#shared').closest('[hidden]'),wide:document.documentElement.scrollWidth>innerWidth})`);
-  const expectedShared={issues:['#1 Kapi-liget javaslatok (19) https://github.com/szolzol/Kapi-liget/issues/1'],items:19,applied:18,reviewed:1,
-   summary:'19 tétel: 18 átvezetve, 1 átnézve, nem átvezetve, 0 pending.',visible:true,wide:false};
+  const expectedShared={issues:['#2 Kapi-liget javaslatok (15) https://github.com/szolzol/Kapi-liget/issues/2','#1 Kapi-liget javaslatok (19) https://github.com/szolzol/Kapi-liget/issues/1'],items:34,applied:30,reviewed:4,
+   summary:'15 tétel: 12 átvezetve, 3 átnézve, nem átvezetve, 0 pending.',visible:true,wide:false};
   for(const width of [320,390]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
    assert.deepEqual(await sharedInfo(),expectedShared,width+' px');
@@ -958,7 +984,7 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await otherEval("document.getElementById('show-drafts').click();true");
   assert.deepEqual(await otherEval(`({drafts:document.querySelector('#draft-count').textContent,empty:!document.querySelector('#empty-drafts').hidden,
    items:document.querySelectorAll('#shared-list .shared-items > li').length,applied:document.querySelectorAll('#shared-list .state.applied').length})`),
-   {drafts:'0',empty:true,items:19,applied:18});
+   {drafts:'0',empty:true,items:34,applied:30});
   await send('Target.disposeBrowserContext',{browserContextId});
   assert.equal(await evaluate("document.querySelector('#draft-count').textContent"),'11','A másik tároló nem érinti az első böngésző kéréseit');
   // GitHub-űrlap: csak a be nem küldött kérések; megnyitás vagy megszakítás nem beküldés, a saját jelölés igen.
@@ -1042,17 +1068,18 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
     rows:rows.map(li=>{const t=li.querySelector('.thumb'),meta=li.querySelector('div span').textContent;
      return [meta.split(' · ')[0],t.classList.contains('healthy'),!!t.querySelector('.healthMark svg'),getComputedStyle(t).backgroundColor]})}})()`);
   const all=await healthView('','','');
-  assert.equal(all.count,195);
+  assert.equal(all.count,197);
   const green='rgb(226, 245, 223)',plainBg='rgb(255, 241, 209)';
   assert.ok(all.rows.every(([text,healthy,mark,bg])=>healthy===(text==='Egészséges')&&mark===healthy&&bg===(healthy?green:plainBg)),JSON.stringify(all.rows.slice(0,5)));
   const healthy=await healthView('','','healthy'),unhealthy=await healthView('','','other');
-  assert.equal(healthy.count+unhealthy.count,195);
+  assert.equal(healthy.count+unhealthy.count,197);
   assert.ok(healthy.count===healthy.want&&unhealthy.count===unhealthy.want&&healthy.rows.every(r=>r[0]==='Egészséges')&&unhealthy.rows.every(r=>r[0]==='Nem egészséges'));
   const snacks=await healthView('','Nasik','healthy'),cheese=await healthView('sajt','','other'),none=await healthView('uborka','','other');
   assert.ok(snacks.count===snacks.want&&snacks.count>0&&snacks.rows.every(r=>r[0]==='Egészséges'),JSON.stringify(snacks));
   assert.ok(cheese.count===cheese.want&&cheese.rows.every(r=>r[0]==='Nem egészséges'),JSON.stringify(cheese));
   assert.equal(none.label,'Nincs találat. Próbálj más keresést, kategóriát vagy besorolást.');
-  assert.deepEqual((await healthView('virsli','','')).rows.map(r=>r[0]),['Nem egészséges']);
+  assert.deepEqual((await healthView('virsli','','')).rows.map(r=>r[0]),['Egészséges'],'#2: a virsli egészséges');
+  assert.deepEqual((await healthView('x-fries','','')).rows.map(r=>r[0]),['Nem egészséges'],'#2: a sült krumpli nem egészséges');
   assert.deepEqual((await healthView('c539','','')).rows.map(r=>r.slice(0,3)),[['Egészséges',true,true]]);
   for(const width of [320,390,430,1280]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:width===1280?800:700,deviceScaleFactor:1,mobile:width!==1280});
