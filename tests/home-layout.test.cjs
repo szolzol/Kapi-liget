@@ -48,6 +48,29 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    if(!loaded)await new Promise(r=>setTimeout(r,50))
   }
   assert.ok(loaded,'Az alkalmazás nem töltődött be');
+  if(!liveCheatUrl){
+   // A külön Chrome-profilban hálózat nélkül is menjen a mentés és a visszaolvasás.
+   await call('Network.enable');
+   await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+   try{
+    const result=await evaluate(`(async()=>{
+     const before=gameStore.exportBackup();
+     try{
+      const changed=save(p=>{p.pet='Próba'});
+      const backup=gameStore.exportBackup();
+      localStorage.setItem(KEY,'{');read();
+      const protectedSave=!save(()=>true)&&localStorage.getItem(KEY)==='{';
+      gameStore.restore(await gameStore.prepareRestore(backup,null,startState()));read();
+      return {changed,protectedSave,pet:me().pet,version:data.ver}
+     }finally{
+      gameStore.restore(await gameStore.prepareRestore(before,null,startState()));read();dismissNotice();draw()
+     }
+    })()`);
+    assert.deepEqual(result,{changed:true,protectedSave:true,pet:'Próba',version:3})
+   }finally{
+    await call('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1})
+   }
+  }
   await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   const notice=()=>evaluate("document.querySelector('#toast .grow')?.textContent");
   const tap=async(key,count)=>{

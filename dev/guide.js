@@ -1,5 +1,5 @@
 // A bemutató helyi beállítás. Nem része a családi játékállásnak.
-const ONBOARD='kapiliget.guide.v4',tour=$('#tour'),toast=$('#toast');
+const tour=$('#tour'),toast=$('#toast');
 let stepNo=0,tourSteps=[],firstTour=false;
 function dismissNotice(){
  clearTimeout(toastTimer);toast.replaceChildren()
@@ -36,7 +36,7 @@ function howItWorks(){
 }
 function firstVisit(){
  if(!me()||raw===undefined)return;
- try{if(localStorage.getItem(ONBOARD))return}catch{return}
+ try{if(gameStore.guideSeen())return}catch{return}
  beginTour(true)
 }
 function beginTour(first=false){
@@ -107,7 +107,7 @@ function finishTour(completed=true){
  tour.close();document.documentElement.classList.remove('touring');window.speechSynthesis?.cancel();
  window.scrollTo(0,0);
  if(!completed)return;
- try{localStorage.setItem(ONBOARD,'seen')}catch{}
+ try{gameStore.finishGuide()}catch{}
  if(firstTour){msg('Részletes kézikönyv','book',14500,true);scheduleInstallNotice(14800)}
  else{msg('Indulhat a tanulás!','star');scheduleInstallNotice(5300)}
 }

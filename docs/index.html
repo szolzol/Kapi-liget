@@ -1089,12 +1089,18 @@ function exportLocalStorage(storage){
  const payload={format:STORAGE_FORMAT,version:1,entries:appStorage(storage)};
  return new TextEncoder().encode(JSON.stringify(payload))
 }
+// Az importált állást a következő indításkor is be kell tudni olvasni.
+function validateLocalFamily(state){
+ const repaired=validateAndRepairFamily(state);
+ if(!Number.isInteger(state.rev)||state.pin&&(state.pin.salt?.length!==16||state.pin.check?.length!==32))throw Error('Hibás mentés');
+ return repaired
+}
 function validateSavedState(entries){
  if(entries[FAMILY_KEY]!==undefined){
-  const d=JSON.parse(entries[FAMILY_KEY]);if(validateAndRepairFamily(d))entries[FAMILY_KEY]=JSON.stringify(d)
+  const d=JSON.parse(entries[FAMILY_KEY]);if(validateLocalFamily(d))entries[FAMILY_KEY]=JSON.stringify(d)
  }
  if(entries['kapiliget.family.v2']!==undefined){
-  validateAndRepairFamily(upgrade(JSON.parse(entries['kapiliget.family.v2'])))
+  validateLocalFamily(upgrade(JSON.parse(entries['kapiliget.family.v2'])))
  }
  if(entries['kapiliget.prototype.v1']!==undefined){
   validateAndRepairFamily(migrate(JSON.parse(entries['kapiliget.prototype.v1'])))
@@ -1152,7 +1158,7 @@ function backupPanel(){
  b.onclick=()=>{
   if(Date.now()>=adultUntil)return exitModal();b.disabled=true;
   try{
-   const bytes=exportLocalStorage(localStorage);if(!b.isConnected||Date.now()>=adultUntil)return;
+   const bytes=gameStore.exportBackup();if(!b.isConnected||Date.now()>=adultUntil)return;
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
    a.download='Kapi-liget-'+day+'.json';document.body.append(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(a.href),60000);note.textContent='Elindult a mentés letöltése. A fájlt bizalmasan tárold.'
@@ -1175,11 +1181,11 @@ function restorePick(){
    try{
     if(file.size>STORAGE_LIMIT)throw Error();
     const bytes=new Uint8Array(await file.arrayBuffer());
-    const entries=isLegacyBackup(bytes)?legacyStorage(await importLegacyFamily(bytes,new FormData(form).get('key')),localStorage,data):importLocalStorage(bytes);
+    const entries=await gameStore.prepareRestore(bytes,new FormData(form).get('key'),data);
     if(!form.isConnected)return;
     const state=entries[FAMILY_KEY]?JSON.parse(entries[FAMILY_KEY]):null;
     gate('A fájl '+(state?state.profiles.length+' profilt és '+state.custom.length+' saját ételt tartalmaz. ':'')+'A művelet lecseréli a Kapi-liget helyi adatait és PIN-beállítását.','Visszaállítom',()=>{
-     try{restoreLocalStorage(localStorage,entries);location.reload()}
+     try{gameStore.restore(entries);location.reload()}
      catch(e){adultHome();warn('A visszaállítás nem sikerült. A korábbi adatok helyreállítását ellenőrizd.');console.error(e.name)}
     })
    }catch{form.querySelector('.error').textContent='Hibás vagy nem támogatott mentésfájl. A helyi játékállás változatlan.'}
@@ -1188,6 +1194,57 @@ function restorePick(){
  };
  picker.click()
 }
+
+
+// storage.js
+// Csak a helyi játék. A tárhely elérése is dobhat hibát, ezért csak műveletkor kérjük el.
+const KEY=FAMILY_KEY,V2='kapiliget.family.v2',PREV='kapiliget.prototype.v1',ONBOARD='kapiliget.guide.v4';
+function localGameStore(getStorage){
+ return {
+  load(){
+   const storage=getStorage(),token=storage.getItem(KEY);
+   let state;
+   if(token!==null)state=JSON.parse(token);
+   else{
+    const old=storage.getItem(V2);
+    if(old)state=upgrade(JSON.parse(old));
+    else{
+     const first=storage.getItem(PREV);
+     state=first?migrate(JSON.parse(first)):startState()
+    }
+   }
+   const repaired=validateLocalFamily(state);
+   return {state,token,repaired}
+  },
+  // A token a beolvasott eredeti szöveg. A null még üres, az undefined olvashatatlan tárat jelez.
+  update(state,token,change){
+   if(token===undefined)throw Error('Olvashatatlan mentés');
+   const storage=getStorage();
+   if(storage.getItem(KEY)!==token)return {status:'conflict'};
+   const next=JSON.parse(JSON.stringify(state));
+   if(change(next.profiles[next.who],next)===false)return {status:'cancelled'};
+   if(!validFamily(next))throw Error('Érvénytelen adat');
+   next.rev++;
+   const encoded=JSON.stringify(next);
+   if(storage.getItem(KEY)!==token)return {status:'conflict'};
+   storage.setItem(KEY,encoded);
+   return {status:'saved',state:next,token:encoded}
+  },
+  affectsGame(key){return key===KEY||key===null},
+  guideSeen(){return Boolean(getStorage().getItem(ONBOARD))},
+  finishGuide(){getStorage().setItem(ONBOARD,'seen')},
+  reset(){
+   const storage=getStorage();
+   for(const key of [KEY,V2,PREV,ONBOARD])storage.removeItem(key)
+  },
+  exportBackup(){return exportLocalStorage(getStorage())},
+  async prepareRestore(bytes,code,state){
+   return isLegacyBackup(bytes)?legacyStorage(await importLegacyFamily(bytes,code),getStorage(),state):importLocalStorage(bytes)
+  },
+  restore(entries){restoreLocalStorage(getStorage(),entries)}
+ }
+}
+const gameStore=localGameStore(()=>localStorage);
 
 
 // pixel.js
@@ -1971,7 +2028,6 @@ function actionPicture(a,t){
 
 // app.js
 const $=q=>document.querySelector(q);
-const KEY='kapiliget.family.v3', V2='kapiliget.family.v2', PREV='kapiliget.prototype.v1';
 const modal=$('dialog'),inside=$('#inside');
 let data=startState(),raw=null,day=today(),meal=clock().meal,entryMeal=meal,entryDay=day,tab='home',toastTimer,animId,reading=false,viewDay=day,mealGrant=null;
 let query='',group='',sort='gyakori',category=0,editId='',pageLimit=18;
@@ -2055,32 +2111,18 @@ modal.addEventListener('click',e=>{
  if(backdropDown&&outside)dismissModal();backdropDown=false
 });
 function read(){
- let repaired=false;
- try{
-  raw=localStorage.getItem(KEY);
-  if(raw!==null)data=JSON.parse(raw);
-  else if(localStorage.getItem(V2)){data=upgrade(JSON.parse(localStorage.getItem(V2)))}
-  else{
-   const prev=localStorage.getItem(PREV);
-   if(prev){data=migrate(JSON.parse(prev))}
-  }
-  repaired=validateAndRepairFamily(data);
-  if(data.ver!==3||!Array.isArray(data.profiles)||!Array.isArray(data.custom)||!Number.isInteger(data.rev)||data.profiles.length&&!me())throw Error();
-  if(data.pin&&(data.pin.salt?.length!==16||data.pin.check?.length!==32))throw Error();
-  for(let p of data.profiles){
-   if(!Array.isArray(p.wear)||!p.wear.every((v,i)=>v===null||shop[v]?.group===i)||!p.entries.every(e=>/^[a-z0-9-]+$/.test(e.id)&&/^\d{4}-\d{2}-\d{2}$/.test(e.day))||!icons.includes(p.icon)||!p.credit||!p.learned||!Array.isArray(p.owned))throw Error()
-  }
- }catch(e){raw=undefined;data=startState();warn('A mentés nem olvasható. A program nem írja felül. Ellenőrizd a böngésző tárhelyét.');return}
- if(repaired)save(()=>true)
+ let loaded;
+ try{loaded=gameStore.load()}
+ catch(e){raw=undefined;data=startState();warn('A mentés nem olvasható. A program nem írja felül. Ellenőrizd a böngésző tárhelyét.');return}
+ data=loaded.state;raw=loaded.token;
+ if(loaded.repaired)save(()=>true)
 }
 function save(change){
  try{
-  if(raw===undefined)throw Error();
-  if(localStorage.getItem(KEY)!==raw){exitModal();warn('Egy másik ablakban változott a mentés. Töltsd újra az oldalt!');return false}
-  const copy=JSON.parse(JSON.stringify(data));
-  if(change(copy.profiles[copy.who],copy)===false)return false;
-  if(!validFamily(copy))throw Error('Érvénytelen adat');copy.rev++;const next=JSON.stringify(copy);
-  localStorage.setItem(KEY,next);raw=next;data=copy;return true;
+  const result=gameStore.update(data,raw,change);
+  if(result.status==='conflict'){exitModal();warn('Egy másik ablakban változott a mentés. Töltsd újra az oldalt!');return false}
+  if(result.status!=='saved')return false;
+  data=result.state;raw=result.token;return true;
  }catch(e){warn('Nem sikerült menteni. A korábbi állás megmaradt.');if(modal.open)exitModal();return false}
 }
 function move(where,reset=true){
@@ -2574,7 +2616,7 @@ function confirmResetWord(){
   const form=ev.currentTarget,input=form.elements.confirm,error=form.querySelector('.error');
   if(input.value!=='TÖRLÉS'){error.textContent='A törléshez írd be pontosan: TÖRLÉS';input.focus();return}
   try{
-   for(const key of [KEY,V2,PREV,ONBOARD])localStorage.removeItem(key);
+   gameStore.reset();
    location.reload()
   }catch(e){error.textContent='Nem sikerült törölni az adatokat. A böngésző tárhelye nem változott teljesen.'}
  }
@@ -2711,7 +2753,7 @@ function customDialog(id,returnToPortion=null){
 
 // guide.js
 // A bemutató helyi beállítás. Nem része a családi játékállásnak.
-const ONBOARD='kapiliget.guide.v4',tour=$('#tour'),toast=$('#toast');
+const tour=$('#tour'),toast=$('#toast');
 let stepNo=0,tourSteps=[],firstTour=false;
 function dismissNotice(){
  clearTimeout(toastTimer);toast.replaceChildren()
@@ -2748,7 +2790,7 @@ function howItWorks(){
 }
 function firstVisit(){
  if(!me()||raw===undefined)return;
- try{if(localStorage.getItem(ONBOARD))return}catch{return}
+ try{if(gameStore.guideSeen())return}catch{return}
  beginTour(true)
 }
 function beginTour(first=false){
@@ -2819,7 +2861,7 @@ function finishTour(completed=true){
  tour.close();document.documentElement.classList.remove('touring');window.speechSynthesis?.cancel();
  window.scrollTo(0,0);
  if(!completed)return;
- try{localStorage.setItem(ONBOARD,'seen')}catch{}
+ try{gameStore.finishGuide()}catch{}
  if(firstTour){msg('Részletes kézikönyv','book',14500,true);scheduleInstallNotice(14800)}
  else{msg('Indulhat a tanulás!','star');scheduleInstallNotice(5300)}
 }
@@ -3091,7 +3133,7 @@ function active(){if(adultUntil&&Date.now()<adultUntil)adultUntil=Date.now()+120
 document.addEventListener('input',active);
 document.addEventListener('pointerdown',active);
 window.addEventListener('storage',e=>{
- if(e.key===KEY||!e.key){navTaps=null;if(tour.open)finishTour(false);exitModal();read();move('home');msg('Másik ablakból frissítve.')}
+ if(gameStore.affectsGame(e.key)){navTaps=null;if(tour.open)finishTour(false);exitModal();read();move('home');msg('Másik ablakból frissítve.')}
 });
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){navTaps=null;exitModal();window.speechSynthesis?.cancel()}

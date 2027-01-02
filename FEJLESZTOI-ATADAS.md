@@ -25,3 +25,22 @@ Node.js legalább 22 szükséges; npm-csomagfüggőség nincs. `npm run check`: 
 A README Android-fejezete írja le a Google Play rendszerképes emulátor és Chrome előkészítését, a helyi `npm start` mellett futtatott `npm run test:android -- local`, majd telepítés után az `npm run test:android -- pages` parancsot. Mindkét futás ellenőrzi a játék verzióját induláskor és a service workerrel végzett újratöltés után, valamint a megnyitott admin verzióját. Eltérés esetén ellenőrizd az éles fájlokat és a Pages-telepítést. Készüljön képernyőkép; a telepített PWA-t a megfelelő `--standalone` futással külön ellenőrizd. A képeket ne commitold. Külön jelentsd, ha bármely ellenőrzés nem sikerült vagy kimaradt.
 
 Kiadáskor a generált `docs/` állományokkal együtt ellenőrizd a diffet és a távoli főágat; csak a megfelelő, nem felülíró frissítést publikáld. A GitHub Pages a `main` ág `/docs` mappájából épül. Várd meg a telepítés befejezését, és ellenőrizd az éles játékot, admint és service workert. A korábbi telepített ikon Androidon késve frissülhet, iOS-en újra hozzá kell adni; előtte mentés szükséges. Részletek: README.
+
+## Családi liget • 0–1. szakasz • fejlesztési ág
+
+**Kiindulás** a 0.1.1 kiadás (`3ddb297`). A `fejlesztes/tarolas-01` ág külön munkafában készült. A játék továbbra is csak helyben ment. A csomagverzió az alapkiadásé marad a következő kiadásig. Az éles játék a [korábbi Pages-címen](https://szolzol.github.io/Kapi-liget/) marad. A fejlesztői előnézet üres böngészőprofilban vagy elkülönített tesztemulátoron használható. Valódi mentést ne másolj ide.
+
+### 0. szakasz • határok
+
+- A helyi build üzemeltetése a meglévő projektben marad, költségkeret 0 Ft. Külső fiók, adatbázis, szolgáltatói kulcs és adattovábbítás nincs. A fejlesztési próbák csak szintetikus adatokat használnak.
+- Az első online próba javasolt helye [Frankfurt](https://supabase.com/docs/guides/platform/regions). Az ellenőrzött [Supabase Free keret](https://supabase.com/pricing) 500 MB adatbázis és 5 GB kimenő forgalom. Egy hét inaktivitás után szünetelhet. Induláskor újra ellenőrizni kell a feltételeket. Szünet esetén a projekt kezelője kezdeményezi a folytatást, majd ellenőrzi a visszaolvasást. A helyi játék ettől független. Visszaállítási próba és külön mentés kell a felhős indulás előtt.
+- A következő szakasz előtt kijelölendő a felhő üzemeltetője, az első engedélyezett szülő és az elkülönített webcím. Az indulás csak előre kijelölt Google-fiókkal, később meghívással történhet. Az első látogató nem szerezhet kezelői jogot. A régi webcímen a helyi export marad az átviteli út. Új címen nincs automatikus átvétel.
+- Gyerekadat előtt tisztázandó az adatkezelő, célok, jogalap, őrzés, törlés és szülői ellenőrzés. A szülőnek külön meg kell mutatni, milyen étkezési és tanulási jelzéseket lát a vendég. Az új tájékoztatást a meglévő bemutató jelölése nem helyettesíti. Az online fejlesztés külön feladat.
+
+### 1. szakasz • helyi tároló
+
+A `dev/storage.js` a játék egyetlen közvetlen localStorage-kapcsolata. A `localGameStore` csak műveletkor kér tárhelyet. A teszt memóriabeli helyettesítőt adhat át. A `load` prioritása v3, v2, prototípus, üres kezdőállás. Sérült v3-nál leáll, nem lép vissza régebbi adatra. Az `update` másolaton dolgozik, a hívó csak sikeres íráskor veheti át az új állapotot. Eltérő eredeti értéknél ütközést jelez. Ez nem garantál többablakos atomikus írást. A jövőbeli szervernek külön műveletekkel és verzióellenőrzéssel kell megoldania a párhuzamos frissítést.
+
+A `dev/backup.js` végzi a fájlformátum kezelését és az ellenőrzést. A helyi v3 állás és a v1 export változatlan. Az import előnézete a betöltéskor ellenőrzött revíziót és PIN-adathosszt is vizsgálja. Az admin külön marad. Sikertelen importnál ellenőrizd az eredeti kulcsokat, tárhelyhibánál a visszaállítás is meghiúsulhat. Helyreállítás előtt mindig őrizd meg az eredeti mentést.
+
+Próbák: `npm test`, `npm run build`, `npm run check`, majd a README helyi Android Chrome és telepített PWA lépései. Külön ellenőrizendő a hálózat nélküli mentés, sérült adat írásvédelme, eltérő ablakok, visszaállítási hiba és más alkalmazások kulcsainak érintetlensége.

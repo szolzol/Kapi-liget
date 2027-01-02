@@ -64,12 +64,18 @@ function exportLocalStorage(storage){
  const payload={format:STORAGE_FORMAT,version:1,entries:appStorage(storage)};
  return new TextEncoder().encode(JSON.stringify(payload))
 }
+// Az importált állást a következő indításkor is be kell tudni olvasni.
+function validateLocalFamily(state){
+ const repaired=validateAndRepairFamily(state);
+ if(!Number.isInteger(state.rev)||state.pin&&(state.pin.salt?.length!==16||state.pin.check?.length!==32))throw Error('Hibás mentés');
+ return repaired
+}
 function validateSavedState(entries){
  if(entries[FAMILY_KEY]!==undefined){
-  const d=JSON.parse(entries[FAMILY_KEY]);if(validateAndRepairFamily(d))entries[FAMILY_KEY]=JSON.stringify(d)
+  const d=JSON.parse(entries[FAMILY_KEY]);if(validateLocalFamily(d))entries[FAMILY_KEY]=JSON.stringify(d)
  }
  if(entries['kapiliget.family.v2']!==undefined){
-  validateAndRepairFamily(upgrade(JSON.parse(entries['kapiliget.family.v2'])))
+  validateLocalFamily(upgrade(JSON.parse(entries['kapiliget.family.v2'])))
  }
  if(entries['kapiliget.prototype.v1']!==undefined){
   validateAndRepairFamily(migrate(JSON.parse(entries['kapiliget.prototype.v1'])))
@@ -127,7 +133,7 @@ function backupPanel(){
  b.onclick=()=>{
   if(Date.now()>=adultUntil)return exitModal();b.disabled=true;
   try{
-   const bytes=exportLocalStorage(localStorage);if(!b.isConnected||Date.now()>=adultUntil)return;
+   const bytes=gameStore.exportBackup();if(!b.isConnected||Date.now()>=adultUntil)return;
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
    a.download='Kapi-liget-'+day+'.json';document.body.append(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(a.href),60000);note.textContent='Elindult a mentés letöltése. A fájlt bizalmasan tárold.'
@@ -150,11 +156,11 @@ function restorePick(){
    try{
     if(file.size>STORAGE_LIMIT)throw Error();
     const bytes=new Uint8Array(await file.arrayBuffer());
-    const entries=isLegacyBackup(bytes)?legacyStorage(await importLegacyFamily(bytes,new FormData(form).get('key')),localStorage,data):importLocalStorage(bytes);
+    const entries=await gameStore.prepareRestore(bytes,new FormData(form).get('key'),data);
     if(!form.isConnected)return;
     const state=entries[FAMILY_KEY]?JSON.parse(entries[FAMILY_KEY]):null;
     gate('A fájl '+(state?state.profiles.length+' profilt és '+state.custom.length+' saját ételt tartalmaz. ':'')+'A művelet lecseréli a Kapi-liget helyi adatait és PIN-beállítását.','Visszaállítom',()=>{
-     try{restoreLocalStorage(localStorage,entries);location.reload()}
+     try{gameStore.restore(entries);location.reload()}
      catch(e){adultHome();warn('A visszaállítás nem sikerült. A korábbi adatok helyreállítását ellenőrizd.');console.error(e.name)}
     })
    }catch{form.querySelector('.error').textContent='Hibás vagy nem támogatott mentésfájl. A helyi játékállás változatlan.'}

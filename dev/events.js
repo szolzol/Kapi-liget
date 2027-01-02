@@ -150,7 +150,7 @@ function active(){if(adultUntil&&Date.now()<adultUntil)adultUntil=Date.now()+120
 document.addEventListener('input',active);
 document.addEventListener('pointerdown',active);
 window.addEventListener('storage',e=>{
- if(e.key===KEY||!e.key){navTaps=null;if(tour.open)finishTour(false);exitModal();read();move('home');msg('Másik ablakból frissítve.')}
+ if(gameStore.affectsGame(e.key)){navTaps=null;if(tour.open)finishTour(false);exitModal();read();move('home');msg('Másik ablakból frissítve.')}
 });
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){navTaps=null;exitModal();window.speechSynthesis?.cancel()}

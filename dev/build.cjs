@@ -7,7 +7,7 @@ const data=JSON.parse(src('foods.json'));
 const css=src('base.css')+src('styles.css')+src('first.css');
 const catalog='const FOODS='+JSON.stringify(data).replaceAll('<','\\u003c')+';\n';
 const modules=names=>names.map(mod=>'\n// '+mod+'.js\n'+src(mod+'.js')).join('\n');
-const script=catalog+modules(['icons','pin','rules','backup','pixel','wardrobe','actor','foodart','feedback','app','journey','diary','parent','pantry','guide','install','voice','events']);
+const script=catalog+modules(['icons','pin','rules','backup','storage','pixel','wardrobe','actor','foodart','feedback','app','journey','diary','parent','pantry','guide','install','voice','events']);
 const parts={VERSION:version,OFL:src('Nunito-OFL.txt').replaceAll('--','‐‐'),CODE:script,STYLE:css,FONT:src('font.woff','base64'),BG:src('liget.webp','base64'),SCENES:src('scenes.webp','base64')};
 const html=src('index.tpl').replace(/__(STYLE|CODE|OFL|VERSION)__/g,(_,k)=>parts[k]).replace(/__(FONT|BG|SCENES)__/g,(_,k)=>parts[k]);
 new Function(html.split('<script>')[1].split('</script>')[0]);

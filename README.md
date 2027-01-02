@@ -186,6 +186,8 @@ A kérések csak az adott böngésző `kapiliget-admin.*` helyi tárhelyén vann
 
 ## Fejlesztés
 
+A Családi liget 0–1. szakaszában a játék helyi mentése külön modulba került. A régi játékállások helyben maradnak. Nem kell fiók vagy költöztetés. A felhős tárhely még nincs bekapcsolva. [Fejlesztési határok és mentési próbák](FEJLESZTOI-ATADAS.md).
+
 Node.js 22 vagy frissebb szükséges a fejlesztői parancsokhoz. Nincs telepítendő npm-függőség. A kész HTML megnyitásához Node.js sem kell. A Codex és más fejlesztői ügynökök először a gyökérben lévő [AGENTS.md](AGENTS.md) szabályait és a [fejlesztői átadást](FEJLESZTOI-ATADAS.md) olvassák el. A kiadási verzió forrása a `package.json`; a build ezt mindkét HTML `application-version` metaadatába beírja. A verzió nem mentési sémaszám.
 
 1. Csomagold ki a projektet, majd a **File → Open Folder** menüvel nyisd meg a `package.json` mappáját.
@@ -216,7 +218,8 @@ Az Android Studio **SDK Manager** alatt telepítsd a Platform-Tools és Android 
 | dev/rules.js | Katalógusok, profilok, napok, jutalmak, életkor, számítások |
 | dev/foods.json | Beépített ételek azonosítóval és számítási adatokkal |
 | dev/diary.js | Kereső, adag, napló, szülői útmutató és forráshivatkozások |
-| dev/app.js, dev/events.js, dev/journey.js | Állapot, nézetek, események, mentés |
+| dev/app.js, dev/events.js, dev/journey.js | Állapot, nézetek, események |
+| dev/storage.js | Helyi mentés, ütközésjelzés, útmutató, alaphelyzet, mentésfájlok beolvasása és kiírása |
 | dev/parent.js, dev/pantry.js, dev/pin.js, dev/backup.js | Szülői műveletek, PIN, hordozható mentés és adatséma |
 | dev/pixel.js, dev/actor.js, dev/icons.js, dev/wardrobe.js | Rajzolás, ruhatár, sportok és ovis jelek |
 | dev/index.tpl, dev/base.css, dev/styles.css | HTML-keret és mobilos stílus |

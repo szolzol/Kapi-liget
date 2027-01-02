@@ -1,5 +1,4 @@
 const $=q=>document.querySelector(q);
-const KEY='kapiliget.family.v3', V2='kapiliget.family.v2', PREV='kapiliget.prototype.v1';
 const modal=$('dialog'),inside=$('#inside');
 let data=startState(),raw=null,day=today(),meal=clock().meal,entryMeal=meal,entryDay=day,tab='home',toastTimer,animId,reading=false,viewDay=day,mealGrant=null;
 let query='',group='',sort='gyakori',category=0,editId='',pageLimit=18;
@@ -83,32 +82,18 @@ modal.addEventListener('click',e=>{
  if(backdropDown&&outside)dismissModal();backdropDown=false
 });
 function read(){
- let repaired=false;
- try{
-  raw=localStorage.getItem(KEY);
-  if(raw!==null)data=JSON.parse(raw);
-  else if(localStorage.getItem(V2)){data=upgrade(JSON.parse(localStorage.getItem(V2)))}
-  else{
-   const prev=localStorage.getItem(PREV);
-   if(prev){data=migrate(JSON.parse(prev))}
-  }
-  repaired=validateAndRepairFamily(data);
-  if(data.ver!==3||!Array.isArray(data.profiles)||!Array.isArray(data.custom)||!Number.isInteger(data.rev)||data.profiles.length&&!me())throw Error();
-  if(data.pin&&(data.pin.salt?.length!==16||data.pin.check?.length!==32))throw Error();
-  for(let p of data.profiles){
-   if(!Array.isArray(p.wear)||!p.wear.every((v,i)=>v===null||shop[v]?.group===i)||!p.entries.every(e=>/^[a-z0-9-]+$/.test(e.id)&&/^\d{4}-\d{2}-\d{2}$/.test(e.day))||!icons.includes(p.icon)||!p.credit||!p.learned||!Array.isArray(p.owned))throw Error()
-  }
- }catch(e){raw=undefined;data=startState();warn('A mentés nem olvasható. A program nem írja felül. Ellenőrizd a böngésző tárhelyét.');return}
- if(repaired)save(()=>true)
+ let loaded;
+ try{loaded=gameStore.load()}
+ catch(e){raw=undefined;data=startState();warn('A mentés nem olvasható. A program nem írja felül. Ellenőrizd a böngésző tárhelyét.');return}
+ data=loaded.state;raw=loaded.token;
+ if(loaded.repaired)save(()=>true)
 }
 function save(change){
  try{
-  if(raw===undefined)throw Error();
-  if(localStorage.getItem(KEY)!==raw){exitModal();warn('Egy másik ablakban változott a mentés. Töltsd újra az oldalt!');return false}
-  const copy=JSON.parse(JSON.stringify(data));
-  if(change(copy.profiles[copy.who],copy)===false)return false;
-  if(!validFamily(copy))throw Error('Érvénytelen adat');copy.rev++;const next=JSON.stringify(copy);
-  localStorage.setItem(KEY,next);raw=next;data=copy;return true;
+  const result=gameStore.update(data,raw,change);
+  if(result.status==='conflict'){exitModal();warn('Egy másik ablakban változott a mentés. Töltsd újra az oldalt!');return false}
+  if(result.status!=='saved')return false;
+  data=result.state;raw=result.token;return true;
  }catch(e){warn('Nem sikerült menteni. A korábbi állás megmaradt.');if(modal.open)exitModal();return false}
 }
 function move(where,reset=true){

@@ -2,8 +2,8 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const vm=require('node:vm'),pwaIcon=require('../dev/pwa-icon.cjs');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
-const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
- ';return {FOODS,kinds,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene,categories,legacyGroups,thinkState,thinkFoods,validateAndRepairFamily,furs,furTitles,coats,furWait}')();
+const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','storage','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
+ ';return {localGameStore,FOODS,kinds,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene,categories,legacyGroups,thinkState,thinkFoods,validateAndRepairFamily,furs,furTitles,coats,furWait}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const adminCatalog=require('../dev/admin-catalog.cjs')();
 const admin=Function('ADMIN_CATALOG','FOODS',src('admin-model.js')+';return {adminIssueBlocks,adminBlock,adminSubmission,adminUnsent,validAdminSent,adminStatusOf,validAdminStatus,adminStates,adminKinds,adminStorage,adminChanges,adminLines,adminText,adminIssueUrl,adminSearch,parseAdminField,validAdminRequest}')(adminCatalog,JSON.parse(src('foods.json')));
@@ -949,12 +949,12 @@ test('Kiadási sablon és első indítás, nincs állandó migrációs sáv vagy
  assert.doesNotMatch(src('app.js'),/Átvettük a korábbi|Így nézek ki/);
  assert.match(src('app.js'),/Tavacska/);
  assert.match(src('events.js'),/firstVisit\(\)/);
- assert.match(src('guide.js'),/localStorage.getItem\(ONBOARD\)/);
+ assert.match(src('guide.js'),/gameStore\.guideSeen\(\)/);
  assert.match(src('guide.js'),/setTimeout\(dismissNotice,ms\)/);
  assert.match(src('journey.js'),/preview\(p,true,id,true\)/);
  assert.match(src('parent.js'),/Jelem/);assert.match(src('parent.js'),/name="year"/);
  assert.doesNotMatch(src('parent.js'),/name="month"|name="date"|Ovis jel/);
- assert.match(src('parent.js'),/resetStep2/);assert.match(src('parent.js'),/ONBOARD/);assert.match(src('diary.js'),/Tényleg megettem!/);
+ assert.match(src('parent.js'),/resetStep2/);assert.match(src('parent.js'),/gameStore\.reset\(\)/);assert.match(src('diary.js'),/Tényleg megettem!/);
  assert.match(src('guide.js'),/legfeljebb 5 perc/);assert.doesNotMatch(src('guide.js'),/következő napszakváltásig|Mai tanulás|Mai kaland|Gitározás 9 energia/)
  assert.doesNotMatch(src('journey.js'),/Már kaptál 3 csillagot/)
  const adult=src('parent.js').split('function adultHome(){')[1].split('function timeText')[0];
@@ -966,7 +966,7 @@ test('Kiadási sablon és első indítás, nincs állandó migrációs sáv vagy
  assert.match(src('journey.js'),/sunCount/);assert.match(src('guide.js'),/beam\.style\.pointerEvents=interactive\?'auto':'none'/);
  assert.match(src('guide.js'),/state\(\)\.awake,'',true/);
  assert.doesNotMatch(src('backup.js'),/savedkey|makeKey|Visszaállítási kulcs/);
- assert.match(src('backup.js'),/exportLocalStorage\(localStorage\)/);assert.match(src('backup.js'),/restoreLocalStorage\(localStorage,entries\)/)
+ assert.match(src('backup.js'),/gameStore\.exportBackup\(\)/);assert.match(src('backup.js'),/gameStore\.restore\(entries\)/)
 });
 test('Letisztult címkék, ceruzás szerkesztés és szürke előnézetek',()=>{
  assert.doesNotMatch(src('journey.js'),/btn\('colors'/);
@@ -1277,4 +1277,82 @@ test('#3: nyolc bundaszín, a szín 24 óránként egyszer változhat',()=>{
  assert.match(parent,/if\(furChanged&&furWait\(existing\)>0\)\{error\.textContent='A szőrszín legközelebb '/);
  assert.match(parent,/furChanged\?\{furAt:Date\.now\(\)\}:\{\}/);
  assert.doesNotMatch(parent,/petOnly[^\n]*furWait/,'a korlát a szülői szerkesztőre is vonatkozik');
+});
+
+test('A v1, v2 és többprofilos v3 mentés egy közös archívumban is visszaállítható',()=>{
+ const d=startState();
+ d.profiles.push(profile('Próba','Minta','flower'));d.who=1;
+ d.pin={salt:Array(16).fill(3),check:Array(32).fill(4)};
+ d.requireApproval=false;d.soundEnabled=false;d.rev=8;
+ const food={id:'u1',name:'Mintafogás',src:'family',ico:'c544',group:'Házi receptek',unit:'adag',size:50,base:'g',k:99,pr:null,fv:0,reward:true};
+ d.custom.push(food);
+ d.profiles[1].entries.push({id:'minta',day:D,meal:1,approved:true,noReward:false,food:food.id,amount:1,mode:'count',snapshot:{...food,k:75}});
+ const v2=startState();v2.ver=2;v2.profiles[0].wear.splice(-3);
+ const entries={'kapiliget.prototype.v1':JSON.stringify({who:0,profiles:[{entries:[],best:0,learned:{}}]}),
+  'kapiliget.family.v2':JSON.stringify(v2),'kapiliget.family.v3':JSON.stringify(d),'kapiliget.guide.v4':'seen'};
+ const source=new MemoryStorage({...entries,'kapiliget-admin.requests.v1':'private'});
+ const target=new MemoryStorage({'kapiliget-admin.requests.v1':'keep',other:'keep'});
+ const imported=lib.importLocalStorage(lib.exportLocalStorage(source));
+ assert.deepEqual(imported,entries);lib.restoreLocalStorage(target,imported);
+ assert.deepEqual(Object.fromEntries(target.values),{...entries,'kapiliget-admin.requests.v1':'keep',other:'keep'})
+});
+test('Sikertelen visszaállítás után minden korábbi kulcs és érték megmarad',()=>{
+ const initial={'kapiliget.family.v3':JSON.stringify(startState()),'kapiliget.guide.v4':'seen','kapiliget-admin.pin.v1':'keep',other:'keep'};
+ const target=new MemoryStorage(initial);
+ target.setItem=function(k,v){
+  if(k==='kapiliget.extra')throw Error('Megtelt');
+  MemoryStorage.prototype.setItem.call(this,k,v)
+ };
+ assert.throws(()=>lib.restoreLocalStorage(target,{'kapiliget.guide.v4':'new','kapiliget.extra':'test'}),/Megtelt/);
+ assert.deepEqual(Object.fromEntries(target.values),initial)
+});
+
+test('A helyi tároló a legújabb mentést választja és az első íráskor v3-at ment',()=>{
+ const first=JSON.stringify({who:0,profiles:[{entries:[],best:0,learned:{}}]});
+ const memory=new MemoryStorage({'kapiliget.prototype.v1':first}),store=lib.localGameStore(()=>memory);
+ assert.equal(store.load().state.profiles[0].seed,3);
+ const old=startState();old.ver=2;old.profiles[0].wear.splice(-3);old.profiles[0].pet='Minta';
+ memory.setItem('kapiliget.family.v2',JSON.stringify(old));
+ const {state,token}=store.load();
+ assert.equal(state.profiles[0].pet,'Minta');assert.equal(token,null);
+ assert.equal(store.update(state,token,p=>{p.pet='Új'}).status,'saved');
+ assert.equal(state.profiles[0].pet,'Minta');
+ assert.equal(store.load().state.profiles[0].pet,'Új');
+ assert.equal(store.load().state.rev,1);
+ assert.equal(memory.getItem('kapiliget.prototype.v1'),first);
+ assert.equal(memory.getItem('kapiliget.family.v2'),JSON.stringify(old))
+});
+test('Megszakított, hibás és ütköző mentés nem ír felül játékállást',()=>{
+ const memory=new MemoryStorage(),store=lib.localGameStore(()=>memory),{state,token}=store.load();
+ assert.equal(store.update(state,token,()=>false).status,'cancelled');
+ assert.throws(()=>store.update(state,token,p=>{p.name=''}));
+ assert.equal(memory.length,0);
+ const saved=store.update(state,token,p=>{p.pet='Próba'});
+ assert.equal(store.update(state,token,()=>true).status,'conflict');
+ memory.setItem=()=>{throw Error('Megtelt')};
+ assert.throws(()=>store.update(saved.state,saved.token,p=>{p.pet='Másik'}),/Megtelt/);
+ assert.equal(saved.state.profiles[0].pet,'Próba');assert.deepEqual(store.load().state,saved.state);
+ assert.throws(()=>lib.localGameStore(()=>{throw Error('Tiltott')}).load(),/Tiltott/)
+});
+test('Hibás v3 esetén nincs visszalépés régebbi adatra, hibás PIN és rev importja írás előtt megáll',async()=>{
+ const key='kapiliget.family.v3',memory=new MemoryStorage({[key]:'{','kapiliget.family.v2':JSON.stringify(startState())});
+ const store=lib.localGameStore(()=>memory);
+ assert.throws(()=>store.load());assert.throws(()=>store.update(startState(),undefined,()=>true));
+ for(const bad of [{pin:{salt:[],check:[]}},{rev:'hibás'}]){
+  const bytes=lib.exportLocalStorage(new MemoryStorage({[key]:JSON.stringify({...startState(),...bad})}));
+  await assert.rejects(store.prepareRestore(bytes,null,startState()))
+ }
+ assert.equal(memory.getItem(key),'{')
+});
+test('Útmutató, mentés, alaphelyzet és visszatöltés az admin és idegen kulcsok nélkül',async()=>{
+ const keep={'kapiliget-admin.requests.v1':'keep',other:'keep'};
+ const memory=new MemoryStorage(keep),store=lib.localGameStore(()=>memory);
+ assert.equal(store.guideSeen(),false);store.finishGuide();
+ store.update(startState(),null,p=>{p.pet='Próba'});
+ const bytes=store.exportBackup();store.reset();
+ assert.deepEqual(Object.fromEntries(memory.values),keep);
+ store.restore(await store.prepareRestore(bytes,null,startState()));
+ assert.equal(store.guideSeen(),true);assert.equal(store.load().state.profiles[0].pet,'Próba');
+ assert.equal(store.affectsGame('kapiliget-admin.requests.v1'),false);
+ assert.equal(store.affectsGame(null),true);assert.equal(store.affectsGame('kapiliget.family.v3'),true)
 });

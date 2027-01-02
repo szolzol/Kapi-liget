@@ -83,7 +83,7 @@ function confirmResetWord(){
   const form=ev.currentTarget,input=form.elements.confirm,error=form.querySelector('.error');
   if(input.value!=='TÖRLÉS'){error.textContent='A törléshez írd be pontosan: TÖRLÉS';input.focus();return}
   try{
-   for(const key of [KEY,V2,PREV,ONBOARD])localStorage.removeItem(key);
+   gameStore.reset();
    location.reload()
   }catch(e){error.textContent='Nem sikerült törölni az adatokat. A böngésző tárhelye nem változott teljesen.'}
  }
