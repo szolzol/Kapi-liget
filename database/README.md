@@ -1,13 +1,14 @@
-# Családi liget • 2. szakasz
+# Családi liget • 2–3. szakasz
 
-Elkülönített tesztprojekt Frankfurtban, a létrehozáskor visszaigazolt díj 0 USD/hó. A játék még kizárólag helyi mentést használ. A kliens nem kapott hálózati kódot, címet vagy kulcsot. A tesztprojektbe valódi adat nem kerülhet.
+Elkülönített tesztprojekt Frankfurtban, a létrehozáskor visszaigazolt díj 0 USD/hó. A játék még kizárólag helyi mentést használ. Csak a jóváhagyott szülői tesztfiók használható. Gyerekadat nem kerülhet ide.
 
 ## Telepített adatmodell
 
 1. `01-family.sql` – `20270102144824_kapi_family_access_v1`. A privát `kapi` séma táblái és az olvasási jogosultságok.
 2. `02-sharing.sql` – `20270102144927_kapi_sharing_guard`. A megosztó gondviselő ellenőrzése és keresési indexek.
+3. `03-notice.sql` – a telepített `parent_notice_pilot` migráció. A `kapi.test_parents` listát csak az üzemeltető írja. A `public.parent_notice` RPC ellenőrzi a Google-szolgáltatót, az igazolt Google-címet és a pilot-1 verziót. A döntéshez az azonosítót és az időt a szerver adja. Az elfogadás és a visszavonás nem hoz létre eszközt, tagságot vagy megosztást. A lista a játékhoz való hozzáférést korlátozza. A Supabase Auth ettől függetlenül rögzíthet bejelentkezést. A `notice-test.sql` kizárólag üres játékadatbázisban futtatható, a próbát visszagörgeti.
 
-Mindkét migráció telepítve van a tesztprojekten. Csak új üres tesztadatbázison futtasd őket sorrendben. A `kapi` sémát ne add a Data API által közzétett sémákhoz. Minden táblán aktív a soronkénti védelem. A kliens csak a három olvasási nézeten keresztül kap adatot. A további kilenc tábla szándékosan nem kapott kliensházirendet. Az ellenőrzés információs jelzései erre és üres adatbázison még nem használt indexekre vonatkoznak.
+Mindhárom migráció telepítve van a tesztprojekten. Csak új üres tesztadatbázison futtasd őket sorrendben. A `kapi` sémát ne add a Data API által közzétett sémákhoz. Minden táblán aktív a soronkénti védelem. A játékadatokhoz csak a három olvasási nézeten keresztül lehet hozzáférni. A további tíz tábla szándékosan nem kapott kliensházirendet. Az ellenőrzés információs jelzései erre és üres adatbázison még nem használt indexekre vonatkoznak.
 
 ## Közös olvasási felület a webhez és a későbbi mobilappokhoz
 

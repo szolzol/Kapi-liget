@@ -1,4 +1,4 @@
-const CACHE_NAME='kapiliget-shell-1c521827fb4721fe';
+const CACHE_NAME='kapiliget-shell-d95dab1905b4b526';
 const APP_SHELL=[
  './',
  './index.html',
@@ -29,6 +29,7 @@ self.addEventListener('fetch',event=>{
  const request=event.request;
  if(request.method!=='GET')return;
  const url=new URL(request.url),scope=new URL(self.registration.scope);
+ if(['code','error','invite','token'].some(k=>url.searchParams.has(k)))return;
  if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
  const relative=url.pathname.slice(scope.pathname.length);
  if(relative==='admin'||relative.startsWith('admin/'))return;

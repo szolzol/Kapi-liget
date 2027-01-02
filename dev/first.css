@@ -176,3 +176,21 @@ dialog.pantryDialog #close{position:sticky;float:right;top:0;right:0;z-index:3;m
 .navLabel{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .treasureBalance{display:inline-flex;align-items:center;gap:4px;flex:none;border:2px solid var(--ink);border-radius:14px;padding:3px 8px;background:#ffed9d;font-weight:900;font-size:1.15rem}
 .night-mode .treasureBalance{background:#383957;color:var(--ink)}
+main[hidden],#welcome[hidden]{display:none}
+#welcome{width:min(100vw,470px);height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain;background:var(--paper);line-height:1.45;overflow-wrap:anywhere}
+#welcome h1{display:flex;align-items:center;gap:10px;font-size:1.16rem;line-height:1.25;position:sticky;top:0;z-index:2;margin:0;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;background:var(--yellow);border-bottom:var(--edge);outline:none}
+.welcomeBody{padding:16px 18px calc(22px + env(safe-area-inset-bottom))}
+#welcome .action{width:100%;margin:12px 0;padding:10px;min-height:54px}
+#welcome svg{flex:none}
+.hello{display:flex;align-items:center;gap:14px;font-size:1.1rem}
+.hello img{border-radius:24px}
+.visitor{border:var(--edge);padding:14px;border-radius:16px;background:var(--leaf);margin:14px 0}
+#welcome summary,#inside summary{cursor:pointer;padding:14px 0}
+@media(max-height:650px){
+ #welcome h1{padding-block:calc(10px + env(safe-area-inset-top)) 10px}
+ .welcomeBody{padding:10px 14px}
+ .hello{font-size:1rem;gap:10px}
+ .hello img{width:62px;height:62px}
+ .welcomeBody p{margin:8px 0;line-height:1.32}
+ #welcome .action{margin:8px 0;min-height:48px;padding:7px}
+}

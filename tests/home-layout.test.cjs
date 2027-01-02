@@ -9,6 +9,7 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
  const html=fs.readFileSync(path.join(__dirname,'..','docs','index.html'));
  const server=http.createServer((request,response)=>{
   if(request.url==='/'||request.url.startsWith('/?')){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(html)}
+  else if(request.url==='/icon-192.png')response.end(fs.readFileSync(path.join(__dirname,'..','docs','icon-192.png')));
   else if(request.url==='/outside'){response.writeHead(200,{'Content-Type':'text/html'});response.end('<!doctype html><title>Másik oldal</title>')}
   else if(['/Kapi-liget/admin','/Kapi-liget/admin/'].includes(request.url)){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(fs.readFileSync(path.join(__dirname,'..','docs','admin','index.html')))}
   else if(request.url==='/admin/'){response.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});response.end(fs.readFileSync(path.join(__dirname,'..','docs','admin','index.html')))}
@@ -49,6 +50,15 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   }
   assert.ok(loaded,'Az alkalmazás nem töltődött be');
   if(!liveCheatUrl){
+   for(const width of [320,390,430]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height:width===320?568:844,deviceScaleFactor:1,mobile:true});
+    assert.ok(await evaluate("document.fonts.ready.then(()=>welcome.scrollWidth<=innerWidth&&$('main').hidden)"));
+    if(process.env.KAPI_SCREENSHOTS){
+     const shot=await call('Page.captureScreenshot',{format:'png'});
+     fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'szulo-'+width+'.png'),Buffer.from(shot.data,'base64'))
+    }
+   }
+   await require('./notice.cjs')(evaluate);
    // A külön Chrome-profilban hálózat nélkül is menjen a mentés és a visszaolvasás.
    await call('Network.enable');
    await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});

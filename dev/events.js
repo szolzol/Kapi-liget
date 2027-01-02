@@ -74,6 +74,10 @@ document.addEventListener('click',ev=>{
   case 'who':
    reading=false;window.speechSynthesis?.cancel();
    if(save((p,d)=>{d.who=i})){category=0;move('home')}break;
+  case 'privacy':protectedView(()=>parentInfo(false));break;
+  case 'familyInfo':protectedView(()=>parentInfo(true));break;
+  case 'cloudReview':protectedView(()=>{exitModal();$('main').hidden=true;intro();welcome.querySelector('[data-step="cloud"]').click()});break;
+  case 'withdraw':protectedView(()=>{localStorage.removeItem(noticeKey);location.reload()});break;
   case 'adult':if(b.classList.contains('pin'))startLockTaps(b,ev.timeStamp);gate('Profilok, ételtár és szülői beállítások.','Megnyitás',adultHome);break;
   case 'approval':protectedView(()=>{
    if(save((p,d)=>{d.requireApproval=d.requireApproval===false}))adultHome()
@@ -150,11 +154,13 @@ function active(){if(adultUntil&&Date.now()<adultUntil)adultUntil=Date.now()+120
 document.addEventListener('input',active);
 document.addEventListener('pointerdown',active);
 window.addEventListener('storage',e=>{
+ if((e.key===noticeKey||e.key===null)&&welcome.hidden&&!deviceChoice()){location.reload();return}
+ if(!welcome.hidden){if(gameStore.affectsGame(e.key)){exitModal();endCloud();intro()}return}
  if(gameStore.affectsGame(e.key)){navTaps=null;if(tour.open)finishTour(false);exitModal();read();move('home');msg('Másik ablakból frissítve.')}
 });
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){navTaps=null;exitModal();window.speechSynthesis?.cancel()}
- else if(!refreshDay()){draw();if(tour.open)positionTour()}
+ else if(welcome.hidden&&!refreshDay()){draw();if(tour.open)positionTour()}
 });
 const exitGuardKey='kapiligetExitGuard';
 let exitConfirmed=false;
@@ -169,8 +175,5 @@ window.addEventListener('popstate',event=>{
  else armExitGuard()
 });
 $('#close').innerHTML=icon('cross',24);
-read();
-{const at=currentClock();day=at.day;meal=at.meal;entryMeal=meal;viewDay=day}
-draw();window.speechSynthesis?.getVoices();firstVisit();
-setInterval(()=>{if(adultUntil&&Date.now()>adultUntil)exitModal();refreshDay()},2000);
-
+bootNotice();
+setInterval(()=>{if(adultUntil&&Date.now()>adultUntil)exitModal();if(welcome.hidden)refreshDay()},2000);

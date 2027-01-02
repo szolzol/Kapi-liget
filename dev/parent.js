@@ -35,6 +35,7 @@ function adultHome(){
  adultUntil=Date.now()+120000;
  pop(heading('Szülői sarok')+sub('A lakat két perc tétlenség vagy alkalmazásváltás után visszazár.')+
  (me()?`<div class="stack">${btn('refs',icon('book',26)+'Egészségügyi útmutató','action lav')}${state().pending.length?btn('todo','Várakozó tételek · '+state().pending.length,'action gold'):''}</div>`:'')+
+ btn('privacy',icon('lock',24)+privacyTitle,'action lav')+btn('familyInfo',icon('home',24)+familyTitle,'action lav')+
  btn('guide','Hogyan működik?','action gold')+
  '<h3>Profilok</h3><div class="list">'+data.profiles.map((p,i)=>btn('profile:'+i,icon(p.icon,33)+'<span class="grow">'+esc(p.name)+'<small>'+esc(p.pet)+' · '+(p.year||'Születési év beállítása')+'</small></span>'+icon('pencil',24),'frame')).join('')+'</div>'+
  btn('addProfile','Új profil','action lav')+
@@ -83,7 +84,7 @@ function confirmResetWord(){
   const form=ev.currentTarget,input=form.elements.confirm,error=form.querySelector('.error');
   if(input.value!=='TÖRLÉS'){error.textContent='A törléshez írd be pontosan: TÖRLÉS';input.focus();return}
   try{
-   gameStore.reset();
+   gameStore.reset();localStorage.removeItem(noticeKey);
    location.reload()
   }catch(e){error.textContent='Nem sikerült törölni az adatokat. A böngésző tárhelye nem változott teljesen.'}
  }

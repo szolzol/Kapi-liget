@@ -7,12 +7,15 @@ test('Két háztartás, gyerek, kívülálló, vendég, visszavonás, névtelen 
  try{
   await db.exec(`create role anon; create role authenticated; create schema auth;
     create table auth.users(id uuid primary key);
+    create table auth.identities(user_id uuid,provider text,provider_id text,identity_data jsonb);
     create function auth.jwt() returns jsonb language sql stable as $$
      select current_setting('request.jwt.claims',true)::jsonb $$;
     create function auth.uid() returns uuid language sql stable as $$
      select (auth.jwt()->>'sub')::uuid $$;`);
   await db.exec(read('01-family.sql'));
   await db.exec(read('02-sharing.sql'));
+  await db.exec(read("03-notice.sql"));
+  await db.exec(read("notice-test.sql"));
   await db.exec(read('access.sql'));
   assert.equal((await db.query('select * from kapi.profiles')).rows.length,0);
   assert.deepEqual((await db.query(`select tablename from pg_tables where schemaname='kapi' and not rowsecurity`)).rows,[]);

@@ -1,5 +1,9 @@
 # Ételadatok és játékmechanika
 
+## Privát próba · pilot-1
+
+A v3 játékállás, az ételadatok és a PIN-es v1 export változatlan. A készülék külön `kapiliget-device.notice` kulcsban tárolja a verziót, az időpontot és a telefonválasztást. Ez nem kerül át játékimporttal. A visszavonás a döntést törli, a játékállást megtartja. Az alkalmazás alaphelyzetbe állítása mindkettőt eltávolítja. A felhős azonosítás és a döntés adatai a [tesztadatbázis leírásában](database/README.md) szerepelnek. A megosztás alapból ki van kapcsolva.
+
 A 0.1.1 kiadási verzió a korábbi 4.0 játékadatokat és a 3-as mentési sémát megtartja; nem az ételadatok vagy a mentés formátumának verziója. A fejlesztési és kiadási folyamatot a [fejlesztői átadás](FEJLESZTOI-ATADAS.md) írja le.
 
 ## Mit jelent a napló száma?

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="hu">
+<meta name="referrer" content="no-referrer">
 <meta charset="UTF-8">
 <meta name="application-version" content="__VERSION__">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -14,7 +15,8 @@
 <!-- Nunito Bold | __OFL__ -->
 <style>__STYLE__</style>
 <body>
-<main>
+<section id="welcome" aria-label="Szülői bevezetés"></section>
+<main hidden>
 <header></header>
 <div id="screen"></div>
 <nav aria-label="Főmenü"></nav>

@@ -81,12 +81,12 @@ modal.addEventListener('click',e=>{
  const r=modal.getBoundingClientRect(),outside=e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
  if(backdropDown&&outside)dismissModal();backdropDown=false
 });
-function read(){
+function read(repair=true){
  let loaded;
  try{loaded=gameStore.load()}
  catch(e){raw=undefined;data=startState();warn('A mentés nem olvasható. A program nem írja felül. Ellenőrizd a böngésző tárhelyét.');return}
  data=loaded.state;raw=loaded.token;
- if(loaded.repaired)save(()=>true)
+ if(repair&&loaded.repaired)save(()=>true)
 }
 function save(change){
  try{

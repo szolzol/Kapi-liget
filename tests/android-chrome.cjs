@@ -89,6 +89,14 @@ async function main(){
   await call('Network.setBypassServiceWorker',{bypass:!standalone});
   await reloadGame(!standalone);
   await checkVersion('Játék');
+  if(mode==='local'&&await evaluate('!welcome.hidden')){
+   if(process.env.KAPI_SCREENSHOTS){
+    mkdirSync(process.env.KAPI_SCREENSHOTS,{recursive:true});
+    const shot=await call('Page.captureScreenshot',{format:'png'});
+    writeFileSync(join(process.env.KAPI_SCREENSHOTS,'android-szulo.png'),Buffer.from(shot.data,'base64'))
+   }
+   await require('./notice.cjs')(evaluate)
+  }
   const info=await evaluate(`(async()=>{
    await document.fonts.ready;
    if(tour.open)finishTour(false);

@@ -252,6 +252,7 @@ test('A Pages és a helyi admin útvonalat a játék service workere nem kezeli'
    assert.equal(handle(route,'navigate'),undefined);
    assert.equal(handle(route,'cors'),undefined)
   }
+  assert.equal(handle('?code=synthetic','navigate'),undefined);
   assert.equal(typeof handle('?teszt=1','navigate')?.then,'function');
   assert.equal(typeof handle('index.html','navigate')?.then,'function');
   assert.equal(handle('nem-letezik','navigate'),undefined)
@@ -948,7 +949,7 @@ test('Kiadási sablon és első indítás, nincs állandó migrációs sáv vagy
  assert.doesNotMatch(src('index.tpl'),/id="warning"/);
  assert.doesNotMatch(src('app.js'),/Átvettük a korábbi|Így nézek ki/);
  assert.match(src('app.js'),/Tavacska/);
- assert.match(src('events.js'),/firstVisit\(\)/);
+ assert.match(src('notice.js'),/firstVisit\(\)/);
  assert.match(src('guide.js'),/gameStore\.guideSeen\(\)/);
  assert.match(src('guide.js'),/setTimeout\(dismissNotice,ms\)/);
  assert.match(src('journey.js'),/preview\(p,true,id,true\)/);

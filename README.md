@@ -1,5 +1,11 @@
 # Kapi-liget 0.1.1
 
+## Családi liget · 3. szakasz · privát próba
+
+Az eredeti 0.1.1 marad a GitHub Pagesen. A fejlesztési ágat külön, tulajdonosi hozzáférésű HTTPS-oldalon próbáljuk. A tárhely ChatGPT-belépést kérhet. A játékban a helyi út Google nélkül működik. Szülői tájékoztató, elfogadás, PIN és telefonválasztás után indul a játék. A „Most nem” után a korábbi állás megmarad.
+
+A Szülői sarokban az „Adatkezelés és biztonság” és a „Hogyan működik a családi liget?” újranyitható. A privát Google-próba csak a szülő azonosítására és a döntésére szolgál. Kizárólag kitalált játékadatot használj. A profilok, naplók és a PIN a böngészőben maradnak. A két webcím külön tárhelyet használ. [A próba részletei](FEJLESZTOI-ATADAS.md).
+
 Magyar, telefonra tervezett kapibarajáték. Minden profilhoz saját napló, csillagok, kincsek és tanulási sorozat tartozik. Az ételtár közös. A `docs/index.html` önálló HTML-ként tartalmazza a játék grafikáját, betűtípusát és adatbázisát; a telepíthető, offline apphoz a `docs` mappában a build által készített manifest, ikonok és service worker is szükséges.
 
 ## Mi változott a 0.1.1-ben?
@@ -186,7 +192,7 @@ A kérések csak az adott böngésző `kapiliget-admin.*` helyi tárhelyén vann
 
 ## Fejlesztés
 
-A Családi liget 2. szakaszában elkészült az [elkülönített adatbázis és jogosultsági próba](database/README.md). Az alkalmazás továbbra sem kapcsolódik hozzá.
+A Családi liget 2. szakaszában elkészült az [elkülönített adatbázis és jogosultsági próba](database/README.md). A helyi játék nem kapcsolódik hozzá.
 
 A Családi liget 0–1. szakaszában a játék helyi mentése külön modulba került. A régi játékállások helyben maradnak. Nem kell fiók vagy költöztetés. A felhős tárhely még nincs bekapcsolva. [Fejlesztési határok és mentési próbák](FEJLESZTOI-ATADAS.md).
 
