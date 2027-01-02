@@ -112,7 +112,7 @@ async function main(){
    };
    screenshot(`android-chrome-${suffix}.png`);
    console.log(`Android Chrome · ${mode} · ${info.width}×${info.height} CSS px · Fagyi ${info.nameSize} px`);
-   // #2: unatkozó Kapi gondolatbuboréka és görgetéskor is fent maradó fejléc.
+   // #2, #3: éhes Kapi gondolatbuboréka és görgetéskor is fent maradó fejléc.
    const extra=await evaluate(`(async()=>{
     const p=me();p.entries=[];p.activity='rest';p.activityPeriod=null;move('home');thinkState=()=>'c593';think();
     await new Promise(r=>setTimeout(r,700));
@@ -123,6 +123,21 @@ async function main(){
     return bubble})()`);
    assert.deepEqual(extra,{shown:true,inside:true,img:true,fits:true},'gondolatbuborék');
    screenshot(`android-gondolat-${suffix}.png`);
+   // #3: napló egészséges/nem egészséges összege mosollyal; nyolc kiférő bundaszín. Csak memóriában, mentés nélkül.
+   const saved=await evaluate(`(async()=>{const keep=JSON.stringify(me().entries);window.__keepEntries=keep;
+    me().entries=[{id:'h1',day,meal:0,food:'c544',amount:1,mode:'count',noReward:false,approved:true},{id:'h2',day,meal:0,food:'virsli',amount:1,mode:'count',noReward:true,approved:true}];
+    viewDay=day;move('book');window.scrollTo(0,0);await new Promise(r=>setTimeout(r,300));
+    return {head:[...document.querySelectorAll('.kcalHead > *')].map(x=>x.textContent.replace(/[0-9,.]+/g,'N')),smile:!!document.querySelector('.kcalSplit .healthy svg'),
+     green:document.querySelectorAll('.list button.frame.rewardFood').length,fits:document.documentElement.scrollWidth<=innerWidth}})()`);
+   assert.deepEqual(saved,{head:['N tétel','≈ N kcal'],smile:true,green:1,fits:true},'#3 napló');
+   screenshot(`android-naplo-${suffix}.png`);
+   const furs=await evaluate(`(async()=>{editProfile(data.who,true);await new Promise(r=>setTimeout(r,300));
+    const picks=[...document.querySelectorAll('.colors .pick')];$('.furNote').scrollIntoView({block:'end'});
+    return {count:picks.length,fit:picks.every(x=>{const t=x.querySelector('small').getBoundingClientRect(),b=x.getBoundingClientRect();return t.left>=b.left&&t.right<=b.right})}})()`);
+   assert.deepEqual(furs,{count:8,fit:true},'#3 bundaszínek');
+   screenshot(`android-bunda-${suffix}.png`);
+   await evaluate(`(()=>{exitModal();me().entries=JSON.parse(__keepEntries);delete window.__keepEntries;move('home');return true})()`);
+   console.log(`Android Chrome · ${mode} · napló egészséges összeggel és nyolc bundaszín`);
    const sticky=await evaluate(`(async()=>{move('hobbies');await new Promise(r=>requestAnimationFrame(r));window.scrollTo(0,document.documentElement.scrollHeight);
     await new Promise(r=>setTimeout(r,300));const top=$('header').getBoundingClientRect().top;const ok=scrollY>0&&Math.abs(top)<1;const dbg=[scrollY,top,document.documentElement.scrollHeight,innerHeight,getComputedStyle($('header')).position,tab];window.scrollTo(0,0);move('home');return ok||JSON.stringify(dbg)})()`);
    assert.equal(sticky,true,'rögzített fejléc');
@@ -265,10 +280,11 @@ async function main(){
     return {issue:q('shared-list').querySelector('h3 a')?.textContent,items:q('shared-list').querySelectorAll('.shared-items > li').length,
      applied:q('shared-list').querySelectorAll('.state.applied').length,reviewed:q('shared-list').querySelectorAll('.state.reviewed').length,
      fits:document.documentElement.scrollWidth===innerWidth,mark:getComputedStyle(q('shared-list').querySelector('.state.applied .mark')).backgroundColor}})()`);
-   assert.deepEqual(shared,{issue:'#2 Kapi-liget javaslatok (15)',items:34,applied:30,reviewed:4,fits:true,mark:'rgb(47, 125, 53)'});
+   const statusFile=JSON.parse(require('node:fs').readFileSync(join(__dirname,'..','dev','admin-status.json'),'utf8')),newest=[...statusFile.issues].sort((a,b)=>b.number-a.number)[0],all=statusFile.issues.flatMap(i=>i.items);
+   assert.deepEqual(shared,{issue:`#${newest.number} ${newest.title}`,items:all.length,applied:all.filter(x=>x.state==='applied').length,reviewed:all.filter(x=>x.state==='reviewed').length,fits:true,mark:'rgb(47, 125, 53)'});
    await sleep(300);
    screenshot(`android-admin-allapot-${suffix}.png`);
-   console.log(`Android Chrome · ${mode} · közös kérésállapot: #2 és #1, 34 tétel, 30 átvezetve, 4 átnézve`);
+   console.log(`Android Chrome · ${mode} · közös kérésállapot: ${shared.issue}, ${shared.items} tétel, ${shared.applied} átvezetve, ${shared.reviewed} átnézve`);
    await evaluate('location.assign('+JSON.stringify(admin)+');true');
    await until(()=>evaluate("document.readyState==='complete' && location.href==="+JSON.stringify(admin)+" && !!document.querySelector('#pin-form')"),'Az /admin/ cím nem érhető el.');
    console.log(`Android Chrome · ${mode} · /admin és /admin/ · zárolt, nem a PWA gyorsítótárából`)

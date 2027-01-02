@@ -130,13 +130,13 @@ function journal(){
  const rows=me().entries.filter(e=>e.day===viewDay),s=summary(rows,food),pending=rows.filter(e=>!e.approved);
  $('#screen').innerHTML=`<section class="pad"><div class="row"><h1 class="grow">Naplóm</h1>${sayBtn('Itt látod, mit ettél. Bökj egy képre, ha javítani szeretnél!')}</div>
  <div class="row diaryDate">${btn('prev','','action',aria('Előző nap'))}<div class="diaryDateValue"><input type="date" id="day" aria-label="Napló dátuma" aria-describedby="weekday" max="${day}" value="${viewDay}"><span id="weekday">${weekdayName(viewDay)}</span></div>${btn('next','','action',aria('Következő nap')+(viewDay>=day?' disabled':''))}</div>
- <div class="kcal"><div class="kcalHead"><span>${dateName(viewDay)}</span><strong>${s.n?'≈ '+fmt(s.kcal,1)+' kcal':'Nincs összegzett adat'}</strong></div>
- ${s.n?sub((s.missing||pending.length?'Részösszeg · ':'')+s.n+' tétel'):''}
- ${s.missing?sub(s.missing+' régi tétel adag nélkül.'):''}${pending.length?sub(pending.length+' jóváhagyásra vár.'):''}</div>
+ <div class="kcal"><div class="kcalHead"><span>${rows.length} tétel</span><strong>${s.n?'≈ '+fmt(s.kcal,1)+' kcal':'Nincs összegzett adat'}</strong></div>
+ ${s.n?`<div class="kcalSplit"><span class="healthy">${icon('smile',16)}Egészséges · ≈ ${fmt(s.healthy,1)} kcal</span><span>Nem egészséges · ≈ ${fmt(s.other,1)} kcal</span></div>`:''}
+ ${s.n&&(s.missing||pending.length)?sub('Részösszeg.'):''}${s.missing?sub(s.missing+' régi tétel adag nélkül.'):''}${pending.length?sub(pending.length+' jóváhagyásra vár.'):''}</div>
  ${viewDay===day?'':btn('book','Vissza a mai naphoz','action gold')}
  <div class="list">${rows.map(e=>{
  const f=recorded(e);
- return btn('review:'+e.id,img(artCode(f),37)+`<span class="grow"><strong>${esc(f?.name||'Régi bejegyzés')}</strong><small>${meals[e.meal]?.name||'Korábbi tétel'} · ${amountText(e)}</small><small>${e.approved?'Jóváhagyva':'Várakozik'}</small></span>`+icon(e.approved?'pencil':'lock',24),'frame')
+ return btn('review:'+e.id,img(artCode(f),37)+`<span class="grow"><strong>${esc(f?.name||'Régi bejegyzés')}</strong><small>${meals[e.meal]?.name||'Korábbi tétel'} · ${amountText(e)}</small><small>${e.noReward?'':'<span class="healthyMark">'+icon('smile',14)+'Egészséges</span> · '}${e.approved?'Jóváhagyva':'Várakozik'}</small></span>`+icon(e.approved?'pencil':'lock',24),'frame'+(e.noReward?'':' rewardFood'))
  }).join('')||'<div class="center">Erre a napra még nincs bejegyzés.</div>'}</div>
  ${btn('journalGuide',icon('bulb',23)+'Ezt érdemes tudnod','action lav')}${btn('pantry',icon('lock',23)+'Ételtár szerkesztése','action green')}</section>`;
  $('#day').onchange=e=>{if(e.target.value&&e.target.value<=day){viewDay=e.target.value;journal()}}

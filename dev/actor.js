@@ -3,7 +3,11 @@ const coats=[
  ['#e99752','#ffbf75','#bf6337','#9e4b2d','#612e23'],
  ['#a7a5ba','#d2d7e4','#827c94','#6a647e','#3d344e'],
  ['#fff8df','#ffffff','#e3cda9','#ca9b7c','#6d4440'],
- ['#484259','#696280','#342d46','#716174','#201b2b']
+ ['#484259','#696280','#342d46','#716174','#201b2b'],
+ ['#f2a7bf','#ffd3de','#d9809e','#bb6183','#6e3148'],
+ ['#a5d3ef','#d5eefc','#78b1d6','#5b8fba','#2e4c6e'],
+ ['#d6b088','#f1d6b0','#b98e63','#9a704b','#5a3f2a'],
+ ['#c9b3ec','#e8ddfa','#a88dd4','#8b6fba','#4a3669']
 ];
 function actor(ctx,p,mood='happy',act='',t=0,petting=false){
  const {box,oval,line,poly,at,star,heart,gem,ball,flower,sparkle,block,bow,toy,outfit,jewel}=pixel(ctx);

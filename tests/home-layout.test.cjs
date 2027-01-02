@@ -136,7 +136,7 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    const {dimensions,...checks}=result;
    assert.deepEqual(checks,{fits:true,safe:true,name:true,compact:true,targets:true,scene:true},width+'×'+height+' px biztonsági peremmel: '+dimensions);
   }
-  // Unatkozó Kapi gondolatbuboréka: a jeleneten belül marad, nem takarja a felolvasás gombot, nem okoz görgetést.
+  // Éhes Kapi gondolatbuboréka: a jeleneten belül marad, a pöttyök nem lógnak Kapi feje elé, nem takarja a felolvasás gombot, nem okoz görgetést.
   for(const [width,height] of [[320,568],[390,844],[430,915]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});
    const bubble={ready:await evaluate(`(()=>{
@@ -146,16 +146,45 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    await new Promise(r=>setTimeout(r,700));
    Object.assign(bubble,await evaluate(`(()=>{
     const el=$('.homeScene .thought'),r=el.getBoundingClientRect(),sc=$('.homeScene').getBoundingClientRect(),sp=$('.homeScene>.speak').getBoundingClientRect();
-    const img=el.querySelector('img').getBoundingClientRect();
-    return {shown:!el.hidden,label:el.getAttribute('aria-label'),inside:r.left>=sc.left&&r.right<=sc.right&&r.top>=sc.top&&r.bottom<=sc.bottom,
+    const img=el.querySelector('img').getBoundingClientRect(),L=$('.thinkLayer').getBoundingClientRect();
+    const head={left:L.left+L.width*51/192,right:L.left+L.width*130/192,top:L.top+L.height*33/144,bottom:L.top+L.height*97/144};
+    const apart=(a,b)=>a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;
+    return {shown:!el.hidden,dots:[...el.querySelectorAll('i')].every(d=>apart(d.getBoundingClientRect(),head)),label:el.getAttribute('aria-label'),inside:r.left>=sc.left&&r.right<=sc.right&&r.top>=sc.top&&r.bottom<=sc.bottom,
      clear:r.right<=sp.left||r.left>=sp.right||r.bottom<=sp.top||r.top>=sp.bottom,big:img.width>=28||img.width,
      fits:document.documentElement.scrollHeight<=visualViewport.height+1&&scrollY===0,touch:getComputedStyle($('.thinkLayer')).pointerEvents};
    })()`));
    delete bubble.ready;
-   assert.deepEqual(bubble,{shown:true,label:'Kapi erre gondol: Eper',inside:true,clear:true,big:true,fits:true,touch:'none'},width+'×'+height+' px gondolatbuborék');
+   assert.deepEqual(bubble,{shown:true,dots:true,label:'Kapi erre gondol: Eper',inside:true,clear:true,big:true,fits:true,touch:'none'},width+'×'+height+' px gondolatbuborék');
    if(width===390&&process.env.KAPI_SCREENSHOTS){const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'gondolat-390.png'),Buffer.from(shot.data,'base64'))}
   }
-  assert.equal(await evaluate(`(()=>{const p=me();p.entries.push({id:'gondolat',day,meal,food:'c539',amount:1,mode:'count',noReward:false,approved:true});p.learned.dance=day;activateActivity(p,'dance',day,meal);draw();return !!$('.thinkLayer')})()`),false,'tevékenység közben nincs gondolat');
+  assert.equal(await evaluate(`(()=>{const p=me();p.entries.push({id:'gondolat',day,meal,food:'c539',amount:1,mode:'count',noReward:false,approved:true});p.activity='rest';p.activityPeriod=null;draw();return !!$('.thinkLayer')})()`),false,'jóllakott Kapi nem gondol ételre');
+  assert.equal(await evaluate(`(()=>{const p=me();p.learned.dance=day;activateActivity(p,'dance',day,meal);draw();return !!$('.thinkLayer')})()`),false,'tevékenység közben nincs gondolat');
+  // #3: a napló külön összegzi az egészséges és nem egészséges kalóriát, az egészséges sor zöld; nyolc bundaszín, napi egy csere.
+  for(const [width,height] of [[320,568],[390,844],[430,915]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});
+   const diary=await evaluate(`(()=>{exitModal();if(!('__prevKey' in window)){window.__prevKey=localStorage.getItem(KEY);window.__prevRaw=raw}data=startState();data.schedule.sleepEnabled=false;day=today();meal=currentClock().meal;
+    const p=me();p.entries=[{id:'h1',day,meal:0,food:'c544',amount:1,mode:'count',noReward:false,approved:true},{id:'h2',day,meal:0,food:'virsli',amount:1,mode:'count',noReward:true,approved:true}];
+    localStorage.setItem(KEY,JSON.stringify(data));raw=localStorage.getItem(KEY);viewDay=day;move('book');window.scrollTo(0,0);
+    const split=[...document.querySelectorAll('.kcalSplit span')],green=document.querySelectorAll('.list button.frame.rewardFood');
+    return {head:[...document.querySelectorAll('.kcalHead > *')].map(x=>x.textContent.replace(/[0-9,.]+/g,'N')),split:split.map(x=>x.textContent.replace(/[0-9,.]+/g,'N')),green:green.length,bg:green[0]&&getComputedStyle(green[0]).backgroundColor,label:green[0]?.textContent.includes('Egészséges ·'),smiles:!!document.querySelector('.kcalSplit .healthy svg')&&!!green[0]?.querySelector('.healthyMark svg'),
+     wide:document.documentElement.scrollWidth>innerWidth,wrap:split.every(x=>x.getBoundingClientRect().right<=innerWidth)}})()`);
+   assert.deepEqual(diary,{head:['N tétel','≈ N kcal'],split:['Egészséges · ≈ N kcal','Nem egészséges · ≈ N kcal'],green:1,bg:'rgb(226, 245, 223)',label:true,smiles:true,wide:false,wrap:true},width+' px napló');
+   if(process.env.KAPI_SCREENSHOTS){const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,`naplo-egeszseges-${width}.png`),Buffer.from(shot.data,'base64'))}
+   const fur=await evaluate(`(async()=>{const wait=()=>new Promise(r=>setTimeout(r,80));
+    editProfile(data.who,true);await wait();const radios=[...document.querySelectorAll('#profileForm input[name=fur]')];
+    const first={labels:[...document.querySelectorAll('.colors small')].map(x=>x.textContent).join(),aria:radios.map(r=>r.getAttribute('aria-label')).slice(4).join(),count:radios.length,disabled:radios.filter(r=>r.disabled).length,fits:[...document.querySelectorAll('.colors .pick')].every(x=>{const t=x.querySelector('small').getBoundingClientRect(),b=x.getBoundingClientRect();return t.left>=b.left&&t.right<=b.right&&b.height>=48}),note:$('.furNote').textContent};
+    radios[5].checked=true;$('#profileForm').requestSubmit();await wait();
+    const after={fur:me().fur,stamped:Number.isSafeInteger(me().furAt)};
+    editProfile(data.who,true);await wait();const again=[...document.querySelectorAll('#profileForm input[name=fur]')];
+    const locked={disabled:again.filter(r=>r.disabled).length,checked:again.findIndex(r=>r.checked),note:$('.furNote').textContent.startsWith('A szőrszín legközelebb ')};
+    again[6].disabled=false;again[6].checked=true;$('#profileForm').requestSubmit();await wait();
+    const blocked={error:$('#profileForm .error').textContent.startsWith('A szőrszín legközelebb '),fur:me().fur};
+    return {first,after,locked,blocked}})()`);
+   assert.deepEqual(fur,{first:{labels:'Barna,Szürke,Fehér,Fekete,Rózsa,Kék,Világos,Lila',aria:'Rózsaszín,Világoskék,Világosbarna,Világoslila',count:8,disabled:0,fits:true,note:'A szőrszín 24 óránként egyszer változtatható.'},after:{fur:5,stamped:true},
+    locked:{disabled:7,checked:5,note:true},blocked:{error:true,fur:5}},width+' px bundaszín');
+   if(process.env.KAPI_SCREENSHOTS){await evaluate(`exitModal();editProfile(data.who,true);true`);await new Promise(r=>setTimeout(r,300));const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,`bunda-${width}.png`),Buffer.from(shot.data,'base64'))}
+  }
+  await evaluate(`exitModal();if(__prevKey===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,__prevKey);raw=__prevRaw;delete window.__prevKey;true`);
   await call('Emulation.setSafeAreaInsetsOverride',{insets:{}});
   const repaired=await evaluate(`(()=>{
    const d=startState(),p=d.profiles[0];p.pet='Minta';p.owned=[0];p.wear[0]=0;p.spent=40;p.bonusStars=-10;
@@ -955,8 +984,10 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    items:document.querySelectorAll('#shared-list .shared-items > li').length,
    applied:document.querySelectorAll('#shared-list .state.applied').length,reviewed:document.querySelectorAll('#shared-list .state.reviewed').length,
    summary:document.querySelector('#shared-list > li > p').textContent,visible:!document.querySelector('#shared').closest('[hidden]'),wide:document.documentElement.scrollWidth>innerWidth})`);
-  const expectedShared={issues:['#2 Kapi-liget javaslatok (15) https://github.com/szolzol/Kapi-liget/issues/2','#1 Kapi-liget javaslatok (19) https://github.com/szolzol/Kapi-liget/issues/1'],items:34,applied:30,reviewed:4,
-   summary:'15 tétel: 12 átvezetve, 3 átnézve, nem átvezetve, 0 pending.',visible:true,wide:false};
+  const statusFile=JSON.parse(fs.readFileSync(path.join(__dirname,'..','dev','admin-status.json'),'utf8')),issuesNewest=[...statusFile.issues].sort((a,b)=>b.number-a.number);
+  const allItems=issuesNewest.flatMap(i=>i.items),stateCount=(xs,st)=>xs.filter(x=>x.state===st).length,top=issuesNewest[0].items;
+  const expectedShared={issues:issuesNewest.map(i=>`#${i.number} ${i.title} https://github.com/szolzol/Kapi-liget/issues/${i.number}`),items:allItems.length,applied:stateCount(allItems,'applied'),reviewed:stateCount(allItems,'reviewed'),
+   summary:`${top.length} tétel: ${stateCount(top,'applied')} átvezetve, ${stateCount(top,'reviewed')} átnézve, nem átvezetve, ${stateCount(top,'pending')} pending.`,visible:true,wide:false};
   for(const width of [320,390]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
    assert.deepEqual(await sharedInfo(),expectedShared,width+' px');
@@ -984,7 +1015,7 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
   await otherEval("document.getElementById('show-drafts').click();true");
   assert.deepEqual(await otherEval(`({drafts:document.querySelector('#draft-count').textContent,empty:!document.querySelector('#empty-drafts').hidden,
    items:document.querySelectorAll('#shared-list .shared-items > li').length,applied:document.querySelectorAll('#shared-list .state.applied').length})`),
-   {drafts:'0',empty:true,items:34,applied:30});
+   {drafts:'0',empty:true,items:expectedShared.items,applied:expectedShared.applied});
   await send('Target.disposeBrowserContext',{browserContextId});
   assert.equal(await evaluate("document.querySelector('#draft-count').textContent"),'11','A másik tároló nem érinti az első böngésző kéréseit');
   // GitHub-űrlap: csak a be nem küldött kérések; megnyitás vagy megszakítás nem beküldés, a saját jelölés igen.

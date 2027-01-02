@@ -14,8 +14,8 @@ html{scroll-padding-top:calc(80px + env(safe-area-inset-top))}
 .thought .cloud{position:absolute;inset:0;display:grid;place-items:center;background:#fffdf2;border:3px solid var(--ink);border-radius:50% 46% 48% 44%;box-shadow:0 3px #0000002e}
 .thought .cloud img{position:static;width:72%;height:auto;object-fit:contain;image-rendering:pixelated;animation:think-bob 2.4s steps(4) infinite}
 .thought i{position:absolute;display:block;background:#fffdf2;border:3px solid var(--ink);border-radius:50%}
-.thought i:nth-of-type(1){width:17%;aspect-ratio:1;right:-10%;bottom:-14%}
-.thought i:nth-of-type(2){width:10%;aspect-ratio:1;right:-22%;bottom:-30%}
+.thought i:nth-of-type(1){width:17%;aspect-ratio:1;left:106%;top:13%}
+.thought i:nth-of-type(2){width:10%;aspect-ratio:1;left:126%;top:32%}
 @keyframes think-in{from{opacity:0;scale:.6}}
 @keyframes think-bob{50%{translate:0 -6%}}
 @media(prefers-reduced-motion:reduce){.thought,.thought .cloud img{animation:none}}
@@ -53,6 +53,7 @@ input[type=radio],input[type=checkbox]{min-height:20px;min-width:20px;width:20px
 .pick:has(:checked){background:#c9f4ab;border:2px solid var(--ink);box-shadow:0 2px var(--ink)}
 .pick:focus-within{outline:3px solid #165db2}
 .pick .oval{height:27px;width:30px;border-radius:50%;border:2px solid var(--ink)}
+.pick.locked{opacity:.45;cursor:not-allowed}.pick.locked input{cursor:not-allowed}.furNote{margin:6px 0 0;font-size:.9rem}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{text-align:left}form{gap:13px;display:grid}form small{text-align:left}
 .list button{min-height:63px}.list .row{background:#ffefd7;border-radius:16px;padding:6px 12px}
@@ -67,6 +68,8 @@ strong{font-weight:900}#inside{overflow-wrap:anywhere}
 .kcal strong{font-size:1.28rem}
 .kcalHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
 .kcalHead span{white-space:nowrap}.kcalHead strong{font-size:1rem;text-align:right}
+.kcalSplit{display:flex;flex-wrap:wrap;gap:6px}.kcalSplit span{background:#fffdf6;border-radius:10px;padding:3px 9px;font-weight:800;font-size:.9rem}.kcalSplit .healthy{background:#bfe8b9;color:#24502c}.kcalSplit .healthy,.healthyMark{display:inline-flex;align-items:center;gap:4px}
+.night-mode .kcalSplit span{background:#262742}.night-mode .kcalSplit .healthy{background:#365b46;color:#e6f7e4}
 .number{display:flex;align-items:center;gap:9px}
 .number button{flex:none;font-size:1.5rem}
 .number input{font-size:1.2rem}

@@ -170,8 +170,8 @@ dialog.pinGate{position:fixed;inset-inline:0;top:calc(var(--pin-dialog-top,0px) 
 .night-mode .green,.night-mode .mealSlot.fed{background:#365b46!important;color:#efffe7}
 .night-mode .sleepLocked{filter:grayscale(1);opacity:.46}
 .night-mode .lockedActivityPreview{filter:grayscale(1)}
-.foodTile.rewardFood,#pantryRows .list button.rewardFood{background:#e2f5df}
-.night-mode .foodTile.rewardFood,.night-mode #pantryRows .list button.rewardFood{background:#365b46}
+.foodTile.rewardFood,#pantryRows .list button.rewardFood,.list button.frame.rewardFood{background:#e2f5df}
+.night-mode .foodTile.rewardFood,.night-mode #pantryRows .list button.rewardFood,.night-mode .list button.frame.rewardFood{background:#365b46}
 dialog.pantryDialog #close{position:sticky;float:right;top:0;right:0;z-index:3;margin:-16px -10px -32px 0;background:var(--paper)}
 .navLabel{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .treasureBalance{display:inline-flex;align-items:center;gap:4px;flex:none;border:2px solid var(--ink);border-radius:14px;padding:3px 8px;background:#ffed9d;font-weight:900;font-size:1.15rem}

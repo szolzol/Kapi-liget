@@ -25,7 +25,7 @@ A `/admin/` szerkesztő ugyanezt a gyári katalógust olvassa, a családi módos
 | Nasik | 21 | Csokoládé, nápolyi, édes keksz, kölesgolyó, édes péksütemény |
 | **Összesen** | **197** | **Új játékban 194 választható** |
 
-A korábbi mentésekben elrejtett virsli rejtve marad; a szülő az ételtár szerkesztésében állíthatja vissza. A virsli azonosítója és a korábbi naplóbejegyzések változatlanok.
+A régebbi mentésekből átállított családoknál a virsli automatikusan rejtve volt. A #3 kérés óta betöltéskor egyszer visszakerül az ételtárba (`virsliRestored` jelző a mentésben, a séma továbbra is 3-as); ha a szülő ezután törli, rejtve marad. A virsli azonosítója és a korábbi naplóbejegyzések változatlanok.
 
 A régi 2%-os tej és a banános joghurt az új 1,5%-os tej és gyümölcsjoghurt mellett történeti adatként megmarad, de gyári állapotában a választóban már nem jelenik meg. A korábban szülő által módosított változat továbbra is választható, és a régi bejegyzések változatlan névvel és tápértékkel jelennek meg. A sárgadinnye és a vízben eltett tonhal korábban is a kínálat része volt.
 
@@ -56,7 +56,7 @@ A 100%-os narancslé a család kérésére alapból jutalmazható, de ez játék
 
 Az előző körben felvett édes keksz forrása 100 grammonként 8,2 g fehérjét közöl; a katalógus a megőrzött, egész grammra kerekített 8 g értéket használja. A többi korábbi új tétel forrásoldalán ellenőrizhető a felvett energia- és fehérjeérték.
 
-`k = 100 × forrásadag kcal / forrásadag g vagy ml`. A tárolt energia és fehérje két tizedesre kerekített adat. Adagos bevitelkor a mennyiség a darabszám és az egységtömeg szorzata. A tétel becsült energiája `mennyiség × k / 100`. A napi összeg a megjelenítés előtt összeadott értékekből készül. A darab vagy adag kiindulási becslés, nem javasolt mennyiség.
+`k = 100 × forrásadag kcal / forrásadag g vagy ml`. A tárolt energia és fehérje két tizedesre kerekített adat. Adagos bevitelkor a mennyiség a darabszám és az egységtömeg szorzata. A tétel becsült energiája `mennyiség × k / 100`. A napi összeg a megjelenítés előtt összeadott értékekből készül; a napló ezt a bejegyzés mentett `noReward` jelzője szerint egészséges és nem egészséges részre is bontja. A darab vagy adag kiindulási becslés, nem javasolt mennyiség.
 
 Például egy referencia-banán ehető része 118 g és 105 kcal. Két ilyen banán 236 g és nagyjából 210 kcal. Ha 80 g volt az adag, a grammos mező megadása pontosabb. A főtt vagy nyers állapot, a víztartalom és a recept egyaránt számít.
 

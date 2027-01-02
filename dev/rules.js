@@ -8,7 +8,12 @@ function shift(day,n){
 }
 const icons=['ice','cloud','heart','dotball','sleepmoon','berry','flower','star','apple','bow','drop','butterfly','carrot','sun','mush','boat'];
 const signNames=['Fagyi','Felhő','Szív','Pöttyös labda','Sapkás hold','Eper','Virág','Csillag','Alma','Masni','Vízcsepp','Pillangó','Répa','Nap','Gomba','Vitorlás'];
-const furs=['Barna','Szürke','Fehér','Fekete'];
+const furs=['Barna','Szürke','Fehér','Fekete','Rózsa','Kék','Világos','Lila'];
+// A rövid felirat kifér a 320 px-es színválasztóban; a képernyőolvasó a teljes nevet kapja.
+const furTitles=['Barna','Szürke','Fehér','Fekete','Rózsaszín','Világoskék','Világosbarna','Világoslila'];
+// A bunda színe profilonként 24 óránként egyszer változhat, a szülői szerkesztőben is (#3). A profil létrehozásakor választott szín nem számít változtatásnak.
+const furPause=86400000;
+const furWait=(p,now=Date.now())=>Number.isSafeInteger(p?.furAt)?Math.max(0,Math.min(furPause,p.furAt+furPause-now)):0;
 const hobbyRows=[
  ['shower','Zuhanyzás',1,'Csobogjon a zuhany!','shower'],
  ['ball','Labdázás',2,'Pattogtasd a labdát!','ball'],
@@ -168,10 +173,10 @@ function profile(name,pet,icon,year=null,fur=0){
  return {name,pet,icon,year,fur,entries:[],learned:{rest:today(),brush:today()},owned:[],course:null,activity:'rest',activityPeriod:null,wear:kinds.map(()=>null),spent:0,seed:10,credit:[],creditStars:0,birthday:null}
 }
 function startState(){
- return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,soundEnabled:true,schedule:{...defaultSchedule},custom:[],hidden:[],attempts:0,wait:0}
+ return {ver:3,rev:0,who:0,profiles:[profile('Én','Kapi','berry')],pin:null,requireApproval:true,soundEnabled:true,schedule:{...defaultSchedule},custom:[],hidden:[],virsliRestored:true,attempts:0,wait:0}
 }
 function migrate(old){
- const d=startState();d.who=old.who;d.pin=old.pin||null;d.hidden=['virsli'];
+ const d=startState();d.who=old.who;d.pin=old.pin||null;
  const map={cucumber:'c440',apple:'c539',drop:'water',carrot:'c432',bread:'c149',egg:'c753',berry:'c593',yogurt:'c674',jar:'legacy'};
  const gifts=[40,32,1,16,34],giftNames=['ball','bow','apple','paint','flower'];
  d.profiles=old.profiles.map((prev,j)=>{
@@ -186,7 +191,7 @@ function migrate(old){
 function upgrade(d){
  if(d.ver===3)return d;
  if(d.ver!==2)throw Error('Ismeretlen mentés');
- const v={...d,ver:3,requireApproval:d.requireApproval!==false,hidden:d.showSausage?[]:['virsli']};delete v.showSausage;
+ const v={...d,ver:3,requireApproval:d.requireApproval!==false,hidden:[],virsliRestored:true};delete v.showSausage;
  v.custom=d.custom.map(f=>({...f,ico:FOODS.find(item=>item.previousIcon===f.ico)?.id||'c1185'}));
  v.profiles=d.profiles.map(p=>({...p,course:null,activity:null,wear:[...p.wear,null,null,null],credit:p.credit.map(s=>s+'#0'),entries:p.entries.map(e=>({...e,meal:-1}))}));
  return v
@@ -293,11 +298,11 @@ const kcal=(e,f)=>e.amount==null?null:qty(e,f)*f.k/100;
 const unknownPlantFoods=new Set(['c1185','c1186','c1190','c1181','c1204','c1222','c1227','c1234','x-hotdog','x-burger','x-ketchup','x-veg-soup','x-chicken-soup','x-fruit-soup','bread-jam']);
 const unknownPlant=f=>f.fv===0&&f.group==='Készételek'&&(unknownPlantFoods.has(f.id)||f.id.startsWith('u'));
 function summary(entries,lookup){
- const a={n:0,missing:0,kcal:0,pr:0,trace:false,fv:0,fvMissing:0};
+ const a={n:0,missing:0,kcal:0,healthy:0,other:0,pr:0,trace:false,fv:0,fvMissing:0};
  for(const e of entries){
   if(!e.approved)continue;
   const f=e.snapshot||lookup(e.food);if(!f||e.amount==null){a.missing++;continue}
-  const x=qty(e,f);a.n++;a.kcal+=kcal(e,f);a.fv+=x*f.fv;
+  const x=qty(e,f),k=kcal(e,f);a.n++;a.kcal+=k;a[e.noReward?'other':'healthy']+=k;a.fv+=x*f.fv;
   if(unknownPlant(f))a.fvMissing++;
   if(f.pr==null||f.partial||f.recipe?.some(([id])=>foodById[id]?.pr==null))a.trace=true;
   if(f.pr!=null)a.pr+=x*f.pr/100;

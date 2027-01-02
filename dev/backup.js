@@ -6,7 +6,7 @@ function validFamily(d){
  const unique=a=>new Set(a).size===a.length;
  const items=xs=>Array.isArray(xs)&&xs.every(k=>Number.isInteger(k)&&inRange(k,0,shop.length-1))&&unique(xs);
  const nat=n=>Number.isSafeInteger(n)&&n>=0;
- if(!d||d.ver!==3||!Array.isArray(d.profiles)||!Array.isArray(d.custom)||!nat(d.who)||d.who>=Math.max(1,d.profiles.length)||!Array.isArray(d.hidden)||!unique(d.hidden)||d.requireApproval!==undefined&&typeof d.requireApproval!=='boolean'||d.soundEnabled!==undefined&&typeof d.soundEnabled!=='boolean'||d.schedule!==undefined&&!validSchedule(d.schedule))return false;
+ if(!d||d.ver!==3||!Array.isArray(d.profiles)||!Array.isArray(d.custom)||!nat(d.who)||d.who>=Math.max(1,d.profiles.length)||!Array.isArray(d.hidden)||!unique(d.hidden)||d.requireApproval!==undefined&&typeof d.requireApproval!=='boolean'||d.soundEnabled!==undefined&&typeof d.soundEnabled!=='boolean'||d.schedule!==undefined&&!validSchedule(d.schedule)||d.virsliRestored!==undefined&&d.virsliRestored!==true)return false;
  const seen=new Set([...Object.keys(foodById),'legacy']);
  const validRecord=f=>txt(f.name,40)&&Object.hasOwn(foodById,f.ico)&&(categories.includes(f.group)||legacyGroups.includes(f.group))&&['db','adag','szelet','pohár','kanál','szem','tojás'].includes(f.unit)&&['g','ml'].includes(f.base)&&inRange(f.size,.1,5000)&&inRange(f.k,0,1000)&&(f.pr===null||inRange(f.pr,0,100))&&inRange(f.fv,0,1)&&f.recipe==null;
  if(!unique(d.custom.map(f=>f.id)))return false;
@@ -17,7 +17,7 @@ function validFamily(d){
  }
  if(!d.hidden.every(k=>seen.has(k)&&k!=='legacy'))return false;
  for(const p of d.profiles){
-  if(!p||!txt(p.name,24)||!txt(p.pet,20)||!icons.includes(p.icon)||!Number.isInteger(p.fur)||!furs[p.fur])return false;
+  if(!p||!txt(p.name,24)||!txt(p.pet,20)||!icons.includes(p.icon)||!Number.isInteger(p.fur)||!furs[p.fur]||p.furAt!==undefined&&!nat(p.furAt))return false;
   if(p.year!==null&&(!Number.isInteger(p.year)||!inRange(p.year,1900,9999))||p.birthday!==null&&(!txt(p.birthday,5)||!date(p.year+'-'+p.birthday)))return false;
   if(!nat(p.seed)||!nat(p.spent)||(p.bonusStars!==undefined&&!nat(p.bonusStars))||!items(p.owned)||!Array.isArray(p.wear)||p.wear.length!==kinds.length||!p.wear.every((v,i)=>v===null||p.owned.includes(v)&&shop[v].group===i))return false;
   if(!p.learned||typeof p.learned!=='object'||Array.isArray(p.learned)||!Object.entries(p.learned).every(([k,v])=>Object.hasOwn(hobbies,k)&&date(v)))return false;
@@ -45,6 +45,8 @@ function validateAndRepairFamily(d){
   if(p.course&&typeof p.course==='object')clearNegative(p.course,'bonusDays')
  }
  if(!validFamily(d))throw Error('Érvénytelen családi mentés');
+ // #3: a régi mentésekben automatikusan elrejtett virsli egyszer visszakerül; utána a szülő újra törölheti.
+ if(d.virsliRestored!==true){d.hidden=d.hidden.filter(k=>k!=='virsli');d.virsliRestored=true;changed=true}
  for(const p of d.profiles)if(starBalance(p)<0){preserveSpent(p);changed=true}
  return changed
 }

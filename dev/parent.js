@@ -92,11 +92,13 @@ function protectedView(fn){
  if(modal.open&&Date.now()<adultUntil){adultUntil=Date.now()+120000;fn()}
  else gate('Felnőtt jóváhagyása szükséges.','Megnyitás',()=>{adultUntil=Date.now()+120000;fn()})
 }
-function radio(name,k,text,active,caption){
- return `<label class="pick" title="${esc(caption)}"><input type="radio" name="${name}" value="${esc(k)}" ${aria(caption)} ${active?'checked':''}>${text}</label>`
+function radio(name,k,text,active,caption,disabled=false){
+ return `<label class="pick${disabled?' locked':''}" title="${esc(caption)}"><input type="radio" name="${name}" value="${esc(k)}" ${aria(caption)} ${active?'checked':''} ${disabled?'disabled':''}>${text}</label>`
 }
+const furTime=p=>new Date(p.furAt+furPause).toLocaleString('hu-HU',{timeZone:'Europe/Budapest',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
 function editProfile(i,petOnly=false){
  const existing=data.profiles[i],p=existing||profile('','',icons[data.profiles.length%icons.length]);
+ const furLocked=!!existing&&furWait(p)>0;
  const currentYear=Number(day.slice(0,4)),years=Array.from({length:currentYear-1900+1},(_,j)=>currentYear-j);
  pop(heading(petOnly?'A kapibarám':existing?'Profil szerkesztése':'Új profil')+
  (petOnly?stage():'')+
@@ -104,7 +106,8 @@ function editProfile(i,petOnly=false){
  label('Születési év',`<select name="year" required><option value="">Válassz évet</option>${years.map(year=>`<option value="${year}" ${year===p.year?'selected':''}>${year}</option>`).join('')}</select>`)+
  '<h3>Jelem</h3><div class="signs">'+icons.map((ic,i)=>radio('icon',ic,icon(ic,33),ic===p.icon,signNames[i])).join('')+'</div>'}
  ${label('Kapibara beceneve',`<input name="pet" required maxlength="8" value="${esc(p.pet)}">`)}
- <h3>Szőrszín</h3><div class="colors">${furs.map((s,k)=>radio('fur',k,`<i class="oval" style="background:${coats[k][0]}"></i><small>${s}</small>`,k===p.fur,s)).join('')}</div>
+ <h3>Szőrszín</h3><div class="colors">${furs.map((s,k)=>radio('fur',k,`<i class="oval" style="background:${coats[k][0]}"></i><small>${s}</small>`,k===p.fur,furTitles[k],furLocked&&k!==p.fur)).join('')}</div>
+ ${existing?`<p class="note furNote">${furLocked?'A szőrszín legközelebb '+furTime(p)+' után változtatható.':'A szőrszín 24 óránként egyszer változtatható.'}</p>`:''}
  <p class="error" role="alert"></p>${okButton('Mentés')}</form>`+
  (!petOnly&&existing?btn('deleteProfile:'+i,'Profil törlése','action pink'):'')+back(petOnly?'close':'adminBack'));
  const form=$('#profileForm');
@@ -119,6 +122,8 @@ function editProfile(i,petOnly=false){
   const changes={pet:v.pet.trim(),fur:Number(v.fur)};
   if(!changes.pet){error.textContent='Adj nevet a kapibarának!';return}
   if(changes.pet.length>8){error.textContent='A név legfeljebb 8 karakter lehet!';return}
+  const furChanged=!!existing&&changes.fur!==existing.fur;
+  if(furChanged&&furWait(existing)>0){error.textContent='A szőrszín legközelebb '+furTime(existing)+' után változtatható.';return}
   if(!petOnly){
    const year=Number(v.year),name=v.name.trim();
    if(!name||!Number.isInteger(year)||year<1900||year>currentYear){error.textContent='Ellenőrizd a nevet és az évet!';return}
@@ -127,7 +132,7 @@ function editProfile(i,petOnly=false){
    Object.assign(changes,{name,year,birthday:null,icon:v.icon})
   }
   if(save((active,d)=>{
-    if(existing)Object.assign(d.profiles[i],changes);
+    if(existing){if(furChanged&&furWait(d.profiles[i])>0)return false;Object.assign(d.profiles[i],changes,furChanged?{furAt:Date.now()}:{})}
     else{d.profiles.push({...p,...changes});d.who=d.profiles.length-1}
   })){move('home');msg('Elmentve.')}
  }

@@ -162,6 +162,32 @@
      "note": "Nem átnevezés lett: a Tej 2% régi naplóadatai miatt a c635 változatlan maradt, a Tej 3,5% új tételként (milk-35, Mizo címkeadat) került be."
     }
    ]
+  },
+  {
+   "number": 3,
+   "title": "Kapi-liget javaslatok (4)",
+   "items": [
+    {
+     "text": "Általános · Kérés: naplo egeszseges etelek\nRövid cím: naplo egeszseges etelek\nMelyik részt érinti?: Napló\nLeírás: naplóban számolja külön és irja ki az egészséges és nem egészséges kaloriak összegét\n itt is legyen zöld háttere az egeszsegeseknek",
+     "state": "applied",
+     "note": "Napló: külön egészséges és nem egészséges kcal, zöld háttér és „Egészséges” felirat."
+    },
+    {
+     "text": "Általános · Hibajelzés: gondolkodás\nRövid cím: gondolkodás\nMelyik részt érinti?: Főképernyő\nLeírás: A kapinál csak akkor jelenjenek meg az ételes szövegbuborékok, ha épp éhes. a pöttyök ne lógjanak az arca elé",
+     "state": "applied",
+     "note": "Buborék csak éhes Kapinál; a pöttyök a fej fölött, nem takarják az arcot."
+    },
+    {
+     "text": "Étel · Felvétel: Virsli\nNév: Virsli\nKategória: Nincs megadva",
+     "state": "applied",
+     "note": "A Virsli már megvolt (virsli), de régi mentésekben rejtve volt; betöltéskor egyszer visszakerül."
+    },
+    {
+     "text": "Általános · Kérés: uj szinek\nRövid cím: uj szinek\nMelyik részt érinti?: Főképernyő\nLeírás: legyen 4 új kapi szín, viszont 24 óránként csak egyszer lehessen megváltoztatni.\n\nrózsaszín,  világos kék,  világos barna, világos lila",
+     "state": "applied",
+     "note": "4 új szín (Rózsa, Kék, Világos, Lila); 24 óránként egyszer változtatható, a szülőnek is."
+    }
+   ]
   }
  ]
 }

@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const vm=require('node:vm'),pwaIcon=require('../dev/pwa-icon.cjs');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','dev',f),'utf8');
 const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup','icons','pixel','wardrobe','actor','foodart','feedback','journey'].map(s=>src(s+'.js')).join('\n')+
- ';return {FOODS,kinds,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene,categories,legacyGroups,thinkState,thinkFoods}')();
+ ';return {FOODS,kinds,foodById,eligible,mealStatus,rewardInfo,narration,previewState,actionPicture,icon,icons,shop,shopItems,hobbyRows,hobbies,profile,startState,norm,selectFoods,hasMealFood,stats,approve,clock,progress,startLesson,advance,grantLessonBonus,activeActivity,activateActivity,activityDuration,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today,validFamily,migrate,verifier,sameCheck,exportLocalStorage,importLocalStorage,restoreLocalStorage,isLegacyBackup,importLegacyFamily,legacyStorage,defaultSchedule,validSchedule,scheduleOf,soundAllowed,foodArt,editFood,extract,historicalFood,snapshot,upgrade,artCode,actor,extraMove,itemArt,setScene,categories,legacyGroups,thinkState,thinkFoods,validateAndRepairFamily,furs,furTitles,coats,furWait}')();
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const adminCatalog=require('../dev/admin-catalog.cjs')();
 const admin=Function('ADMIN_CATALOG','FOODS',src('admin-model.js')+';return {adminIssueBlocks,adminBlock,adminSubmission,adminUnsent,validAdminSent,adminStatusOf,validAdminStatus,adminStates,adminKinds,adminStorage,adminChanges,adminLines,adminText,adminIssueUrl,adminSearch,parseAdminField,validAdminRequest}')(adminCatalog,JSON.parse(src('foods.json')));
@@ -156,13 +156,14 @@ test('Fogmosás: a fogkefét tartó mancs a bunda színét követi, nem mindig b
   assert.equal(brush.filter(c=>c==='#b86538').length,rest.filter(c=>c==='#b86538').length,'fur '+fur)
  }
 });
-test('Unatkozó Kapi percenként 20 másodpercig egészséges zöldségre vagy gyümölcsre gondol',()=>{
+test('Éhes Kapi percenként 20 másodpercig egészséges zöldségre vagy gyümölcsre gondol',()=>{
  const o={hidden:['c539']},xs=lib.thinkFoods(o);
  assert.ok(xs.length>20&&xs.every(f=>['Zöldség','Gyümölcs'].includes(f.group)&&lib.eligible(f)&&!f.replaced)&&!xs.some(f=>f.id==='c539'));
  const t0=120*60000;
  const a=lib.thinkState(t0,()=>0,o),b=lib.thinkState(t0+19999,()=>.99,o),c=lib.thinkState(t0+20000,()=>0,o),d=lib.thinkState(t0+60000,()=>.99,o);
  assert.equal(a,xs[0].id);assert.equal(b,a,'egy percen belül ugyanaz');assert.equal(c,null);assert.equal(d,xs.at(-1).id);
- assert.match(src('journey.js'),/!s\.night&&currentActivity\?\.id==='rest'\?'<span class="thinkLayer">/);
+ assert.match(src('journey.js'),/!s\.night&&!s\.awake\?'<span class="thinkLayer">/,'#3: csak éhes Kapi gondol ételre');
+ assert.match(src('styles.css'),/\.thought i:nth-of-type\(1\)\{[^}]*left:106%;top:13%\}/,'#3: a pöttyök a fej fölött vannak');
  assert.equal(lib.hobbies.rest.id,'rest');
  assert.match(src('styles.css'),/header\{position:sticky;top:0/);
 });
@@ -1043,6 +1044,7 @@ test('A főoldal az aktuális játék és a tanulás nevét egymástól függetl
  p.entries.push(e(0,'c539'));html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
  assert.match(html,/Gitározik/);assert.match(html,/<strong>Kalandra fel!<\/strong>/);
  assert.doesNotMatch(html,/thinkLayer/,'tevékenység közben nem unatkozik');
+ {const fed=structuredClone(p);fed.activity='rest';fed.activityPeriod=null;assert.doesNotMatch(render(fed,progress,lib.activeActivity,lib.hobbies,stats),/thinkLayer/,'#3: jóllakott, pihenő Kapi nem gondol ételre')}
  assert.ok(startLesson(p,'ball',D));html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
  assert.match(html,/Gitározik/);assert.match(html,/<strong>Labdázás<\/strong>/);
  p.course.start=shift(D,-2);html=render(p,progress,lib.activeActivity,lib.hobbies,stats);
@@ -1229,4 +1231,42 @@ test('A service worker Pages-alútvonalon menti az appot, offline tartalmat ad �
  let intercepted=false;
  handlers.fetch({request:{method:'GET',mode:'navigate',url:'https://example.test/other/'},respondWith(){intercepted=true}});
  assert.equal(intercepted,false)
+});
+test('#3: a napló külön összegzi az egészséges és a nem egészséges kalóriát',()=>{
+ const rows=[e(0,'c544'),e(1,'virsli'),{...e(2,'c539'),approved:false},{...e(3,'c544'),amount:null}].map((a,i)=>({...a,id:'n'+i}));
+ const s=lib.summary(rows,id=>foodById[id]);
+ assert.equal(s.n,2);assert.equal(s.missing,1);
+ assert.ok(s.healthy>0&&s.other>0);assert.ok(Math.abs(s.healthy+s.other-s.kcal)<1e-9);
+ assert.equal(s.healthy,lib.kcal(rows[0],foodById.c544));assert.equal(s.other,lib.kcal(rows[1],foodById.virsli));
+ assert.match(src('diary.js'),/\$\{icon\('smile',16\)\}Egészséges · ≈ \$\{fmt\(s\.healthy,1\)\} kcal/,'mosoly a kapszulában');
+ assert.match(src('diary.js'),/icon\('smile',14\)\+'Egészséges<\/span> · '/,'mosoly a bejegyzésben');
+assert.doesNotMatch(src('diary.js'),/' tétel'\)/,'a tételszám nem külön sor');
+ assert.match(src('diary.js'),/<div class="kcalHead"><span>\$\{rows\.length\} tétel<\/span>/,'a fejléc bal oldalán a tételszám, nem a „Ma”');
+ assert.match(src('diary.js'),/'frame'\+\(e\.noReward\?'':' rewardFood'\)/);
+ assert.match(src('first.css'),/\.list button\.frame\.rewardFood\{background:#e2f5df\}|\.list button\.frame\.rewardFood\{/);
+});
+test('#3: a régi mentésekben elrejtett virsli egyszer visszakerül, utána újra törölhető',()=>{
+ const d=startState();delete d.virsliRestored;d.hidden=['virsli','c544'];
+ assert.equal(lib.validateAndRepairFamily(d),true);
+ assert.deepEqual(d.hidden,['c544']);assert.equal(d.virsliRestored,true);assert.ok(lib.validFamily(d));
+ d.hidden.push('virsli');assert.equal(lib.validateAndRepairFamily(d),false);assert.deepEqual(d.hidden,['c544','virsli'],'a szülő újbóli törlése megmarad');
+ assert.equal(lib.validFamily({...startState(),virsliRestored:false}),false);
+ assert.deepEqual(lib.migrate({who:0,profiles:[]}).hidden,[]);
+ const v2=lib.upgrade({ver:2,who:0,profiles:[],custom:[]});assert.deepEqual(v2.hidden,[]);assert.equal(v2.virsliRestored,true);
+});
+test('#3: nyolc bundaszín, a szín 24 óránként egyszer változhat',()=>{
+ assert.deepEqual(lib.furs,['Barna','Szürke','Fehér','Fekete','Rózsa','Kék','Világos','Lila']);
+ assert.deepEqual(lib.furTitles.slice(4),['Rózsaszín','Világoskék','Világosbarna','Világoslila']);
+ assert.match(src('parent.js'),/<small>\$\{s\}<\/small>`,k===p\.fur,furTitles\[k\]/);
+ assert.equal(lib.coats.length,lib.furs.length);assert.ok(lib.coats.every(c=>c.length===5&&c.every(x=>/^#[0-9a-f]{6}$/.test(x))));
+ const d=startState(),p=d.profiles[0],now=1_800_000_000_000;
+ assert.equal(lib.furWait(p,now),0,'új profilnál nincs várakozás');
+ p.fur=7;p.furAt=now;assert.ok(lib.validFamily(d));
+ assert.equal(lib.furWait(p,now+1000),86400000-1000);assert.equal(lib.furWait(p,now+86400000),0);
+ assert.equal(lib.furWait({furAt:now+5*86400000},now),86400000,'jövőbeli időbélyeg legfeljebb egy napig zár');
+ p.furAt=-1;assert.equal(lib.validFamily(d),false);p.furAt=now;p.fur=8;assert.equal(lib.validFamily(d),false);
+ const parent=src('parent.js');
+ assert.match(parent,/if\(furChanged&&furWait\(existing\)>0\)\{error\.textContent='A szőrszín legközelebb '/);
+ assert.match(parent,/furChanged\?\{furAt:Date\.now\(\)\}:\{\}/);
+ assert.doesNotMatch(parent,/petOnly[^\n]*furWait/,'a korlát a szülői szerkesztőre is vonatkozik');
 });
