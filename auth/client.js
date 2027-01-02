@@ -38,6 +38,16 @@ window.kapiPilot={
   if(!response.ok)throw Error();
   return response.json()
  },
+ async family(action,args){
+  if(!this.enabled)throw Error('Zárt próba');
+  const headers={apikey:key,'Content-Type':'application/json'};
+  if(access)headers.Authorization='Bearer '+access;
+  const response=await fetch(base+'/rest/v1/rpc/family_pilot',{
+   method:'POST',headers,body:JSON.stringify({action,args}),signal:AbortSignal.timeout(12000)
+  });
+  if(!response.ok)throw Error();
+  return response.json()
+ },
  logout(){
   access=null;
   if(client){client.signOut({scope:'local'}).catch(()=>{});client=null}

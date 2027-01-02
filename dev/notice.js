@@ -1,5 +1,5 @@
 // A készülék döntése nem része a hordozható játékmentésnek.
-const noticeKey='kapiliget-device.notice',noticeVersion='pilot-1';
+const noticeKey='kapiliget-device.notice',noticeVersion='pilot-2';
 const welcome=$('#welcome'),pilot=window.kapiPilot;
 function deviceChoice(){
  try{
@@ -10,17 +10,17 @@ function deviceChoice(){
 const privacyTitle='Adatkezelés és biztonság',familyTitle='Hogyan működik a családi liget?';
 function privacyCopy(){
  return '<p>Ez egy zárt próba. Csak kitalált neveket és játékadatokat használjatok.</p>'+
- '<p>📱 A becenév, a játékállás, az étkezési napló, a beállítások és a PIN ellenőrző adata ebben a böngészőben marad. A gyereknek nem kell fiók.</p>'+
+ '<p>📱 Helyi módban a becenév, a játékállás, az étkezési napló, a beállítások és a PIN ellenőrző adata ebben a böngészőben marad. A gyereknek nem kell fiók.</p>'+
  '<p>🔒 A PIN gyerekzár. A helyi mentés és a letöltött másolat nincs titkosítva. Telefoncsere előtt készíts másolatot a szülői sarokban. A webhely adatainak törlése a helyi állást is törli.</p>'+
  '<p>🌐 A webhely betöltésekor a tárhelyszolgáltató technikai adatokat, például IP-címet és böngészőadatokat kaphat. A privát próbahelyet az OpenAI Sites szolgálja ki.</p>'+
- '<p>☁️ A külön Google-próbában a Google és a Supabase azonosítja a szülőt. A tesztadatbázis Frankfurtban tárolja az engedélyezett címet, a fiókazonosítót, a döntés verzióját és idejét. Visszavonáskor annak ideje is megmarad. Játékadatot nem töltünk fel.</p>'+
+ '<p>☁️ A külön Google-próbában a Google és a Supabase azonosítja a szülőt. A tesztadatbázis Frankfurtban tárolja az engedélyezett címet, a fiókazonosítót, a döntés verzióját és idejét. Visszavonáskor annak ideje is megmarad. A felhős próbában a kitalált Kapi-nevet, jelet, a gondviselőket, a PIN ellenőrző adatát és a párosításokat is mentjük. A napló helyben marad. A közös telefonon a választó minden Kapi nevét és jelét mutatja. A böngésző 30 napig használhatja a párosítást. A jogosultság korábban is visszavonható.</p>'+
  '<p>🗝️ A helyi döntés itt, a felhős döntés új Google-belépés után vonható vissza. A megosztás ki van kapcsolva. A próba megőrzési ideje még nincs véglegesítve.</p>'+
  '<p>✉️ '+(pilot?'Üzemeltető, kérdések és törlési kérelmek: '+esc(pilot.contact):'Helyi fejlesztői példány. A Google-belépés zárva.')+'</p><p>Tájékoztató · '+noticeVersion+'</p>'
 }
 function familyCopy(){
- return '<p>🌱 Most csak helyben játszhattok. Így működik majd a családi liget.</p>'+
+ return '<p>🌱 A próba már kezeli a közös és a saját telefont. A napló szinkronja és a látogatás később érkezik.</p>'+
  '<p>🏠 Két gondviselő a saját Google-fiókjával kezelheti ugyanazt a gyereket. A szülő telefonján képpel választotok profilt. A szülői rész két perc tétlenség után visszazár.</p>'+
- '<p>📱 Saját gyerektelefonon a szülő egy Kapit párosít. A jóváhagyást a saját telefonjáról intézheti.</p>'+
+ '<p>📱 Saját gyerektelefonon a szülő egy Kapit párosít. A szülő a saját telefonján adja ki a párosító kódot. Közös telefonon átadás előtt koppints a Más játszik gombra. Két perc szünet után újra PIN kell.</p>'+
  '<p>🌳 Az unokatestvérek külön háztartásban maradnak. A családkód látogatásra szól. A szülő külön hagyja jóvá a csatlakozást és a megosztott Kapikat. Nincs nyilvános keresés.</p>'+
  '<details><summary>👀 Mit lát egy látogató?</summary><div class="visitor"><b>🦫 Málna · minta</b><p>⭐ 8 csillag · 🌞 3 egészséges nap</p>🍎 Reggeli kész · Ebéd következik<p>🎨 Rajzolni tanul · 1 jóváhagyásra vár</p></div>A teljes főképernyőt látja. A napló, a beállítások és a módosítás csak a saját családnak érhetők el.</details>'
 }
@@ -39,7 +39,7 @@ function step(id,title,picture='book',color='lav'){
 }
 function page(title,body){
  welcome.hidden=false;
- welcome.innerHTML='<h1 tabindex="-1">'+icon('lock',26)+title+'</h1><div class="welcomeBody">'+body+'</div>';
+ welcome.innerHTML='<h1 tabindex="-1">'+icon('lock',26)+esc(title)+'</h1><div class="welcomeBody">'+body+'</div>';
  welcome.scrollTop=0;welcome.firstChild.focus({preventScroll:true})
 }
 const again=step('intro','Vissza','back'),stopStep=step('stop','Most nem','cross');
@@ -47,7 +47,7 @@ function intro(){
  page('Kapi-liget · Szülőknek','<div class="hello"><img src="./icon-192.png" width="82" height="82" alt=""><b>Szia! Kérj meg egy felnőttet, hogy segítsen az indulásban!</b></div>'+
  '<p>Ez egy zárt próba. Csak kitalált adatokkal játsszatok. A napló és a játékállás ezen a telefonon marad. A megosztás ki van kapcsolva.</p>'+
  step('privacy',privacyTitle)+step('family',familyTitle,'home')+
- step('local','Játék ezen a telefonon','home','green')+step('cloud','Szülői Google-próba','lock','gold')+stopStep)
+ step('local','Játék ezen a telefonon','home','green')+step('cloud','Szülői Google-próba','lock','gold')+stopStep+(pilot?.enabled?step('family-redeem','Saját telefon párosítása','home'):''))
 }
 function confirmNotice(cloud){
  page(cloud?'Azonosított szülő':'Helyi játék',privacyCopy()+
@@ -72,7 +72,7 @@ function localGate(exportOnly){
 }
 let cloudTimer,flow=0;
 function endCloud(){
- flow++;clearTimeout(cloudTimer);pilot?.logout()
+ flow++;clearTimeout(cloudTimer);cloudTimer=null;pilot?.logout()
 }
 async function cloudAction(action,code){
  const current=++flow;
@@ -81,8 +81,9 @@ async function cloudAction(action,code){
   if(action==='login'){await pilot.login();return}
   const result=await pilot.decision(action,noticeVersion,code);
   if(current!==flow)return;
+  if(document.hidden){endCloud();intro();return}
   if(result==='accepted'){
-   page('Elfogadva','<p>✅ A szülői döntést rögzítettük. A párosítás és a felhős játék később érkezik. A megosztás ki van kapcsolva.</p>'+step('revoke','Döntés visszavonása','lock')+again)
+   return household.enter()
   }else if(result==='pending'&&action==='status')confirmNotice(true);
   else if(result==='pending'&&action==='revoke'){endCloud();page('Visszavonva','<p>A felhős döntést visszavontad.</p>'+again);return}
   else throw Error();
@@ -95,6 +96,8 @@ async function cloudAction(action,code){
 welcome.onclick=e=>{
  const b=e.target.closest('[data-step]');if(!b||b.disabled)return;
  const s=b.dataset.step;
+ if(s.startsWith('family-'))return household.click(s.slice(7));
+ if(s==='revoke')household.stop();
  switch(s){
   case 'intro':endCloud();if(deviceChoice())location.reload();else intro();break;
   case 'privacy':page(privacyTitle,privacyCopy()+again);break;
@@ -113,12 +116,13 @@ welcome.onclick=e=>{
   case 'revoke':cloudAction('revoke');break
  }
 };
-function bootNotice(){
+async function bootNotice(){
  const url=new URL(location.href),code=url.searchParams.get('code');
  if(code||url.searchParams.has('error')||/access_token=|error=/.test(url.hash)){
   history.replaceState(null,'',url.pathname);
   if(pilot?.enabled&&code)return cloudAction('status',code);
   return page('A belépés megszakadt',again)
  }
+ if(pilot?.enabled&&await household.boot())return;
  if(deviceChoice())startLocal();else intro()
 }

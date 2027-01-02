@@ -155,10 +155,12 @@ document.addEventListener('input',active);
 document.addEventListener('pointerdown',active);
 window.addEventListener('storage',e=>{
  if((e.key===noticeKey||e.key===null)&&welcome.hidden&&!deviceChoice()){location.reload();return}
- if(!welcome.hidden){if(gameStore.affectsGame(e.key)){exitModal();endCloud();intro()}return}
+ if(!welcome.hidden){if(gameStore.affectsGame(e.key)){exitModal();household.stop();endCloud();intro()}return}
  if(gameStore.affectsGame(e.key)){navTaps=null;if(tour.open)finishTour(false);exitModal();read();move('home');msg('Másik ablakból frissítve.')}
 });
 document.addEventListener('visibilitychange',()=>{
+ household.visibility(document.hidden);
+ if(document.hidden&&cloudTimer&&$('#understood')){endCloud();intro()}
  if(document.hidden){navTaps=null;exitModal();window.speechSynthesis?.cancel()}
  else if(welcome.hidden&&!refreshDay()){draw();if(tour.open)positionTour()}
 });

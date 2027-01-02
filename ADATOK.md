@@ -1,6 +1,8 @@
 # Ételadatok és játékmechanika
 
-## Privát próba · pilot-1
+## Privát próba · pilot-2
+
+Az új verzió külön elfogadást kér. A szerver a háztartáshoz kapcsolja a két gondviselőt, a választott Kapi-nevet és jelet, a PIN sózott ellenőrző értékét, változatszámát és a hibás próbák számlálóját. A próba nem olvassa be a helyi naplót. A böngésző az IndexedDB-ben tárolja a készülék jogosultságát igazoló véletlen azonosítót. A szerveren a lenyomat szerepel. A párosítás 30 napig használható, utána újra kell párosítani. A lejárat nem jelent adattörlést. A helyi alaphelyzetbe állítás nem törli a felhős háztartást. A szülő az összes telefont leválaszthatja. A megosztás továbbra is ki van kapcsolva.
 
 A v3 játékállás, az ételadatok és a PIN-es v1 export változatlan. A készülék külön `kapiliget-device.notice` kulcsban tárolja a verziót, az időpontot és a telefonválasztást. Ez nem kerül át játékimporttal. A visszavonás a döntést törli, a játékállást megtartja. Az alkalmazás alaphelyzetbe állítása mindkettőt eltávolítja. A felhős azonosítás és a döntés adatai a [tesztadatbázis leírásában](database/README.md) szerepelnek. A megosztás alapból ki van kapcsolva.
 

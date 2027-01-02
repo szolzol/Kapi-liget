@@ -95,6 +95,7 @@ async function main(){
     const shot=await call('Page.captureScreenshot',{format:'png'});
     writeFileSync(join(process.env.KAPI_SCREENSHOTS,'android-szulo.png'),Buffer.from(shot.data,'base64'))
    }
+   await require('./household.cjs')(evaluate,call,'android');
    await require('./notice.cjs')(evaluate)
   }
   const info=await evaluate(`(async()=>{

@@ -57,6 +57,7 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
      const shot=await call('Page.captureScreenshot',{format:'png'});
      fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'szulo-'+width+'.png'),Buffer.from(shot.data,'base64'))
     }
+    await require('./household.cjs')(evaluate,call,width);
    }
    await require('./notice.cjs')(evaluate);
    // A külön Chrome-profilban hálózat nélkül is menjen a mentés és a visszaolvasás.

@@ -1,10 +1,17 @@
 # Kapi-liget 0.1.1
 
-## Családi liget · 3. szakasz · privát próba
+## Családi liget · 4. szakasz · privát próba
 
 Az eredeti 0.1.1 marad a GitHub Pagesen. A fejlesztési ágat külön, tulajdonosi hozzáférésű HTTPS-oldalon próbáljuk. A tárhely ChatGPT-belépést kérhet. A játékban a helyi út Google nélkül működik. Szülői tájékoztató, elfogadás, PIN és telefonválasztás után indul a játék. A „Most nem” után a korábbi állás megmarad.
 
-A Szülői sarokban az „Adatkezelés és biztonság” és a „Hogyan működik a családi liget?” újranyitható. A privát Google-próba csak a szülő azonosítására és a döntésére szolgál. Kizárólag kitalált játékadatot használj. A profilok, naplók és a PIN a böngészőben maradnak. A két webcím külön tárhelyet használ. [A próba részletei](FEJLESZTOI-ATADAS.md).
+A Szülői sarokban az „Adatkezelés és biztonság” és a „Hogyan működik a családi liget?” újranyitható. A felhős próba most profilválasztásra és Kapi simogatására szolgál. A teljes játék továbbra is a helyi módban érhető el. Kizárólag kitalált játékadatot használj.
+
+1. A Szülői Google-próba után fogadd el az új tájékoztatót, majd válaszd a Háztartás és telefonok gombot. Hozz létre egy háztartást, adj meg közös PIN-t, majd az Új Kapi gombbal válassz nevet és jelet.
+2. Közös telefonon válaszd a Közös telefon beállítása gombot. A gyerek rámutat a képre, a szülő beírja a PIN-t. Átadáskor nyomd meg a Más játszik gombot.
+3. Saját gyerektelefonhoz a szülő a választott Kapi mellett indítja a párosítást. A gyerek telefonján a kezdőlap Saját telefon párosítása gombjához írd be az egyszeri kódot.
+4. A második szülő külön gondviselői kódot kap. A meghívott a saját engedélyezett Google-fiókjával, a meghívóval és a közös PIN-nel csatlakozik. A privát tárhely jelenleg csak a tulajdonost engedi be, így a második valódi szülő tesztjéhez külön hozzáférés szükséges.
+
+A napló, a helyi PIN és a játékállás helyben marad. A két webcím külön tárhelyet használ. [A próba részletei](FEJLESZTOI-ATADAS.md).
 
 Magyar, telefonra tervezett kapibarajáték. Minden profilhoz saját napló, csillagok, kincsek és tanulási sorozat tartozik. Az ételtár közös. A `docs/index.html` önálló HTML-ként tartalmazza a játék grafikáját, betűtípusát és adatbázisát; a telepíthető, offline apphoz a `docs` mappában a build által készített manifest, ikonok és service worker is szükséges.
 
