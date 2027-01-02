@@ -9,6 +9,7 @@
     "test": "node --test tests/liget.test.cjs",
     "build": "node dev/build.cjs",
     "start": "node dev/preview.cjs",
+    "test:db": "node --test database/test.cjs",
     "test:android": "node tests/android-chrome.cjs",
     "check": "npm run build && npm test && node --test tests/home-layout.test.cjs"
   }

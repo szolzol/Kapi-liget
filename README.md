@@ -186,6 +186,8 @@ A kérések csak az adott böngésző `kapiliget-admin.*` helyi tárhelyén vann
 
 ## Fejlesztés
 
+A Családi liget 2. szakaszában elkészült az [elkülönített adatbázis és jogosultsági próba](database/README.md). Az alkalmazás továbbra sem kapcsolódik hozzá.
+
 A Családi liget 0–1. szakaszában a játék helyi mentése külön modulba került. A régi játékállások helyben maradnak. Nem kell fiók vagy költöztetés. A felhős tárhely még nincs bekapcsolva. [Fejlesztési határok és mentési próbák](FEJLESZTOI-ATADAS.md).
 
 Node.js 22 vagy frissebb szükséges a fejlesztői parancsokhoz. Nincs telepítendő npm-függőség. A kész HTML megnyitásához Node.js sem kell. A Codex és más fejlesztői ügynökök először a gyökérben lévő [AGENTS.md](AGENTS.md) szabályait és a [fejlesztői átadást](FEJLESZTOI-ATADAS.md) olvassák el. A kiadási verzió forrása a `package.json`; a build ezt mindkét HTML `application-version` metaadatába beírja. A verzió nem mentési sémaszám.

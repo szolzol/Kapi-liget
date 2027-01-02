@@ -44,3 +44,7 @@ A `dev/storage.js` a játék egyetlen közvetlen localStorage-kapcsolata. A `loc
 A `dev/backup.js` végzi a fájlformátum kezelését és az ellenőrzést. A helyi v3 állás és a v1 export változatlan. Az import előnézete a betöltéskor ellenőrzött revíziót és PIN-adathosszt is vizsgálja. Az admin külön marad. Sikertelen importnál ellenőrizd az eredeti kulcsokat, tárhelyhibánál a visszaállítás is meghiúsulhat. Helyreállítás előtt mindig őrizd meg az eredeti mentést.
 
 Próbák: `npm test`, `npm run build`, `npm run check`, majd a README helyi Android Chrome és telepített PWA lépései. Külön ellenőrizendő a hálózat nélküli mentés, sérült adat írásvédelme, eltérő ablakok, visszaállítási hiba és más alkalmazások kulcsainak érintetlensége.
+
+## Családi liget • 2. szakasz • adatbázis
+
+A külön frankfurti tesztprojekt és a [jogosultsági modell](database/README.md) elkészült. A két migráció futott, a visszagörgetett próbák után nulla fiók és nulla profil maradt. Az adatbázis külön ellenőrzése `npm run test:db`. A játék buildje ettől független. A szervermentes helyi játék és az admin változatlan. Az online bekötés előtt rögzíteni kell az üzemeltetőt, az első szülőt, a webcímet és az adatkezelési feltételeket. Az első jogosultságot tilos az első belépőnek automatikusan megadni.
