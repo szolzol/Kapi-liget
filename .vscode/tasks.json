@@ -1,8 +1,8 @@
 {
  "version":"2.0.0",
  "tasks":[
-  {"label":"Kapi • Tesztek","type":"process","command":"node","args":["--test","tests/liget.test.cjs"],"group":{"kind":"test","isDefault":true},"problemMatcher":[]},
-  {"label":"Kapi • HTML összeállítása","type":"process","command":"node","args":["dev/build.cjs"],"dependsOn":"Kapi • Tesztek","group":{"kind":"build","isDefault":true},"problemMatcher":[]},
-  {"label":"Kapi • Helyi előnézet","type":"process","command":"node","args":["dev/preview.cjs"],"dependsOn":"Kapi • HTML összeállítása","problemMatcher":[]}
+  {"label":"Kapi • Tesztek","type":"process","command":"node","args":["--test","tests/liget.test.cjs"],"dependsOn":"Kapi • HTML összeállítása","group":{"kind":"test","isDefault":true},"problemMatcher":[]},
+  {"label":"Kapi • HTML összeállítása","type":"process","command":"node","args":["dev/build.cjs"],"group":{"kind":"build","isDefault":true},"problemMatcher":[]},
+  {"label":"Kapi • Helyi előnézet","type":"process","command":"node","args":["dev/preview.cjs"],"dependsOn":"Kapi • Tesztek","problemMatcher":[]}
  ]
 }

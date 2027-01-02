@@ -7,6 +7,14 @@ const lib=Function('const FOODS='+src('foods.json')+';\n'+['pin','rules','backup
 const {FOODS,foodById,profile,startState,selectFoods,stats,approve,clock,progress,startLesson,advance,buy,toggle,revise,ageAt,reference,qty,kcal,summary,shift,today}=lib;
 const adminCatalog=require('../dev/admin-catalog.cjs')();
 const admin=Function('ADMIN_CATALOG','FOODS',src('admin-model.js')+';return {adminIssueBlocks,adminBlock,adminSubmission,adminUnsent,validAdminSent,adminStatusOf,validAdminStatus,adminStates,adminKinds,adminStorage,adminChanges,adminLines,adminText,adminIssueUrl,adminSearch,parseAdminField,validAdminRequest}')(adminCatalog,JSON.parse(src('foods.json')));
+test('A játék és az admin buildje a csomag kiadási verzióját jelzi',()=>{
+ const version=require('../package.json').version;
+ assert.match(version,/^\d+\.\d+\.\d+$/);
+ for(const file of ['index.html','admin/index.html']){
+  const html=fs.readFileSync(path.join(__dirname,'..','docs',file),'utf8');
+  assert.ok(html.includes(`<meta name="application-version" content="${version}">`),file);
+ }
+});
 test('Az admin ismeri a teljes gyári ételsémát, és a játék szerinti alapértékeket mutatja',()=>{
  const food=admin.adminKinds.food;
  assert.deepEqual(new Set(['id',...food.fields.map(([key])=>key)]),new Set(FOODS.flatMap(Object.keys)));

@@ -1,6 +1,10 @@
 # Kapi-liget, fejlesztési alapelvek
 
-A család a játékot telefonon, magyarul használja. Az óvodás képről választ. A szülő ellenőrzi a naplót. Először olvasd el a README.md és az ADATOK.md fájlt. A 4.0 működéséből indulj ki. A mentési séma változatlanul 3-as verziójú.
+A család a játékot telefonon, magyarul használja. Az óvodás képről választ. A szülő ellenőrzi a naplót. Először olvasd el a README.md, az ADATOK.md és a FEJLESZTOI-ATADAS.md fájlt. A 0.1.0 kiadás a korábbi 4.0 működését őrzi; a mentési séma változatlanul 3-as verziójú.
+
+- A felhasználóval magyarul kommunikálj. Minden feladatnál frissítsd az érintett dokumentációt, tesztelj alaposan, és amikor alkalmazható, töltsd fel a változást GitHubra és GitHub Pagesre. Publikálás előtt ellenőrizd a munkafát, a távoli főágat és az esetleges felülírásokat.
+- Gyerekeknek készülő alkalmazás: őrizd meg a meglévő localStorage-mentéseket, szülői beállításokat és PIN-működést.
+- 2027. január 1-jétől minden frissítést az asztali mobil-emuláció mellett Android-emulátor valódi Chrome böngészőjében is ellenőrizni kell; az elmaradást kifejezetten jelezd.
 
 - A dev könyvtár a forrás. A docs/index.html a játék önálló HTML-je; a docs/admin/index.html külön előállított aloldal. Nincs szerveroldali kód, távoli adatlekérés vagy betöltött külső betűtípus.
 - Ételcsoport megszüntetésekor a régi nevet tartsd a `legacyGroups` listában (`dev/rules.js`): a mentésellenőrzés (`validFamily`) a naplóképek és családi ételek csoportját ehhez is méri, különben a régi mentés érvénytelen lesz. A gyári ételadat módosítása a pillanatképpel rögzített bejegyzéseket nem érinti; azonosítót ne írj át, átnevezés helyett új tételt vegyél fel.
@@ -15,7 +19,7 @@ A család a játékot telefonon, magyarul használja. Az óvodás képről vála
 - A biztonsági mentés egy fájlba exportálja az alkalmazás teljes `kapiliget.*` localStorage-állapotát, a PIN-beállítással együtt. A fájl nem titkosított, az importnak validálnia kell az adatokat, és nem törölheti az origin más alkalmazásainak kulcsait.
 - Saját étel és profilnév soha ne kerüljön nyers HTML-be. Valós családi napló, kulcs, PIN és biztonsági másolat ne kerüljön a projektbe vagy a tesztekbe.
 - A napi határ Europe/Budapest szerinti. Csak az ismert mennyiségű, jóváhagyott étel számít az összegbe. Az ismeretlen adatot jelöld külön.
-- A módosításhoz adj regressziós tesztet. Futtasd a `node --test tests/liget.test.cjs` és a `node dev/build.cjs` parancsot. Nézetmódosításnál ellenőrizd a 320, 390 és 430 px széles elrendezést.
+- A viselkedésmódosításhoz adj regressziós tesztet. Futtasd az `npm run check` parancsot (build, `node --test tests/liget.test.cjs`, majd böngészős teszt). Nézetmódosításnál ellenőrizd a 320, 390 és 430 px széles elrendezést; a kimaradó böngészős teszt nem sikeres ellenőrzés.
 - Minden frissítést Android-emulátor Chrome-jában is ellenőrizz: kiadás előtt a helyi buildet, publikálás után a Pages-verziót. Futtasd az `npm run test:android` parancsot a README szerint, készíts képernyőképet, és külön jelezd, ha a valódi Android-böngészős ellenőrzés elmaradt. Az asztali mobil-emuláció ezt nem helyettesíti.
 - Írd le magyarul, mely fájlokat módosítottad, mit próbáltál ki és mi maradt ellenőrizetlen. Frissítsd a kész HTML-t is.
 - Az alkalmazásikont a `dev/pwa-icon.cjs` a játék `actor()` rajzából készíti, csak a fej mentési rétegét (save-mélység ≥ 2) megtartva. Ne rajzolj kézzel külön ikont. A kivágás a `crops` konstansban van. A maskable kivágás másfélszer akkora, mint a normál, mert az Android-indító csak a középső kb. kétharmadot mutatja; így ott ugyanaz a közeli fej látszik. A szem, a pofapír és a száj a 40%-os sugarú biztonsági körben marad; ezt teszt ellenőrzi. Ha az `actor` fejrajza változik, nézd meg az ikont is. A telepített appok ikonja késve frissül; iOS-en csak újbóli hozzáadással.

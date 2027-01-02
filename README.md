@@ -1,4 +1,4 @@
-# Kapi-liget 4.0
+# Kapi-liget 0.1.0
 
 Magyar, telefonra tervezett kapibarajáték. Minden profilhoz saját napló, csillagok, kincsek és tanulási sorozat tartozik. Az ételtár közös. A `docs/index.html` önálló HTML-ként tartalmazza a játék grafikáját, betűtípusát és adatbázisát; a telepíthető, offline apphoz a `docs` mappában a build által készített manifest, ikonok és service worker is szükséges.
 
@@ -6,7 +6,7 @@ Magyar, telefonra tervezett kapibarajáték. Minden profilhoz saját napló, csi
 
 Első megnyitáskor egy szülőnek szóló üdvözlőkártya és tíz rövid, léptethető magyarázat mutatja meg a felületet. A világos keret az élő gombokat követi. A hangszóró az adott lépést olvassa fel. A Tanulás lépés az új tevékenységek tanítását és a kitartó, egészséges életmódot, a Kincsek lépés az étkezésekért kapott csillagok felhasználását magyarázza. A Kihagyom gombbal vagy az X-szel kiléphetsz. A bemutató befejezése vagy átugrása után egy rövid ideig látszik a **Részletes kézikönyv** értesítés. Megérintve megnyílik a szülőnek szóló részletes útmutató, benne kiemelve a tápértékbecslés korlátaival.
 
-A 4.0 első indítását a játék böngészőnként jegyzi meg a `kapiliget.guide.v4` kulcson. Ez nem változtatja meg a profilokat, a PIN-t vagy a naplót. A **Szülői sarokból** az útmutató érhető el. Az értesítések külön X-szel bezárhatók, rövid idő után eltűnnek, illetve lapváltáskor is bezáródnak. A bemutató végén előbb a **Részletes kézikönyv**, majd külön értesítésben a telepítési lehetőség jelenik meg.
+A korábbi 4.0-ban bevezetett első indítást a játék továbbra is a `kapiliget.guide.v4` kulcson jegyzi meg. A 0.1.0 kiadási verzióra váltás nem változtatja meg ezt a kulcsot, a profilokat, a PIN-t vagy a naplót. A **Szülői sarokból** az útmutató érhető el. Az értesítések külön X-szel bezárhatók, rövid idő után eltűnnek, illetve lapváltáskor is bezáródnak. A bemutató végén előbb a **Részletes kézikönyv**, majd külön értesítésben a telepítési lehetőség jelenik meg.
 
 ## Telepítés és offline használat
 
@@ -180,23 +180,23 @@ Az `import` a `gh` parancssori eszközzel olvassa az issue-t (vagy `--file törz
 
 A kérések csak az adott böngésző `kapiliget-admin.*` helyi tárhelyén vannak. A korábbi, csak ételes változatban mentett kérések és az admin PIN változatlanul megmaradnak; a saját beküldési jelölések külön kulcsra (`kapiliget-admin.sent.v1`, elemei `{text, at}`) kerülnek, a kérések listája nem változik; a JSON-export szerkezete (`version: 1`, `requests`) sem változott, csak új `kind` értékek (`general`, `treasure`, `activity`) és általános kérésnél új `action` értékek (`bug`, `idea`) jelenhetnek meg benne. Nem szinkronizálódnak, és nem részei a játék biztonsági mentésének. A szerkesztő nem olvassa és nem módosítja a szülői PIN-t, a naplókat vagy a családi ételfelülírásokat. Ne írj személyes adatot vagy PIN-t a javaslatokba; a GitHub-issue nyilvános lehet. A webhelyadatok törlése a játékmenetet is érintheti, ezért előtte exportáld a játék mentését és külön az admin kéréseit.
 
-## Fejlesztés VS Code-ban
+## Fejlesztés
 
-Node.js 22 vagy frissebb szükséges a fejlesztői parancsokhoz. Nincs telepítendő npm-függőség. A kész HTML megnyitásához Node.js sem kell.
+Node.js 22 vagy frissebb szükséges a fejlesztői parancsokhoz. Nincs telepítendő npm-függőség. A kész HTML megnyitásához Node.js sem kell. A Codex és más fejlesztői ügynökök először a gyökérben lévő [AGENTS.md](AGENTS.md) szabályait és a [fejlesztői átadást](FEJLESZTOI-ATADAS.md) olvassák el. A kiadási verzió forrása a `package.json`; a build ezt mindkét HTML `application-version` metaadatába beírja. A verzió nem mentési sémaszám.
 
 1. Csomagold ki a projektet, majd a **File → Open Folder** menüvel nyisd meg a `package.json` mappáját.
-2. A **Terminal → Run Task → Kapi • Helyi előnézet** automatikusan lefuttatja a teszteket, felépíti az oldalt és indítja a szervert.
+2. A **Terminal → Run Task → Kapi • Helyi előnézet** felépíti az oldalt, lefuttatja a szabályteszteket és indítja a szervert. A teljes ellenőrzéshez futtasd az `npm run check` parancsot is.
 3. Nyisd meg a [helyi előnézetet](http://127.0.0.1:5500/). Változtatás után indítsd a **Run Build Task** feladatot, majd frissítsd a böngészőt. A szerver leállítása Ctrl+C.
 4. A chathez a `PROMPTOK.md` feladatai közül válassz egyet. A `dev` mappán dolgozz. A `docs/index.html`, a `docs/admin/index.html` és az `Eteltar.csv` a következő összeállításkor felülíródik.
 
 ```sh
-node --test tests/liget.test.cjs
 node dev/build.cjs
+node --test tests/liget.test.cjs
 node --test tests/home-layout.test.cjs
 node dev/preview.cjs
 ```
 
-A böngészős teszt telepített Chrome-ot vagy Chromiumot használ; eltérő hely esetén a `CHROME_BIN` környezeti változóval adható meg. Böngésző hiányában a teszt kimarad. Ellenőrzi a játék és az admin mobilos elrendezését, valamint a PIN és a kérések kezelését, a lakat tízkoppintásos belépését, a Vissza a játékba gombot (a `/Kapi-liget/admin` alútvonalon is), a mentetlen szerkesztés védelmét, valamint a kérésállapotokat régi és módosított piszkozattal és egy második, üres böngészőtárolóban is. A `KAPI_SCREENSHOTS` változóval megadott mappába az adminról is készülnek képek.
+Az `npm run check` a buildet, a szabálytesztet és a böngészős tesztet is futtatja, ebben a sorrendben. A böngészős teszt telepített Chrome-ot vagy Chromiumot használ; eltérő hely esetén a `CHROME_BIN` környezeti változóval adható meg. Böngésző hiányában a teszt kimarad, ami nem tekinthető elvégzett ellenőrzésnek. Ellenőrzi a játék és az admin mobilos elrendezését, valamint a PIN és a kérések kezelését, a lakat tízkoppintásos belépését, a Vissza a játékba gombot (a `/Kapi-liget/admin` alútvonalon is), a mentetlen szerkesztés védelmét, valamint a kérésállapotokat régi és módosított piszkozattal és egy második, üres böngészőtárolóban is. A `KAPI_SCREENSHOTS` változóval megadott mappába az adminról is készülnek képek.
 
 ### Android-emulátor minden kiadáshoz
 

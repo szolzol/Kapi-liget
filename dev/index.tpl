@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <meta charset="UTF-8">
+<meta name="application-version" content="__VERSION__">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff9e9">
 <meta name="apple-mobile-web-app-capable" content="yes">

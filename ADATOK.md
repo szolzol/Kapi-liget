@@ -1,5 +1,7 @@
 # Ételadatok és játékmechanika
 
+A 0.1.0 kiadási verzió a korábbi 4.0 játékadatokat és a 3-as mentési sémát megtartja; nem az ételadatok vagy a mentés formátumának verziója. A fejlesztési és kiadási folyamatot a [fejlesztői átadás](FEJLESZTOI-ATADAS.md) írja le.
+
 ## Mit jelent a napló száma?
 
 A kijelzett kcal a jóváhagyott és ismert mennyiségű ételek becsült energiatartalma. A kihagyott ételek és az ismeretlen korábbi adagok nincsenek benne. A katalógus tudatosan válogatott, így a napló akár csak a nap egy részéről ad képet. A számokból nem érdemes eldönteni, hogy egy gyerek eleget evett-e.

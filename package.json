@@ -1,6 +1,6 @@
 {
   "name": "kapi-liget",
-  "version": "4.0.0",
+  "version": "0.1.0",
   "private": true,
   "engines": {
     "node": ">=22"
@@ -10,6 +10,6 @@
     "build": "node dev/build.cjs",
     "start": "node dev/preview.cjs",
     "test:android": "node tests/android-chrome.cjs",
-    "check": "npm test && npm run build"
+    "check": "npm run build && npm test && node --test tests/home-layout.test.cjs"
   }
 }
