@@ -68,7 +68,7 @@ strong{font-weight:900}#inside{overflow-wrap:anywhere}
 .kcal strong{font-size:1.28rem}
 .kcalHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
 .kcalHead span{white-space:nowrap}.kcalHead strong{font-size:1rem;text-align:right}
-.kcalSplit{display:flex;flex-wrap:wrap;gap:6px}.kcalSplit span{background:#fffdf6;border-radius:10px;padding:3px 9px;font-weight:800;font-size:.9rem}.kcalSplit .healthy{background:#bfe8b9;color:#24502c}.kcalSplit .healthy,.healthyMark{display:inline-flex;align-items:center;gap:4px}
+.kcalSplit{display:flex;flex-wrap:wrap;gap:6px}.kcalSplit span{background:#fffdf6;border-radius:10px;padding:3px 9px;font-weight:800;font-size:.9rem}.kcalSplit .healthy{background:#bfe8b9;color:#24502c}.kcalSplit .healthy{display:inline-flex;align-items:center;gap:4px}.healthyMark svg{vertical-align:-3px;margin-right:4px}
 .night-mode .kcalSplit span{background:#262742}.night-mode .kcalSplit .healthy{background:#365b46;color:#e6f7e4}
 .number{display:flex;align-items:center;gap:9px}
 .number button{flex:none;font-size:1.5rem}

@@ -128,8 +128,8 @@ async function main(){
     me().entries=[{id:'h1',day,meal:0,food:'c544',amount:1,mode:'count',noReward:false,approved:true},{id:'h2',day,meal:0,food:'virsli',amount:1,mode:'count',noReward:true,approved:true}];
     viewDay=day;move('book');window.scrollTo(0,0);await new Promise(r=>setTimeout(r,300));
     return {head:[...document.querySelectorAll('.kcalHead > *')].map(x=>x.textContent.replace(/[0-9,.]+/g,'N')),smile:!!document.querySelector('.kcalSplit .healthy svg'),
-     green:document.querySelectorAll('.list button.frame.rewardFood').length,fits:document.documentElement.scrollWidth<=innerWidth}})()`);
-   assert.deepEqual(saved,{head:['N tétel','≈ N kcal'],smile:true,green:1,fits:true},'#3 napló');
+     green:document.querySelectorAll('.list button.frame.rewardFood').length,baseline:(()=>{const m=document.querySelector('.healthyMark'),r=document.createRange();r.selectNodeContents(m.lastChild);const a=r.getBoundingClientRect();r.setStart(m.nextSibling,0);r.setEnd(m.nextSibling,3);const b=r.getBoundingClientRect();return Math.abs(a.bottom-b.bottom)<=1})(),fits:document.documentElement.scrollWidth<=innerWidth}})()`);
+   assert.deepEqual(saved,{head:['N tétel','≈ N kcal'],smile:true,green:1,baseline:true,fits:true},'#3 napló');
    screenshot(`android-naplo-${suffix}.png`);
    const furs=await evaluate(`(async()=>{editProfile(data.who,true);await new Promise(r=>setTimeout(r,300));
     const picks=[...document.querySelectorAll('.colors .pick')];$('.furNote').scrollIntoView({block:'end'});
