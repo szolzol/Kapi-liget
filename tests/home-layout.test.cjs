@@ -136,6 +136,8 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    const {dimensions,...checks}=result;
    assert.deepEqual(checks,{fits:true,safe:true,name:true,compact:true,targets:true,scene:true},width+'×'+height+' px biztonsági peremmel: '+dimensions);
   }
+  // A bónuszteszt értesítése ne takarja el a következő képernyőképen a tanulást.
+  await evaluate('dismissNotice()');
   // Éhes Kapi gondolatbuboréka: a jeleneten belül marad, a pöttyök nem lógnak Kapi feje elé, nem takarja a felolvasás gombot, nem okoz görgetést.
   for(const [width,height] of [[320,568],[390,844],[430,915]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});
@@ -155,7 +157,11 @@ test(liveCheatUrl?'Főoldali elrendezés és érintéses csalókódok az éles o
    })()`));
    delete bubble.ready;
    assert.deepEqual(bubble,{shown:true,dots:true,label:'Kapi erre gondol: Eper',inside:true,clear:true,big:true,fits:true,touch:'none'},width+'×'+height+' px gondolatbuborék');
-   if(width===390&&process.env.KAPI_SCREENSHOTS){const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,'gondolat-390.png'),Buffer.from(shot.data,'base64'))}
+   if(process.env.KAPI_SCREENSHOTS){
+    fs.mkdirSync(process.env.KAPI_SCREENSHOTS,{recursive:true});
+    const shot=await call('Page.captureScreenshot',{format:'png'});
+    fs.writeFileSync(path.join(process.env.KAPI_SCREENSHOTS,`gondolat-${width}.png`),Buffer.from(shot.data,'base64'))
+   }
   }
   assert.equal(await evaluate(`(()=>{const p=me();p.entries.push({id:'gondolat',day,meal,food:'c539',amount:1,mode:'count',noReward:false,approved:true});p.activity='rest';p.activityPeriod=null;draw();return !!$('.thinkLayer')})()`),false,'jóllakott Kapi nem gondol ételre');
   assert.equal(await evaluate(`(()=>{const p=me();p.learned.dance=day;activateActivity(p,'dance',day,meal);draw();return !!$('.thinkLayer')})()`),false,'tevékenység közben nincs gondolat');

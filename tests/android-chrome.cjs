@@ -2,6 +2,7 @@ const assert=require('node:assert/strict'),{execFileSync}=require('node:child_pr
 const {mkdirSync,writeFileSync}=require('node:fs'),{join}=require('node:path');
 const {setTimeout:sleep}=require('node:timers/promises');
 
+const version=require('../package.json').version;
 const mode=process.argv[2]||'local';
 const standalone=process.argv[3]==='--standalone';
 const urls={local:'http://127.0.0.1:5500/',pages:'https://szolzol.github.io/Kapi-liget/'};
@@ -73,12 +74,21 @@ async function main(){
    if(exceptionDetails)throw Error(exceptionDetails.exception?.description||exceptionDetails.text);
    return result.value
   };
-  if(!standalone){
-   await call('Page.bringToFront');
-  }
+  const checkVersion=async page=>{
+   const actual=await evaluate(`document.querySelector('meta[name="application-version"]')?.content`);
+   assert.equal(actual,version,`${page} · várt verzió: ${version}, betöltött verzió: ${actual??'hiányzik'}`);
+  };
+  // A Page.reload válasza után rövid ideig még az előző dokumentumot láthatjuk.
+  const reloadGame=async ignoreCache=>{
+   const previous=await evaluate('performance.timeOrigin');
+   await call('Page.reload',{ignoreCache});
+   await until(()=>evaluate(`performance.timeOrigin!==${previous} && document.readyState==='complete' && typeof draw==='function'`).catch(()=>false),
+    'A játék új dokumentuma nem töltődött be.');
+  };
+  if(!standalone)await call('Page.bringToFront');
   await call('Network.setBypassServiceWorker',{bypass:!standalone});
-  await call('Page.reload',{ignoreCache:!standalone});
-  await until(()=>evaluate("document.readyState==='complete' && typeof draw==='function'"),'A Kapi-liget nem töltődött be.');
+  await reloadGame(!standalone);
+  await checkVersion('Játék');
   const info=await evaluate(`(async()=>{
    await document.fonts.ready;
    if(tour.open)finishTour(false);
@@ -110,6 +120,8 @@ async function main(){
     assert.equal(png.subarray(1,4).toString(),'PNG');
     writeFileSync(join(out,name),png)
    };
+   const home=await call('Page.captureScreenshot',{format:'png'});
+   writeFileSync(join(out,`android-jatek-${suffix}.png`),Buffer.from(home.data,'base64'));
    screenshot(`android-chrome-${suffix}.png`);
    console.log(`Android Chrome · ${mode} · ${info.width}×${info.height} CSS px · Fagyi ${info.nameSize} px`);
    // #2, #3: éhes Kapi gondolatbuboréka és görgetéskor is fent maradó fejléc.
@@ -144,7 +156,7 @@ async function main(){
    console.log(`Android Chrome · ${mode} · gondolatbuborék a jeleneten belül, görgetéskor fent maradó fejléc`);
    if(!standalone){
     await call('Network.setBypassServiceWorker',{bypass:false});
-    await call('Page.reload')
+    await reloadGame(false)
    }
    await until(()=>evaluate(standalone?'typeof shellReady!=="undefined" && shellReady':'Boolean(navigator.serviceWorker.controller)'),
     'A játék service workere nem készült el.');
@@ -158,7 +170,7 @@ async function main(){
      await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
     }
    };
-   await until(()=>evaluate("document.readyState==='complete' && typeof draw==='function'").catch(()=>false),'A játék nem töltődött be újra.');
+   await checkVersion('Játék a service workerrel');
    await evaluate("if(tour.open)finishTour(false);if(modal.open)closePop();adultUntil=0;move('home');true");
    const lock=await center('button.pin[data-go="adult"]');
    await touch(lock);
@@ -173,6 +185,8 @@ async function main(){
    await touch(lock,10);
    await until(()=>evaluate(`document.readyState==='complete' && location.href===${JSON.stringify(admin)} && !!document.querySelector('#back-to-game')`).catch(()=>false),
     'A tizedik lakatkoppintás nem nyitotta meg a szerkesztőt.');
+   await checkVersion('Szerkesztő');
+   console.log(`Android Chrome · ${mode} · játék és szerkesztő ${version}`);
    assert.deepEqual(await evaluate("({back:document.querySelector('#back-to-game').href,standalone:matchMedia('(display-mode: standalone)').matches})"),
     {back:urls[mode],standalone});
    screenshot(`android-admin-vissza-${suffix}.png`);

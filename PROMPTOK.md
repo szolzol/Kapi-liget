@@ -1,4 +1,4 @@
-# Fejlesztői példafeladatok • Kapi-liget 0.1.0
+# Fejlesztői példafeladatok • Kapi-liget 0.1.1
 
 A projekt gyökerét nyisd meg a választott fejlesztőeszközben. Az alábbiak példák, nem automatikusan elvégzendő feladatok; a konkrét kérést a felhasználó adja meg. A gyökér [AGENTS.md](AGENTS.md) és a [fejlesztői átadás](FEJLESZTOI-ATADAS.md) az irányadó. Ellenőrizd a módosításokat; egy feladatot külön commitban érdemes tartani.
 

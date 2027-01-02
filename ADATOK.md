@@ -1,6 +1,6 @@
 # Ételadatok és játékmechanika
 
-A 0.1.0 kiadási verzió a korábbi 4.0 játékadatokat és a 3-as mentési sémát megtartja; nem az ételadatok vagy a mentés formátumának verziója. A fejlesztési és kiadási folyamatot a [fejlesztői átadás](FEJLESZTOI-ATADAS.md) írja le.
+A 0.1.1 kiadási verzió a korábbi 4.0 játékadatokat és a 3-as mentési sémát megtartja; nem az ételadatok vagy a mentés formátumának verziója. A fejlesztési és kiadási folyamatot a [fejlesztői átadás](FEJLESZTOI-ATADAS.md) írja le.
 
 ## Mit jelent a napló száma?
 

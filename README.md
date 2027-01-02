@@ -1,12 +1,16 @@
-# Kapi-liget 0.1.0
+# Kapi-liget 0.1.1
 
 Magyar, telefonra tervezett kapibarajáték. Minden profilhoz saját napló, csillagok, kincsek és tanulási sorozat tartozik. Az ételtár közös. A `docs/index.html` önálló HTML-ként tartalmazza a játék grafikáját, betűtípusát és adatbázisát; a telepíthető, offline apphoz a `docs` mappában a build által készített manifest, ikonok és service worker is szükséges.
+
+## Mi változott a 0.1.1-ben?
+
+Az Android-teszt most már a játék és a szerkesztő betöltött verzióját is összeveti a `package.json` verziójával. A teszt megvárja az új dokumentum betöltését, és jelzi, ha valamelyik oldal még a korábbi verziót mutatja. A 0.1.0 mentései, a szülői beállítások és a PIN változatlanul használhatók. A játék szabályai és az ételtár nem változtak.
 
 ## Első indítás
 
 Első megnyitáskor egy szülőnek szóló üdvözlőkártya és tíz rövid, léptethető magyarázat mutatja meg a felületet. A világos keret az élő gombokat követi. A hangszóró az adott lépést olvassa fel. A Tanulás lépés az új tevékenységek tanítását és a kitartó, egészséges életmódot, a Kincsek lépés az étkezésekért kapott csillagok felhasználását magyarázza. A Kihagyom gombbal vagy az X-szel kiléphetsz. A bemutató befejezése vagy átugrása után egy rövid ideig látszik a **Részletes kézikönyv** értesítés. Megérintve megnyílik a szülőnek szóló részletes útmutató, benne kiemelve a tápértékbecslés korlátaival.
 
-A korábbi 4.0-ban bevezetett első indítást a játék továbbra is a `kapiliget.guide.v4` kulcson jegyzi meg. A 0.1.0 kiadási verzióra váltás nem változtatja meg ezt a kulcsot, a profilokat, a PIN-t vagy a naplót. A **Szülői sarokból** az útmutató érhető el. Az értesítések külön X-szel bezárhatók, rövid idő után eltűnnek, illetve lapváltáskor is bezáródnak. A bemutató végén előbb a **Részletes kézikönyv**, majd külön értesítésben a telepítési lehetőség jelenik meg.
+A korábbi 4.0-ban bevezetett első indítást a játék továbbra is a `kapiliget.guide.v4` kulcson jegyzi meg. A 0.1.1 kiadási verzióra váltás nem változtatja meg ezt a kulcsot, a profilokat, a PIN-t vagy a naplót. A **Szülői sarokból** az útmutató érhető el. Az értesítések külön X-szel bezárhatók, rövid idő után eltűnnek, illetve lapváltáskor is bezáródnak. A bemutató végén előbb a **Részletes kézikönyv**, majd külön értesítésben a telepítési lehetőség jelenik meg.
 
 ## Telepítés és offline használat
 
@@ -196,7 +200,7 @@ node --test tests/home-layout.test.cjs
 node dev/preview.cjs
 ```
 
-Az `npm run check` a buildet, a szabálytesztet és a böngészős tesztet is futtatja, ebben a sorrendben. A böngészős teszt telepített Chrome-ot vagy Chromiumot használ; eltérő hely esetén a `CHROME_BIN` környezeti változóval adható meg. Böngésző hiányában a teszt kimarad, ami nem tekinthető elvégzett ellenőrzésnek. Ellenőrzi a játék és az admin mobilos elrendezését, valamint a PIN és a kérések kezelését, a lakat tízkoppintásos belépését, a Vissza a játékba gombot (a `/Kapi-liget/admin` alútvonalon is), a mentetlen szerkesztés védelmét, valamint a kérésállapotokat régi és módosított piszkozattal és egy második, üres böngészőtárolóban is. A `KAPI_SCREENSHOTS` változóval megadott mappába az adminról is készülnek képek.
+Az `npm run check` a buildet, a szabálytesztet és a böngészős tesztet is futtatja, ebben a sorrendben. A böngészős teszt telepített Chrome-ot vagy Chromiumot használ; eltérő hely esetén a `CHROME_BIN` környezeti változóval adható meg. Böngésző hiányában a teszt kimarad, ami nem tekinthető elvégzett ellenőrzésnek. Ellenőrzi a játék és az admin mobilos elrendezését, valamint a PIN és a kérések kezelését, a lakat tízkoppintásos belépését, a Vissza a játékba gombot (a `/Kapi-liget/admin` alútvonalon is), a mentetlen szerkesztés védelmét, valamint a kérésállapotokat régi és módosított piszkozattal és egy második, üres böngészőtárolóban is. Ha a `KAPI_SCREENSHOTS` változóban megadsz egy mappát, a teszt oda menti többek között a főoldal képeit 320, 390 és 430 px szélességen, valamint a szerkesztő képeit.
 
 ### Android-emulátor minden kiadáshoz
 
@@ -204,7 +208,7 @@ Az Android Studio **SDK Manager** alatt telepítsd a Platform-Tools és Android 
 
 1. Kiadás előtt futtasd az `npm run build`, majd az `npm start` parancsot. Másik terminálban: `npm run test:android -- local`. A szkript az `adb reverse` segítségével éri el a helyi előnézetet az Android Chrome-ból.
 2. A Pages telepítésének befejezése után futtasd az `npm run test:android -- pages` parancsot is.
-3. A szkript ellenőrzi a név méretét, a kapszulákat, a görgetésmentes főoldalt és az admin útvonalat bekapcsolt service workerrel. A jobb felső lakat tíz gyors koppintásával megnyitja a szerkesztőt (előtte egy koppintás és a Mégse a szülői PIN-ablakot is kipróbálja), majd a Vissza a játékba gombbal visszatér. Az admin füleit ideiglenes PIN-nel ki is próbálja (általános hibajelzés, kincsár- és animációkérés, tanulás törlése), majd a készülék meglévő admin PIN-jét és kéréseit változatlanul visszaállítja. A `--standalone` futás a játék kezdőoldalán álló telepített appot keresi: ha egy korábbi futás az admin oldalon hagyta, zárd be, és indítsd újra a kezdőképernyőről. Az adott frissítés érintett funkcióját is próbáld ki az emulátorban. Nézd meg a `.android-screenshots/` mappába írt képeket (másik mappa: `KAPI_SCREENSHOTS`). A képek nem kerülnek a repóba.
+3. A szkript ellenőrzi a név méretét, a kapszulákat, a görgetésmentes főoldalt és az admin útvonalat bekapcsolt service workerrel. A jobb felső lakat tíz gyors koppintásával megnyitja a szerkesztőt (előtte egy koppintás és a Mégse a szülői PIN-ablakot is kipróbálja), majd a Vissza a játékba gombbal visszatér. Az admin füleit ideiglenes PIN-nel ki is próbálja (általános hibajelzés, kincsár- és animációkérés, tanulás törlése), majd a készülék meglévő admin PIN-jét és kéréseit változatlanul visszaállítja. A `--standalone` futás a játék kezdőoldalán álló telepített appot keresi: ha egy korábbi futás az admin oldalon hagyta, zárd be, és indítsd újra a kezdőképernyőről. Az adott frissítés érintett funkcióját is próbáld ki az emulátorban. Nézd meg a `.android-screenshots/` mappába írt képeket (másik mappa: `KAPI_SCREENSHOTS`). Az `android-jatek-*.png` közvetlenül a játékot mutatja, az `android-chrome-*.png` a teljes telefonképernyőt. A képek nem kerülnek a repóba.
 4. A telepített PWA-ból induló navigáció tesztjéhez telepítsd a játékot a Chrome menüjéből, és indítsd el a kezdőképernyőről. Ezután futtasd a megfelelő parancsot `--standalone` kapcsolóval is, például `npm run test:android -- pages --standalone`. Helyi telepítésnél az `adb reverse tcp:5500 tcp:5500` szükséges a játék megnyitása előtt.
 
 | Fájl | Feladat |
